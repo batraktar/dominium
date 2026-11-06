@@ -11,7 +11,8 @@ const LABELS = {
   auth_start: 'Google-вхід', auth_success: 'Вхід успішний', auth_failure: 'Помилка входу',
 }
 const SERIES = [
-  ['sessions', 'Сесії', '#133e44'],
+  ['visitors', 'Відвідувачі (унікальні за день)', '#7c3aed'],
+  ['sessions', 'Візити', '#133e44'],
   ['property_views', 'Об’єкти', '#3b82f6'],
   ['consultations', 'Заявки', '#d97706'],
 ]
@@ -58,8 +59,8 @@ function VisitorExplorer({ visitors }) {
   const [filters, setFilters] = useState({ query: '', source: '', eventType: '' })
   const filtered = useMemo(() => filterAnalyticsVisitors(visitors, filters), [visitors, filters])
   const sources = [...new Set(visitors.map((item) => item.source).filter(Boolean))].sort()
-  return <div className="journey-card journey-visitors"><div className="journey-card__heading"><div><h3>Відвідувачі та повний шлях</h3><p>{filtered.length} із {visitors.length} відвідувачів</p></div><div className="journey-filters"><Input allowClear placeholder="Ім’я, телефон, email або IP" value={filters.query} onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))} /><Select allowClear placeholder="Джерело" value={filters.source || undefined} options={sources.map((value) => ({ value, label: value }))} onChange={(value) => setFilters((current) => ({ ...current, source: value || '' }))} /><Select allowClear placeholder="Подія" value={filters.eventType || undefined} options={Object.entries(LABELS).map(([value, label]) => ({ value, label }))} onChange={(value) => setFilters((current) => ({ ...current, eventType: value || '' }))} /></div></div>
-    <div className="journey-visitor-list">{filtered.map((visitor) => <details key={visitor.visitor_id} className="journey-visitor"><summary><span><b>{visitor.customer?.name || visitor.customer?.phone || `Відвідувач …${visitor.visitor_id.slice(-8)}`}</b><small>{visitor.source} · {visitor.ip_address || 'IP не визначено'}</small></span><span>{visitor.visit_count} віз. · {visitor.tab_count} вклад. · {visitor.events?.length || 0} дій</span></summary><div className="journey-visitor__meta"><span>{visitor.customer?.email || 'Без email'}</span><span title={visitor.user_agent}>{visitor.user_agent || 'Браузер не визначено'}</span></div><ol className="journey-timeline">{visitor.events?.map((event, index) => <li key={`${event.created_at}-${index}`}><time>{new Date(event.created_at).toLocaleString('uk-UA')}</time><b>{LABELS[event.type] || event.type}</b><span>{event.path}{event.target_path ? ` → ${event.target_path}` : ''}</span><small>{event.tab_id ? `Вкладка …${event.tab_id}` : 'Стара подія без вкладки'}</small></li>)}</ol></details>)}</div>
+  return <div className="journey-card journey-visitors"><div className="journey-card__heading"><div><h3>Відвідувачі та повний шлях</h3><p>{filtered.length} із {visitors.length} відвідувач-днів · один рядок — одна людина в один день: усі її візити цього дня об’єднані</p></div><div className="journey-filters"><Input allowClear placeholder="Ім’я, телефон, email або IP" value={filters.query} onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))} /><Select allowClear placeholder="Джерело" value={filters.source || undefined} options={sources.map((value) => ({ value, label: value }))} onChange={(value) => setFilters((current) => ({ ...current, source: value || '' }))} /><Select allowClear placeholder="Подія" value={filters.eventType || undefined} options={Object.entries(LABELS).map(([value, label]) => ({ value, label }))} onChange={(value) => setFilters((current) => ({ ...current, eventType: value || '' }))} /></div></div>
+    <div className="journey-visitor-list">{filtered.map((visitor) => <details key={`${visitor.visitor_id}-${visitor.date || ''}`} className="journey-visitor"><summary><span><b>{visitor.customer?.name || visitor.customer?.phone || `Відвідувач …${visitor.visitor_id.slice(-8)}`}</b><small>{visitor.date || ''} · {visitor.source} · {visitor.ip_address || 'IP не визначено'}</small></span><span>{visitor.visit_count} віз. · {visitor.tab_count} вклад. · {visitor.events?.length || 0} дій</span></summary><div className="journey-visitor__meta"><span>{visitor.customer?.email || 'Без email'}</span><span title={visitor.user_agent}>{visitor.user_agent || 'Браузер не визначено'}</span></div><ol className="journey-timeline">{visitor.events?.map((event, index) => <li key={`${event.created_at}-${index}`}><time>{new Date(event.created_at).toLocaleString('uk-UA')}</time><b>{LABELS[event.type] || event.type}</b><span>{event.path}{event.target_path ? ` → ${event.target_path}` : ''}</span><small>{event.tab_id ? `Вкладка …${event.tab_id}` : 'Стара подія без вкладки'}</small></li>)}</ol></details>)}</div>
     {!filtered.length ? <p className="settings-muted">За цими фільтрами маршрутів немає.</p> : null}
   </div>
 }
@@ -101,8 +102,12 @@ function JourneyAnalyticsTab() {
   const dashboard = useMemo(() => buildJourneyDashboard(state.data || {}), [state.data])
   const visitors = state.data?.visitors || []
   const metrics = [
-    ['Відвідувачі', overview.visitors ?? overview.sessions, 'ri-user-3-line'], ['Візити', overview.sessions, 'ri-route-line'], ['Перегляди об’єктів', overview.property_views, 'ri-home-4-line'],
-    ['Виявили намір', overview.intent, 'ri-heart-3-line'], ['Заявки', overview.consultations, 'ri-chat-check-line'],
+    ['Відвідувачі сьогодні', overview.visitors_today ?? 0, 'ri-user-3-line'],
+    ['Відвідувач-дні за період', overview.visitor_days ?? overview.visitors ?? 0, 'ri-calendar-check-line'],
+    ['Унікальні за весь період', overview.visitors ?? overview.sessions, 'ri-group-line'],
+    ['Візити', overview.sessions, 'ri-route-line'],
+    ['Перегляди об’єктів', overview.property_views, 'ri-home-4-line'],
+    ['Заявки', overview.consultations, 'ri-chat-check-line'],
     ['Конверсія у заявку', `${dashboard.overallConversion}%`, 'ri-line-chart-line'],
   ]
   return <section className="admin-panel journey-dashboard">
@@ -115,12 +120,12 @@ function JourneyAnalyticsTab() {
     </div>
     <div className="journey-grid">
       <RankedRows items={state.data?.sources || []} label="Джерела трафіку" renderLabel={(source) => `${source.utm_source || 'direct'}${source.utm_medium ? ` / ${source.utm_medium}` : ''}`} />
-      <RankedRows items={state.data?.top_properties || []} label="Популярні об’єкти" value="visitors" renderLabel={(item) => <a href={`/property/${item.property__slug}/`} target="_blank" rel="noreferrer">{item.property__title}</a>} />
+      <RankedRows items={state.data?.top_properties || []} label="Популярні об’єкти (число — з окремих візитів)" value="visitors" renderLabel={(item) => <a href={`/property/${item.property__slug}/`} target="_blank" rel="noreferrer">{item.property__title}</a>} />
     </div>
     <div className="journey-grid"><PathRows visitors={visitors} /><GoogleSummary data={state.google} status={state.googleStatus} /></div>
     <ArticleRows rows={state.articles} />
     <VisitorExplorer visitors={visitors} />
-    <div className="journey-chart-about"><p><b>Що показує:</b> реальний рух відвідувача від першого візиту до заявки.</p><p><b>Як рахується:</b> відвідувачі об’єднуються між вкладками, а воронка рахує унікальні візити на кожному етапі; відсоток показує перехід із попереднього етапу.</p></div>
+    <div className="journey-chart-about"><p><b>Що показує:</b> реальний рух відвідувача від першого візиту до заявки.</p><p><b>Як рахується:</b> головна одиниця — <b>відвідувач за день</b>: якщо людина заходила кілька разів протягом одного дня (різні візити, вкладки, сесії), вона рахується один раз, а всі її дії того дня об’єднуються в один рядок нижче. «Відвідувач-дні» — сума таких унікальних відвідувачів по кожному дню періоду; «Унікальні за весь період» — люди без повторів за весь період. Візити й дії рахуються окремо і кількість людей не роздувають.</p><p><b>Чому не за IP:</b> IP не є людиною — одна адреса може бути у багатьох людей, а за проксі сайту раніше взагалі записувалася одна службова адреса на всіх. Ідентифікатор відвідувача — постійний visitor_id у браузері, IP показується лише як довідка.</p></div>
   </section>
 }
 

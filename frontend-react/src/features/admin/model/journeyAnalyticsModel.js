@@ -11,6 +11,7 @@ export function buildJourneyDashboard(data = {}) {
   })
   const daily = Array.isArray(data.daily) ? data.daily : []
   const dailyMax = Math.max(1, ...daily.flatMap((item) => [
+    Number(item.visitors) || 0,
     Number(item.sessions) || 0,
     Number(item.property_views) || 0,
     Number(item.consultations) || 0,

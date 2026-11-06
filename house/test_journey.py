@@ -178,7 +178,7 @@ class JourneyApiTests(TestCase):
         self.assertEqual(
             payload["funnel"],
             [
-                {"key": "sessions", "label": "Сесії", "value": 3},
+                {"key": "sessions", "label": "Візити", "value": 3},
                 {"key": "property_view", "label": "Переглянули об’єкт", "value": 2},
                 {"key": "intent", "label": "Виявили намір", "value": 1},
                 {"key": "consultation", "label": "Залишили заявку", "value": 1},
@@ -187,9 +187,47 @@ class JourneyApiTests(TestCase):
         self.assertEqual(len(payload["daily"]), 7)
         self.assertEqual(
             payload["daily"][-1],
-            {"date": payload["daily"][-1]["date"], "sessions": 3, "property_views": 2, "consultations": 1},
+            {"date": payload["daily"][-1]["date"], "visitors": 3, "sessions": 3, "property_views": 2, "consultations": 1},
         )
         self.assertTrue(all(item["sessions"] == 0 for item in payload["daily"][:-1]))
+
+    def test_analytics_counts_one_visitor_once_per_day(self):
+        # Owner's rule: several visits/sessions of the same person within
+        # one day are ONE visitor for that day, not several users.
+        first = JourneySession.objects.create(
+            session_id="day-visit-one", visitor_id="visitor-daily",
+            ip_address="203.0.113.7",
+        )
+        second = JourneySession.objects.create(
+            session_id="day-visit-two", visitor_id="visitor-daily",
+            ip_address="203.0.113.7",
+        )
+        other = JourneySession.objects.create(
+            session_id="day-visit-other", visitor_id="visitor-other",
+            ip_address="203.0.113.7",
+        )
+        for session in (first, second, other):
+            JourneyEvent.objects.create(
+                event_id=uuid.uuid4(), session=session,
+                event_type="page_view", path="/",
+            )
+
+        self.client.force_login(self.staff)
+        payload = self.client.get(reverse("journey_analytics"), {"period": 7}).json()
+
+        # Same IP for everyone must not merge them; visitor_id rules.
+        self.assertEqual(payload["overview"]["visitors"], 2)
+        self.assertEqual(payload["overview"]["visitors_today"], 2)
+        self.assertEqual(payload["overview"]["visitor_days"], 2)
+        self.assertEqual(payload["overview"]["sessions"], 3)
+        self.assertEqual(payload["daily"][-1]["visitors"], 2)
+        self.assertEqual(payload["daily"][-1]["sessions"], 3)
+        daily_rows = [
+            row for row in payload["visitors"] if row["visitor_id"] == "visitor-daily"
+        ]
+        self.assertEqual(len(daily_rows), 1)
+        self.assertEqual(daily_rows[0]["visit_count"], 2)
+        self.assertEqual(len(daily_rows[0]["events"]), 2)
 
     def test_staff_analytics_groups_visits_by_visitor_and_exposes_tab_timeline(self):
         first = JourneySession.objects.create(

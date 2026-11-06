@@ -151,13 +151,9 @@ def journey_analytics(request):
     since = timezone.now() - timezone.timedelta(days=days)
     events = JourneyEvent.objects.filter(created_at__gte=since)
     sessions = JourneySession.objects.filter(events__created_at__gte=since).distinct()
-    visitors_count = (
-        sessions.exclude(visitor_id="").values("visitor_id").distinct().count()
-        + sessions.filter(visitor_id="").count()
-    )
     counts = dict(events.values_list("event_type").annotate(total=Count("id")))
     funnel = [
-        {"key": "sessions", "label": "Сесії", "value": sessions.count()},
+        {"key": "sessions", "label": "Візити", "value": sessions.count()},
         {
             "key": "property_view",
             "label": "Переглянули об’єкт",
@@ -174,29 +170,50 @@ def journey_analytics(request):
             "value": events.filter(event_type="consultation").values("session_id").distinct().count(),
         },
     ]
-    daily_rows = events.annotate(date=TruncDate("created_at")).values("date", "event_type").annotate(
-        sessions=Count("session_id", distinct=True)
+    # Daily aggregation with the owner's counting rule: a visitor counts
+    # ONCE per day, no matter how many visits, tabs or sessions they had
+    # that day. Identity is the persistent visitor_id (falling back to the
+    # session id for legacy rows without one) — deliberately NOT the IP
+    # address: behind the site proxy every session used to arrive from the
+    # same gateway IP, so IP-based counting merged all visitors into one.
+    daily_by_date = defaultdict(
+        lambda: {
+            "visitors": set(),
+            "sessions": set(),
+            "property_view_sessions": set(),
+            "consultation_sessions": set(),
+        }
     )
-    daily_by_date = defaultdict(lambda: {"sessions": set(), "property_views": 0, "consultations": 0})
-    for event in events.annotate(date=TruncDate("created_at")).values("date", "event_type", "session_id"):
+    for event in events.annotate(date=TruncDate("created_at")).values(
+        "date", "event_type", "session_id", "session__visitor_id"
+    ):
         bucket = daily_by_date[event["date"]]
+        visitor_key = event["session__visitor_id"] or f"session:{event['session_id']}"
+        bucket["visitors"].add(visitor_key)
         bucket["sessions"].add(event["session_id"])
-    for row in daily_rows:
-        if row["event_type"] == "property_view":
-            daily_by_date[row["date"]]["property_views"] = row["sessions"]
-        elif row["event_type"] == "consultation":
-            daily_by_date[row["date"]]["consultations"] = row["sessions"]
+        if event["event_type"] == "property_view":
+            bucket["property_view_sessions"].add(event["session_id"])
+        elif event["event_type"] == "consultation":
+            bucket["consultation_sessions"].add(event["session_id"])
     today = timezone.localdate()
     daily = []
+    all_visitor_keys = set()
     for offset in range(days - 1, -1, -1):
         date = today - timezone.timedelta(days=offset)
         bucket = daily_by_date[date]
+        all_visitor_keys.update(bucket["visitors"])
         daily.append({
             "date": date.isoformat(),
+            "visitors": len(bucket["visitors"]),
             "sessions": len(bucket["sessions"]),
-            "property_views": bucket["property_views"],
-            "consultations": bucket["consultations"],
+            "property_views": len(bucket["property_view_sessions"]),
+            "consultations": len(bucket["consultation_sessions"]),
         })
+    visitors_count = len(all_visitor_keys)
+    # Sum of the per-day unique counts: the same person on three different
+    # days is three visitor-days, but still one unique visitor overall.
+    visitor_days = sum(row["visitors"] for row in daily)
+    visitors_today = daily[-1]["visitors"] if daily else 0
     sources = list(
         sessions.values("utm_source", "utm_medium")
         .annotate(sessions=Count("id", distinct=True))
@@ -214,6 +231,7 @@ def journey_analytics(request):
         session_events = list(session.events.filter(created_at__gte=since).order_by("created_at")[:30])
         journeys.append({
             "session_id": session.session_id[-8:],
+            "session_key": session.session_id,
             "visitor_id": session.visitor_id or session.session_id,
             "tab_count": len({event.tab_id for event in session_events if event.tab_id}),
             "ip_address": str(session.ip_address or ""),
@@ -228,6 +246,7 @@ def journey_analytics(request):
                 "target_path": event.target_path,
                 "property_id": event.property_id,
                 "created_at": event.created_at.isoformat(),
+                "date": timezone.localtime(event.created_at).date().isoformat(),
             } for event in session_events],
             "customer": {
                 "user_id": session.user_id,
@@ -237,36 +256,51 @@ def journey_analytics(request):
             },
         })
 
+    # Group by (visitor, day): one row is exactly one unique visitor on
+    # one day, with all of that day's visits/tabs/events merged — the same
+    # deduplication rule as the headline counters, so the list below can
+    # never contradict the numbers above it.
     visitor_groups = {}
     for journey in journeys:
-        key = journey["visitor_id"]
-        group = visitor_groups.setdefault(key, {
-            "visitor_id": key,
-            "source": journey["source"],
-            "first_path": journey["first_path"],
-            "last_seen_at": journey["last_seen_at"],
-            "visit_count": 0,
-            "tab_count": 0,
-            "ip_address": journey["ip_address"],
-            "user_agent": journey["user_agent"],
-            "customer": journey["customer"],
-            "events": [],
-        })
-        group["visit_count"] += 1
-        group["events"].extend(journey["events"])
-        group["tab_count"] = len({event["tab_id"] for event in group["events"] if event["tab_id"]})
-        if journey["last_seen_at"] > group["last_seen_at"]:
-            group["last_seen_at"] = journey["last_seen_at"]
-        if not group["customer"].get("name") and journey["customer"].get("name"):
-            group["customer"] = journey["customer"]
+        events_by_date = defaultdict(list)
+        for event in journey["events"]:
+            events_by_date[event["date"]].append(event)
+        for event_date, day_events in events_by_date.items():
+            key = (journey["visitor_id"], event_date)
+            group = visitor_groups.setdefault(key, {
+                "visitor_id": journey["visitor_id"],
+                "date": event_date,
+                "source": journey["source"],
+                "first_path": journey["first_path"],
+                "last_seen_at": journey["last_seen_at"],
+                "visit_count": 0,
+                "_session_keys": set(),
+                "tab_count": 0,
+                "ip_address": journey["ip_address"],
+                "user_agent": journey["user_agent"],
+                "customer": journey["customer"],
+                "events": [],
+            })
+            if journey["session_key"] not in group["_session_keys"]:
+                group["_session_keys"].add(journey["session_key"])
+                group["visit_count"] += 1
+            group["events"].extend(day_events)
+            group["tab_count"] = len({event["tab_id"] for event in group["events"] if event["tab_id"]})
+            if journey["last_seen_at"] > group["last_seen_at"]:
+                group["last_seen_at"] = journey["last_seen_at"]
+            if not group["customer"].get("name") and journey["customer"].get("name"):
+                group["customer"] = journey["customer"]
     visitor_rows = sorted(visitor_groups.values(), key=lambda row: row["last_seen_at"], reverse=True)
     for row in visitor_rows:
+        row.pop("_session_keys", None)
         row["events"].sort(key=lambda event: event["created_at"])
 
     return JsonResponse({
         "period": days,
         "overview": {
             "visitors": visitors_count,
+            "visitor_days": visitor_days,
+            "visitors_today": visitors_today,
             "sessions": sessions.count(),
             "events": events.count(),
             "property_views": funnel[1]["value"],
