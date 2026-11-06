@@ -394,6 +394,8 @@ HOME_CACHE_SECONDS = env_int("HOME_CACHE_SECONDS", 60 * 5) or 60 * 5
 SEARCH_CACHE_SECONDS = env_int("SEARCH_CACHE_SECONDS", 60) or 60
 ALLOW_MANUAL_AUTH = env_bool("DJANGO_ALLOW_MANUAL_AUTH", False)
 
+CRM_WEBHOOK_SECRET = os.getenv("CRM_WEBHOOK_SECRET", "").strip()
+
 REALTSOFT_CRM_URL = os.getenv("REALTSOFT_CRM_URL", "").strip()
 REALTSOFT_API_KEY = os.getenv("REALTSOFT_API_KEY", "").strip()
 REALTSOFT_SECRET_KEY = os.getenv("REALTSOFT_SECRET_KEY", "").strip()
@@ -535,6 +537,25 @@ if DEBUG and react_dev_origin:
             [react_dev_origin, ws_origin],
         )
 
+
+from datetime import timedelta
+
+SIMPLE_JWT = {
+    # Explicit lifetimes (SimpleJWT defaults — 5-minute access tokens —
+    # were silently in effect before). The SPA works on session auth;
+    # JWT is for API clients, so an hour of access plus a week to refresh
+    # is the sane middle ground. No blacklist app is installed, so token
+    # rotation stays off rather than pretending revoked tokens die early.
+    "ACCESS_TOKEN_LIFETIME": timedelta(
+        minutes=env_int("DJANGO_JWT_ACCESS_MINUTES", 60) or 60
+    ),
+    "REFRESH_TOKEN_LIFETIME": timedelta(
+        days=env_int("DJANGO_JWT_REFRESH_DAYS", 7) or 7
+    ),
+    "ROTATE_REFRESH_TOKENS": False,
+    "BLACKLIST_AFTER_ROTATION": False,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
