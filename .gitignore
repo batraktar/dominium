@@ -27,3 +27,5 @@ static/base/assets/img/6.jpg
 static/base/assets/img/7.jpg
 static/base/assets/img/8.jpg
 static/base/assets/video/
+.env.docker.orig
+backups/
