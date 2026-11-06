@@ -189,11 +189,13 @@ class Property(models.Model):
 
         # Генеруємо slug, якщо він ще не встановлений
         if not self.slug:
-            base_slug = self.generate_data_driven_slug()
+            max_slug_length = self._meta.get_field("slug").max_length
+            base_slug = self.generate_data_driven_slug()[:max_slug_length].rstrip("-")
             slug = base_slug
             n = 1
             while Property.objects.filter(slug=slug).exclude(pk=self.pk).exists():
-                slug = f"{base_slug}-{n}"
+                suffix = f"-{n}"
+                slug = f"{base_slug[:max_slug_length - len(suffix)]}{suffix}"
                 n += 1
             self.slug = slug
 
