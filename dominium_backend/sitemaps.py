@@ -6,6 +6,7 @@ from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
 from house.models import Article, Property
+from house.services.crm_import_policy import public_properties_queryset
 from dominium_backend.seo_regions import (
     CITY_LANDING_CONFIG,
     REGION_LANDING_CONFIG,
@@ -28,7 +29,7 @@ class PropertySitemap(Sitemap):
     changefreq = "daily"
 
     def items(self):
-        queryset = Property.objects.filter(is_archived=False)
+        queryset = public_properties_queryset()
         if hasattr(Property, "is_active"):
             queryset = queryset.filter(is_active=True)
         return queryset.order_by("-created_at")

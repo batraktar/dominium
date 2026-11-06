@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils.html import strip_tags
 
 from house.models import Article, Property
+from house.services.crm_import_policy import is_public_property
 from house.utils.sanitization import sanitize_rich_text
 from dominium_backend.seo_regions import (
     DEFAULT_INDEX_ROBOTS,
@@ -541,6 +542,12 @@ def property_detail_spa(request, slug):
         .first()
     )
     if not property_obj:
+        raise Http404("Property not found")
+    if not (
+        request.user.is_authenticated and request.user.is_staff
+    ) and not is_public_property(property_obj):
+        # Archived / non-«реклама» CRM objects must not leak their title,
+        # photo or meta through the SPA shell either.
         raise Http404("Property not found")
 
     canonical_url = build_absolute_uri(

@@ -6,6 +6,7 @@ from django.template.loader import render_to_string
 from django.views.decorators.http import require_GET
 
 from house.models import Property
+from house.services.crm_import_policy import public_properties_queryset
 from dominium_backend.views.common import (
     build_absolute_uri,
     build_canonical_uri,
@@ -26,7 +27,7 @@ def robots_txt(request):
 @require_GET
 def image_sitemap(request):
     queryset = (
-        Property.objects.filter(is_archived=False)
+        public_properties_queryset()
         .prefetch_related("images")
         .order_by("-created_at")
     )

@@ -14,6 +14,7 @@ from django.views.decorators.vary import vary_on_cookie
 from django.views.decorators.http import require_GET, require_POST
 
 from house.models import HomepageHighlightSettings, JourneySession, Property
+from house.services.crm_import_policy import public_properties_queryset
 from house.utils.sanitization import sanitize_rich_text
 from dominium_backend.seo_regions import (
     DEFAULT_INDEX_ROBOTS,
@@ -147,10 +148,15 @@ def consultation_view(request):
 
 
 def property_detail(request, slug):
+    detail_qs = Property.objects.select_related(
+        "property_type", "deal_type"
+    ).prefetch_related("images", "features")
+    if not (request.user.is_authenticated and request.user.is_staff):
+        # Anonymous visitors must not open archived or non-«реклама» CRM
+        # objects through a direct link.
+        detail_qs = public_properties_queryset(detail_qs)
     property_obj = get_object_or_404(
-        Property.objects.select_related("property_type", "deal_type").prefetch_related(
-            "images", "features"
-        ),
+        detail_qs,
         slug=slug,
     )
     images = list(property_obj.images.all())
@@ -285,7 +291,9 @@ def base(request):
     limit = settings_obj.limit if settings_obj and settings_obj.limit else 3
 
     manual_qs = (
-        Property.objects.filter(featured_homepage=True)
+        public_properties_queryset(
+            Property.objects.filter(featured_homepage=True)
+        )
         .select_related("property_type", "deal_type")
         .prefetch_related("images")
         .order_by("-created_at")
@@ -296,7 +304,9 @@ def base(request):
     needed = limit - len(selected_properties)
 
     if needed > 0:
-        auto_qs = Property.objects.exclude(id__in=selected_ids)
+        auto_qs = public_properties_queryset(
+            Property.objects.exclude(id__in=selected_ids)
+        )
         if settings_obj:
             if settings_obj.price_min is not None:
                 auto_qs = auto_qs.filter(price__gte=settings_obj.price_min)
@@ -315,14 +325,19 @@ def base(request):
             "images"
         )
 
-        auto_selected = list(auto_qs.order_by("?")[:needed])
+        # Deterministic order: the homepage is cached for several minutes,
+        # and a random pick kept reshuffling the «Топ» block (and, before the
+        # public-visibility filter, could surface ineligible CRM objects).
+        auto_selected = list(auto_qs.order_by("-created_at")[:needed])
         selected_properties.extend(auto_selected)
         selected_ids.update(prop.id for prop in auto_selected)
         needed = limit - len(selected_properties)
 
     if needed > 0:
         fallback_qs = (
-            Property.objects.exclude(id__in=selected_ids)
+            public_properties_queryset(
+                Property.objects.exclude(id__in=selected_ids)
+            )
             .select_related("property_type", "deal_type")
             .prefetch_related("images")
             .order_by("-created_at")[:needed]
@@ -374,10 +389,11 @@ def property_api_demo(request):
 
 def _build_map_properties(request, *, limit=500):
     properties = (
-        Property.objects.filter(
-            is_archived=False,
-            latitude__isnull=False,
-            longitude__isnull=False,
+        public_properties_queryset(
+            Property.objects.filter(
+                latitude__isnull=False,
+                longitude__isnull=False,
+            )
         )
         .select_related("property_type", "deal_type")
         .prefetch_related("images")

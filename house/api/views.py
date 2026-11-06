@@ -1,3 +1,4 @@
+import hmac
 import json
 import logging
 import os
@@ -14,7 +15,7 @@ from django.contrib.sites.models import Site
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
-from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 from PIL import Image, UnidentifiedImageError
 from rest_framework import status, viewsets
@@ -59,7 +60,11 @@ from house.utils.sanitization import sanitize_rich_text
 from house.utils.currency import get_exchange_rates
 from house.utils.html_parser import parse_property_html
 from house.services.realtsoft_client import RealtsoftAPIError, get_realtsoft_client
-from house.services.crm_import_policy import refresh_crm_import_eligibility
+from house.services.crm_import_policy import (
+    has_crm_import_tag,
+    public_properties_queryset,
+    refresh_crm_import_eligibility,
+)
 from dominium_backend.seo_regions import collect_city_keywords, collect_region_keywords
 from dominium_backend.views.common import get_client_ip
 
@@ -575,7 +580,13 @@ property_item = SecurePropertyViewSet.as_view(
 
 @require_http_methods(["GET"])
 def property_by_slug(request, slug):
-    property_obj = get_object_or_404(_properties_queryset(), slug=slug)
+    queryset = _properties_queryset()
+    if not (request.user.is_authenticated and request.user.is_staff):
+        # The React property page loads through this endpoint; without the
+        # public-visibility filter it handed archived and non-«реклама»
+        # CRM objects to anyone who had a direct link.
+        queryset = public_properties_queryset(queryset)
+    property_obj = get_object_or_404(queryset, slug=slug)
     return JsonResponse({"result": serialize_property(property_obj, request)}, status=200)
 
 
@@ -1383,8 +1394,31 @@ def stats_view(request):
     })
 
 
+def _crm_webhook_authorized(request) -> bool:
+    """Shared-secret check for the CRM webhook.
+
+    The endpoint is CSRF-exempt (an external CRM cannot hold a Django CSRF
+    token — with plain CSRF middleware every real webhook died with 403),
+    so it must authenticate differently: the caller sends the secret from
+    ``CRM_WEBHOOK_SECRET`` either as the ``X-CRM-Webhook-Secret`` header or
+    as a ``secret`` query parameter. When no secret is configured the
+    endpoint fails closed instead of silently accepting anonymous writes.
+    """
+    expected = str(getattr(settings, "CRM_WEBHOOK_SECRET", "") or "").strip()
+    if not expected:
+        return False
+    provided = (
+        request.headers.get("X-CRM-Webhook-Secret", "")
+        or request.GET.get("secret", "")
+    ).strip()
+    return bool(provided) and hmac.compare_digest(provided, expected)
+
+
+@csrf_exempt
 @require_http_methods(["POST"])
 def crm_webhook_view(request):
+    if not _crm_webhook_authorized(request):
+        return JsonResponse({"error": "forbidden"}, status=403)
     payload = _parse_json(request)
     if payload is None:
         return JsonResponse({"error": "Некоректний JSON."}, status=400)
@@ -1414,6 +1448,29 @@ def _handle_crm_estate_created(data):
     from house.management.commands.sync_crm_properties import _map_crm_item_to_property, _resolve_type, _resolve_deal, _sync_client
     from django.db import transaction
 
+    # The webhook used to create every object as immediately public, with
+    # no «реклама» tag check at all — one of the ways untagged objects
+    # reached the site. Mirror the sync policy: only a tagged object may
+    # be public; anything else is stored archived and ineligible until a
+    # sync/webhook payload with the tag arrives.
+    eligible = has_crm_import_tag(data)
+
+    existing = (
+        ExternalProperty.objects.select_related("property")
+        .filter(crm_property_id=crm_id, source="realtsoft")
+        .first()
+    )
+    if existing:
+        existing.is_import_eligible = eligible
+        existing.raw_data = data
+        existing.save(update_fields=["is_import_eligible", "raw_data", "last_synced"])
+        prop = existing.property
+        if prop.is_archived != (not eligible):
+            prop.is_archived = not eligible
+            prop.save(update_fields=["is_archived"])
+        logger.info("Webhook: refreshed existing property CRM#%s eligible=%s", crm_id, eligible)
+        return
+
     with transaction.atomic():
         client = _sync_client(data, None, logger)
         mapped = _map_crm_item_to_property(data)
@@ -1429,13 +1486,15 @@ def _handle_crm_estate_created(data):
             price_currency=mapped["price_currency"],
             external_source="realtsoft", external_id=str(crm_id),
             client=client,
+            is_archived=not eligible,
         )
         ExternalProperty.objects.create(
             crm_property_id=crm_id, property=property_obj,
             crm_url=f"https://crm-dominium.realtsoft.net/estate/{crm_id}",
             raw_data=data, sync_status="synced", source="realtsoft",
+            is_import_eligible=eligible,
         )
-    logger.info("Webhook: created property CRM#%s", crm_id)
+    logger.info("Webhook: created property CRM#%s eligible=%s", crm_id, eligible)
 
 
 def _handle_crm_estate_updated(data):
@@ -1453,10 +1512,15 @@ def _handle_crm_estate_updated(data):
     for field in ["title", "description", "address", "price", "area", "rooms", "latitude", "longitude", "price_currency"]:
         if field in mapped:
             setattr(prop, field, mapped[field])
+    # Re-evaluate the «реклама» tag on every update: if the tag was removed
+    # in CRM the object must disappear from the site, and vice versa.
+    eligible = has_crm_import_tag(data)
+    prop.is_archived = not eligible
     prop.save()
     ext.raw_data = data
-    ext.save(update_fields=["raw_data", "last_synced"])
-    logger.info("Webhook: updated property CRM#%s", crm_id)
+    ext.is_import_eligible = eligible
+    ext.save(update_fields=["raw_data", "last_synced", "is_import_eligible"])
+    logger.info("Webhook: updated property CRM#%s eligible=%s", crm_id, eligible)
 
 
 def _handle_crm_estate_deleted(data):
@@ -1468,6 +1532,9 @@ def _handle_crm_estate_deleted(data):
     if ext:
         ext.property.is_archived = True
         ext.property.save(update_fields=["is_archived"])
+        if ext.is_import_eligible:
+            ext.is_import_eligible = False
+            ext.save(update_fields=["is_import_eligible"])
         logger.info("Webhook: archived property CRM#%s", crm_id)
 
 

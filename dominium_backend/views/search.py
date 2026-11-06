@@ -14,6 +14,7 @@ from django.views.decorators.http import require_GET
 from django.views.generic import ListView
 
 from house.models import Property, PropertyType
+from house.services.crm_import_policy import public_properties_queryset
 from house.services.search import apply_currency_display, build_search_queryset
 from house.utils.currency import get_exchange_rates as fetch_exchange_rates
 from dominium_backend.seo_regions import (
@@ -125,7 +126,7 @@ def search_properties(request):
     sort_option = request.GET.get("sort", "price_asc")
 
     queryset = build_search_queryset(
-        Property.objects.all(),
+        public_properties_queryset(),
         request.GET,
         default_sort="price_asc",
     )
@@ -195,11 +196,9 @@ class SearchFiltersView(ListView):
 
     def get_base_queryset(self):
         return (
-            super()
-            .get_queryset()
+            public_properties_queryset(super().get_queryset())
             .select_related("property_type", "deal_type")
             .prefetch_related("images")
-            .filter(is_archived=False)
         )
 
     def get_queryset(self):
