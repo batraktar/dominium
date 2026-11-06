@@ -322,7 +322,12 @@ SOCIALACCOUNT_PROVIDERS = {
         "AUTH_PARAMS": {"access_type": "offline"},
     }
 }
-if GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET:
+if (
+    GOOGLE_CLIENT_ID
+    and GOOGLE_CLIENT_SECRET
+    and GOOGLE_CLIENT_ID != "your-google-id"
+    and GOOGLE_CLIENT_SECRET != "your-google-secret"
+):
     # Use environment credentials as a fallback when no Google SocialApp exists
     # in Django admin. A visible database SocialApp takes precedence.
     SOCIALACCOUNT_PROVIDERS["google"]["APPS"] = [
@@ -444,7 +449,7 @@ SECURE_CROSS_ORIGIN_OPENER_POLICY = os.getenv(
 DEFAULT_CONTENT_SECURITY_POLICY = (
     "default-src 'self'; "
     "script-src 'self' 'unsafe-inline' 'nonce-{nonce}' https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://accounts.google.com; "
-    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com https://accounts.google.com; "
     "img-src 'self' data: https:; "
     "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; "
     "connect-src 'self'; "
