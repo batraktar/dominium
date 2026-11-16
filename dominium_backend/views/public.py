@@ -185,7 +185,7 @@ def property_detail(request, slug):
         (
             main_image.image.url
             if main_image
-            else static("base/assets/img/ПОВНИЙ ЗНАК _О-16.svg")
+            else static("base/assets/img/Logo_dominium.png")
         ),
         canonical=True,
     )
@@ -371,7 +371,7 @@ def base(request):
         "og_type": "website",
         "og_title": "DOMINIUM – Експертні рішення з нерухомості",
         "og_image": build_absolute_uri(
-            request, static("base/assets/img/ПОВНИЙ ЗНАК _О-16.svg"), canonical=True
+            request, static("base/assets/img/Logo_dominium.png"), canonical=True
         ),
         "og_image_alt": "DOMINIUM Realty",
         "seo_region_links": build_region_links(),
@@ -455,7 +455,7 @@ def interactive_map_test(request):
         "og_type": "website",
         "og_title": "Інтерактивна карта обʼєктів (тест) – DOMINIUM",
         "og_image": build_absolute_uri(
-            request, static("base/assets/img/ПОВНИЙ ЗНАК _О-16.svg"), canonical=True
+            request, static("base/assets/img/Logo_dominium.png"), canonical=True
         ),
         "og_image_alt": "DOMINIUM map test",
     }

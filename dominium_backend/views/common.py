@@ -150,7 +150,7 @@ def _normalize_ip(value: str | None) -> str:
 
 def organization_schema(request) -> dict:
     logo_url = build_canonical_uri(
-        request, static("base/assets/img/ПОВНИЙ ЗНАК _О-16.svg")
+        request, static("base/assets/img/Logo_dominium.png")
     )
     return {
         "@context": "https://schema.org",

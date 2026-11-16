@@ -397,7 +397,7 @@ class SearchFiltersView(ListView):
         context["og_title"] = meta_title
         default_og_image = build_absolute_uri(
             self.request,
-            static("base/assets/img/ПОВНИЙ ЗНАК _О-16.svg"),
+            static("base/assets/img/Logo_dominium.png"),
             canonical=True,
         )
         selected_og_image = default_og_image

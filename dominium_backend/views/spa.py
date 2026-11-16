@@ -175,7 +175,7 @@ def _build_breadcrumb_schema(items: list[dict]) -> dict:
 
 def _resolve_property_og_image(request, property_obj) -> tuple[str, str]:
     default_image = build_absolute_uri(
-        request, static("base/assets/img/ПОВНИЙ ЗНАК _О-16.svg"), canonical=True
+        request, static("base/assets/img/Logo_dominium.png"), canonical=True
     )
     default_alt = property_obj.title or "DOMINIUM"
 
@@ -393,7 +393,7 @@ def _build_meta_context(
 ) -> dict:
     canonical = canonical_url or build_canonical_uri(request)
     resolved_og_image = og_image or build_absolute_uri(
-        request, static("base/assets/img/ПОВНИЙ ЗНАК _О-16.svg"), canonical=True
+        request, static("base/assets/img/Logo_dominium.png"), canonical=True
     )
     resolved_og_alt = og_image_alt or og_title or meta_title
 
