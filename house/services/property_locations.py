@@ -13,6 +13,7 @@ from collections import Counter
 
 from django.db.models import Q
 
+from house.services.crm_import_policy import public_properties_queryset
 from house.services.crm_locality import KNOWN_CITY_NAMES, load_places
 
 _PREFIX = r"(?:м\.|с\.|смт\.?|селище|село|місто)?\s*"
@@ -37,21 +38,12 @@ def _settlement_of(address: str, known: dict[str, str]) -> str:
     return ""
 
 
-def public_properties():
-    from house.models import Property
-
-    return Property.objects.filter(is_archived=False).filter(
-        ~Q(external_source="realtsoft")
-        | Q(external_sources__source="realtsoft", external_sources__is_import_eligible=True)
-    ).distinct()
-
-
 def settlement_counts() -> list[dict]:
     known = _known_names()
     counts: Counter[str] = Counter()
     # Select the id too: DISTINCT over the address alone would merge two
     # different objects that share an address.
-    for _pk, address in public_properties().values_list("id", "address"):
+    for _pk, address in public_properties_queryset().values_list("id", "address"):
         name = _settlement_of(address, known)
         if name:
             counts[name] += 1
