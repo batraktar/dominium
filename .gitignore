@@ -29,3 +29,4 @@ static/base/assets/img/8.jpg
 static/base/assets/video/
 .env.docker.orig
 backups/
+runtime-logs/
