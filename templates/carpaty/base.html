@@ -1,0 +1,52 @@
+{% load static %}{% load security_filters %}<!doctype html>
+{% get_static_prefix as SP %}
+<html lang="uk" data-static="{{ SP }}carpaty/">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#133E44" />
+  <title>{{ meta_title|default:'DOMINIUM – нерухомість Закарпаття' }}</title>
+  <meta name="description" content="{{ meta_description|default:'' }}" />
+  <meta name="robots" content="{{ meta_robots|default:'index, follow' }}" />
+  <meta name="dominium-runtime-shell" content="carpaty" />
+  <link rel="canonical" href="{{ canonical_url|default:request.build_absolute_uri }}" />
+  <link rel="alternate" hreflang="uk-UA" href="{{ canonical_url|default:request.build_absolute_uri }}" />
+  <link rel="alternate" hreflang="x-default" href="{{ canonical_url|default:request.build_absolute_uri }}" />
+  <meta property="og:type" content="{{ og_type|default:'website' }}" />
+  <meta property="og:title" content="{{ og_title|default:meta_title }}" />
+  <meta property="og:description" content="{{ meta_description|default:'' }}" />
+  <meta property="og:url" content="{{ canonical_url|default:request.build_absolute_uri }}" />
+  <meta property="og:site_name" content="DOMINIUM Realty" />
+  <meta property="og:image" content="{{ og_image|default:'' }}" />
+  <meta property="og:image:alt" content="{{ og_image_alt|default:og_title }}" />
+  <meta property="og:locale" content="uk_UA" />
+  {% if meta_published_time %}<meta property="article:published_time" content="{{ meta_published_time }}" />{% endif %}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ og_title|default:meta_title }}" />
+  <meta name="twitter:description" content="{{ meta_description|default:'' }}" />
+  <meta name="twitter:image" content="{{ og_image|default:'' }}" />
+  <link rel="icon" href="{% static 'carpaty/img/favicon.ico' %}" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'carpaty/img/favicon-32.png' %}" />
+  <link rel="apple-touch-icon" href="{% static 'carpaty/img/apple-touch-icon.png' %}" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="{% static 'carpaty/css/base.css' %}" />
+  {% block css_early %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'carpaty/css/concepts.css' %}" />
+  <link rel="stylesheet" href="{% static 'carpaty/css/b.css' %}" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="{% static 'carpaty/css/realmap.css' %}" />
+  <link rel="stylesheet" href="{% static 'carpaty/css/pages.css' %}" />
+  {% block css %}{% endblock %}
+  {% if structured_data %}<script nonce="{{ request.csp_nonce }}" type="application/ld+json">{{ structured_data|json_ld }}</script>{% endif %}
+</head>
+<body class="cb {% block body_class %}{% endblock %}" {% block body_attrs %}{% endblock %}>
+<input type="hidden" id="django-csrf-token" value="{{ csrf_token }}" />
+{{ carpaty_landings|json_script:"carpaty-landings" }}
+<header class="topbar dark"><a href="/" class="logo"><img src="{% static 'carpaty/img/logo-white.webp' %}" alt="DOMINIUM — агентство нерухомості" width="720" height="143" /></a>
+  <nav aria-label="Розділи"><a href="/"{% block nav_home %}{% endblock %}>Головна</a><a href="{% url 'property_search' %}"{% block nav_search %}{% endblock %}>Пошук</a><a href="tel:+380770032121" class="tel">+38 077 003 21 21</a></nav></header>
+{% block content %}{% endblock %}
+<script nonce="{{ request.csp_nonce }}" src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+{% block scripts %}{% endblock %}
+<script nonce="{{ request.csp_nonce }}" type="module" src="{{ SP }}carpaty/js/track.js"></script>
+</body>
+</html>

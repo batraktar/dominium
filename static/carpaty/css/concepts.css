@@ -1,0 +1,29 @@
+/* shared parts of the three concept pages */
+.search{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:10px;align-items:end;padding:12px;border-radius:22px;
+  background:rgba(255,255,255,.92);box-shadow:0 30px 60px -30px rgba(13,45,49,.55),0 0 0 1px rgba(19,62,68,.06)}
+.s-deal{display:flex;padding:4px;border-radius:999px;background:var(--cream);align-self:center}
+.s-deal button{min-height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ocean)}
+.s-deal button[aria-pressed=true]{background:var(--ocean);color:var(--cream)}
+.s-f{display:grid;gap:2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 6px}
+.s-f select{min-height:40px;border:0;border-bottom:1.5px solid var(--line);background:transparent;font:500 16px var(--font-t);color:var(--ink);text-transform:none;letter-spacing:0;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ocean) 50%),linear-gradient(135deg,var(--ocean) 50%,transparent 50%);background-position:calc(100% - 12px) 55%,calc(100% - 7px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.s-go{white-space:nowrap}.s-go b{font-weight:500;color:var(--sand)}
+.s-go.pulse{animation:pulse .5s}
+@keyframes pulse{40%{transform:scale(1.05)}}
+.sec{padding-block:clamp(64px,10vw,130px)}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:clamp(24px,4vw,44px)}
+.sec-h h2{font-size:clamp(32px,5.2vw,68px);max-width:16ch}
+.sec-h p{max-width:42ch;color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,24px)}
+.counters{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-radius:var(--r);overflow:hidden}
+.counters div{padding:clamp(16px,3vw,30px);background:var(--cream-2)}
+.counters b{display:block;font-family:var(--font-d);font-size:clamp(32px,5vw,60px);color:var(--ocean);line-height:1}
+.counters span{font-size:13px;color:var(--muted)}
+.foot{padding-block:clamp(56px,8vw,100px) 40px}
+.foot h2{font-size:clamp(34px,6vw,80px);max-width:14ch}
+.foot .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.proto-note{margin-top:50px;font-size:12px;opacity:.6}
+@media (max-width:860px){
+  .search{grid-template-columns:1fr 1fr}.s-deal{grid-column:1/-1;justify-self:start}.s-go{grid-column:1/-1;justify-content:center}
+  .grid3{grid-template-columns:1fr}.counters{grid-template-columns:repeat(2,1fr)}
+}

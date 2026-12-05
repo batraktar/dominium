@@ -1,0 +1,40 @@
+// Search page: filters on the left, results and the real map side by side; state lives in the URL.
+import { load, num, safeMount } from '../core.js';
+import { readState, writeState, apply } from './state.js';
+import { mountFilters } from './filters.js';
+import { mountResults, objWord } from './results.js';
+import { mountRealMap } from '../realmap/mount.js';
+
+const $ = (id) => document.getElementById(id);
+const objects = await load('objects');
+const byId = new Map(objects.map((o) => [o.id, o]));
+const s = readState();
+let map = null;
+
+const results = mountResults($('s-results'), { onHover: (id) => map?.showObject(byId.get(id)) });
+const update = (fit = true) => {
+  writeState(s);
+  const { list } = apply(objects, s);
+  $('s-count').textContent = `${num(list.length)} ${objWord(list.length)}`;
+  const deal = s.deal === 'rent' ? 'оренда' : 'продаж';
+  $('s-title').textContent = s.city ? `${s.city}: ${deal}` : `${deal[0].toUpperCase()}${deal.slice(1)} на Закарпатті`;
+  results.set(list, '<button class="btn sand" type="button" data-reset>Скинути фільтри</button>');
+  map?.setObjects(list, fit);
+};
+const filters = mountFilters($('s-filters'), objects, s, () => update());
+$('s-results').addEventListener('click', (e) => { if (e.target.closest('[data-reset]')) document.querySelector('.f-reset').click(); });
+
+// phone: filters slide in from the bottom, the map is a toggle
+$('s-open').addEventListener('click', () => document.body.classList.add('f-open'));
+$('s-close').addEventListener('click', () => document.body.classList.remove('f-open'));
+$('s-view').addEventListener('click', (e) => {
+  const on = document.body.classList.toggle('map-view');
+  e.currentTarget.textContent = on ? 'Список' : 'Мапа';
+  map?.map.resize();
+});
+
+update(false);
+safeMount($('s-map'), async (n) => {
+  map = await mountRealMap(n, { objects, onCity: (city) => { Object.assign(s, { city }); filters.paint(); update(); } });
+  update();
+});

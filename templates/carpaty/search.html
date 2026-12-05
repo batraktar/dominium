@@ -1,0 +1,22 @@
+{% extends 'carpaty/base.html' %}{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'carpaty/css/search.css' %}" />{% endblock %}
+{% block body_class %}sp{% endblock %}
+{% block body_attrs %}data-city="{{ carpaty_city|default:'' }}"{% endblock %}
+{% block nav_search %} aria-current="page"{% endblock %}
+{% block content %}
+<main class="s-wrap">
+  <aside class="s-side" aria-label="Фільтри">
+    <div class="f-head"><h2 class="d">Фільтри</h2><button id="s-close" class="f-x" type="button" aria-label="Закрити фільтри">×</button></div>
+    <div id="s-filters" class="s-filters"></div>
+  </aside>
+  <section class="s-main" aria-live="polite">
+    <div class="s-head">
+      <div><p class="eyebrow" id="s-count">…</p><h1 class="d" id="s-title">{{ carpaty_h1|default:'Пошук' }}</h1></div>
+      <div class="s-tools"><button id="s-open" class="chip" type="button">Фільтри</button><button id="s-view" class="chip" type="button">Мапа</button></div>
+    </div>
+    <div id="s-results"></div>
+  </section>
+  <div class="s-mapbox"><div id="s-map"></div></div>
+</main>
+{% endblock %}
+{% block scripts %}{% get_static_prefix as SP %}<script nonce="{{ request.csp_nonce }}" type="module" src="{{ SP }}carpaty/js/search-page/main.js"></script>{% endblock %}

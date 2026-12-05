@@ -1,0 +1,29 @@
+/* isometric $/m² chart */
+.iso{position:relative}
+.iso-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.iso-stage{position:relative;border-radius:28px;padding:18px 10px 6px;
+  background:radial-gradient(120% 90% at 50% 100%,rgba(202,169,136,.10),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.025),rgba(0,0,0,.12));
+  border:1px solid rgba(231,224,206,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 30px 60px -40px #000}
+.iso-svg{display:block;width:100%;height:auto;overflow:visible}
+.iso-floor{fill:rgba(231,224,206,.05);stroke:rgba(231,224,206,.12)}
+.iso-grid line{stroke:rgba(231,224,206,.09);stroke-dasharray:3 6}
+.iso-grid text{fill:rgba(231,224,206,.42);font-size:13px}
+.iso-bar{cursor:pointer;outline:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.iso-bar:hover,.iso-bar:focus-visible{transform:translateY(-8px)}
+.iso-bar.dim{opacity:.35}
+.iso-top{fill:#f4eedf}
+.iso-shadow{fill:rgba(0,0,0,.55)}
+.iso-v{fill:var(--cream,#E7E0CE);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.iso-n{fill:rgba(231,224,206,.85);font-size:14px;font-weight:500}
+.iso-c{fill:rgba(231,224,206,.42);font-size:12px}
+.iso-bar:focus-visible .iso-front{stroke:#fff;stroke-width:2}
+.iso-tip{position:absolute;z-index:2;width:220px;transform:translateY(-100%) scale(.96);transform-origin:50% 100%;opacity:0;pointer-events:none;
+  display:grid;gap:3px;padding:14px 16px;border-radius:18px;background:rgba(9,34,38,.92);border:1px solid rgba(202,169,136,.3);
+  color:rgba(231,224,206,.75);font-size:12.5px;box-shadow:0 24px 48px -20px #000;transition:opacity .2s,transform .25s;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.iso-tip.on{opacity:1;transform:translateY(-100%) scale(1)}
+.iso-tip b{color:var(--cream,#E7E0CE);font-size:14px}
+.iso-big{font-size:24px;font-weight:600;color:var(--sand,#CAA988)}.iso-big small{font-size:12px;color:rgba(231,224,206,.6);font-weight:400}
+.iso-tip em{font-style:normal;color:var(--sand,#CAA988);margin-top:4px}
+@media (max-width:700px){.iso-v{font-size:20px}.iso-n{font-size:16px}.iso-c{font-size:14px}.iso-grid text{font-size:15px}.iso-stage{padding:12px 4px 2px}}
+@media (prefers-reduced-motion:reduce){.iso-bar,.iso-tip{transition:none}}

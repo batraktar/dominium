@@ -1,0 +1,82 @@
+from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from house.models import Property
+
+
+class HomeDesignSwitchTests(TestCase):
+    """The classic homepage stays the default and the fallback; «Карпати» is one env value."""
+
+    def setUp(self):
+        cache.clear()  # the homepage and the site data are cached
+
+    def test_default_is_classic(self):
+        response = self.client.get(reverse("start_page"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "home_classic.html")
+
+    @override_settings(SITE_DESIGN="nope")
+    def test_unknown_design_falls_back_to_classic(self):
+        self.assertTemplateUsed(self.client.get(reverse("start_page")), "home_classic.html")
+
+    @override_settings(SITE_DESIGN="carpaty")
+    def test_carpaty_home(self):
+        response = self.client.get(reverse("start_page"))
+        self.assertTemplateUsed(response, "carpaty/home.html")
+        self.assertContains(response, "Уся нерухомість Закарпаття")
+
+    def test_visitor_cannot_preview_other_design(self):
+        response = self.client.get(reverse("start_page"), {"design": "carpaty"})
+        self.assertTemplateUsed(response, "home_classic.html")
+
+    def test_staff_preview_is_remembered(self):
+        staff = get_user_model().objects.create_user("staff", "s@example.com", "pw-12345678", is_staff=True)
+        self.client.force_login(staff)
+        self.assertTemplateUsed(self.client.get(reverse("start_page"), {"design": "carpaty"}), "carpaty/home.html")
+        cache.clear()
+        self.assertTemplateUsed(self.client.get(reverse("start_page")), "carpaty/home.html")
+        cache.clear()
+        self.assertTemplateUsed(self.client.get(reverse("start_page"), {"design": "classic"}), "home_classic.html")
+
+
+@override_settings(SITE_DESIGN="carpaty")
+class CarpatyPagesTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.prop = Property.objects.create(
+            title='Будинок <script>x</script> "у Хусті"', description="<p>Перший абзац.</p><p>Другий <b>рядок</b>.</p>",
+            address="Хуст", price=Decimal("85000"), area=120, rooms=4, slug="budynok-u-khusti",
+        )
+        self.hidden = Property.objects.create(title="Архів", address="Ужгород", price=Decimal("1"), area=50, rooms=1,
+                                              slug="arkhiv", is_archived=True)
+
+    def test_search_and_object_use_carpaty(self):
+        self.assertTemplateUsed(self.client.get(reverse("property_search")), "carpaty/search.html")
+        response = self.client.get(reverse("property_detail", kwargs={"slug": self.prop.slug}))
+        self.assertTemplateUsed(response, "carpaty/object.html")
+        self.assertContains(response, f'data-object-id="{self.prop.id}"')
+        self.assertNotContains(response, "<script>x</script>")
+
+    def test_only_zakarpattia_landings_use_carpaty(self):
+        self.assertTemplateUsed(self.client.get(reverse("city_landing", args=["khust"])), "carpaty/search.html")
+        self.assertTemplateUsed(self.client.get(reverse("region_landing", args=["zakarpattia"])), "carpaty/search.html")
+        self.assertTemplateUsed(self.client.get(reverse("region_landing", args=["lviv"])), "react_spa.html")
+
+    def test_archived_object_is_404(self):
+        self.assertEqual(self.client.get(reverse("property_detail", kwargs={"slug": "arkhiv"})).status_code, 404)
+        self.assertEqual(self.client.get(f"/site-data/obj/{self.hidden.id}.json").status_code, 404)
+
+    def test_site_data_lists_only_public_and_is_safe(self):
+        rows = self.client.get("/site-data/objects.json").json()
+        self.assertEqual([r["id"] for r in rows], [self.prop.id])
+        self.assertNotIn("<", rows[0]["t"])
+        detail = self.client.get(f"/site-data/obj/{self.prop.id}.json").json()
+        self.assertEqual(detail["desc"][0], "Перший абзац.")
+        self.assertTrue(all("<" not in p for p in detail["desc"]))
+
+    def test_unknown_payload_is_404(self):
+        self.assertEqual(self.client.get("/site-data/secret.json").status_code, 404)

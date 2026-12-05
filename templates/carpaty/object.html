@@ -1,0 +1,33 @@
+{% extends 'carpaty/base.html' %}{% load static %}
+{% block css %}<link rel="stylesheet" href="{% static 'carpaty/css/object.css' %}" />{% endblock %}
+{% block body_class %}op{% endblock %}
+{% block body_attrs %}data-object-id="{{ carpaty_obj.id }}"{% endblock %}
+{% block content %}
+<main id="o-main">
+  <div class="wrap">
+    <nav class="o-crumbs" id="o-crumbs" aria-label="Шлях"><a href="/">Головна</a> / <a href="{% url 'property_search' %}">Пошук</a></nav>
+    <div class="o-gallery" id="o-gallery"></div>
+    <div class="o-body">
+      <article class="o-left">
+        <p class="o-tagline" id="o-tag">{{ carpaty_obj.k }}{% if carpaty_obj.city %} · {{ carpaty_obj.city }}{% endif %}</p>
+        <h1 class="d" id="o-title">{{ carpaty_obj.t }}</h1>
+        <p class="o-addr" id="o-addr">{{ carpaty_obj.a }}</p>
+        <dl class="o-facts" id="o-facts"></dl>
+        <section class="o-sec"><h2 class="d">Опис</h2><div class="o-desc" id="o-desc">{% for p in carpaty_obj.desc %}<p>{{ p|safe }}</p>{% endfor %}</div></section>
+        <section class="o-sec" id="o-compare"></section>
+        <section class="o-sec"><h2 class="d">Де це</h2><div id="o-map" class="o-map"></div></section>
+      </article>
+      <aside class="o-panel" aria-label="Ціна і контакти">
+        <div class="o-price d" id="o-price">{% if carpaty_obj.p %}{{ carpaty_obj.p|floatformat:0 }} ${% endif %}</div>
+        <p class="o-cur" id="o-cur"></p>
+        <a class="btn sand o-cta" href="tel:+380770032121">Записатися на перегляд</a>
+        <p class="o-phone">+38 077 003 21 21</p>
+        <div class="o-links"><a href="https://t.me/dominium_realty_agency" target="_blank" rel="noopener">Telegram</a><a href="https://instagram.com/dominium_realty_agency" target="_blank" rel="noopener">Instagram</a><button type="button" id="o-share">Поділитися</button></div>
+      </aside>
+    </div>
+    <section class="o-sec"><h2 class="d">Схожі об'єкти</h2><div class="o-grid" id="o-similar"></div></section>
+  </div>
+  <div class="o-sticky"><div id="o-sticky-price" class="d"></div><a class="btn sand" href="tel:+380770032121">Подзвонити</a></div>
+</main>
+{% endblock %}
+{% block scripts %}{% get_static_prefix as SP %}<script nonce="{{ request.csp_nonce }}" type="module" src="{{ SP }}carpaty/js/object-page/main.js"></script>{% endblock %}

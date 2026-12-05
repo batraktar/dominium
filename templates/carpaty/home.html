@@ -1,0 +1,56 @@
+{% extends 'carpaty/base.html' %}{% load static %}
+{% block css_early %}<link rel="stylesheet" href="{% static 'carpaty/css/house.css' %}" /><link rel="stylesheet" href="{% static 'carpaty/css/demos.css' %}" /><link rel="stylesheet" href="{% static 'carpaty/css/bars.css' %}" /><link rel="stylesheet" href="{% static 'carpaty/css/daynight.css' %}" />{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'carpaty/css/relief.css' %}" />{% endblock %}
+{% block nav_home %} aria-current="page"{% endblock %}
+{% block content %}
+<main>
+<section class="b-hero">
+  <div class="b-scene" id="b-scene"></div>
+  <div class="b-over wrap">
+    <p class="eyebrow">Закарпаття · <span id="b-total">{{ carpaty_total }}</span> {{ carpaty_total_word }}</p>
+    <h1 class="d" id="b-title">Уся нерухомість Закарпаття на одній мапі</h1>
+    <p class="b-lead">Справжній рельєф області, кожна точка — наш об'єкт. Торкніться міста: покажемо ціни. Потягніть макет, щоб повернути.</p>
+  </div>
+</section>
+<div class="wrap b-search-sec"><div id="b-search"></div></div>
+
+<section class="sec wrap">
+  <div class="sec-h"><h2 class="d">Ціна м² по містах</h2><p>{{ carpaty_price_sentence }}</p></div>
+  <div id="b-bars"></div>
+</section>
+
+<section class="sec b-strip-sec">
+  <div class="wrap sec-h"><h2 class="d">Нові об'єкти</h2><p>Гортайте вниз — стрічка їде вбік. На телефоні — свайп.</p></div>
+  <div id="b-strip" class="b-strip">
+    <ul class="ssr-list">{% for x in carpaty_listings %}<li><a href="{{ x.u }}">{{ x.t }} — {{ x.city }}, {{ x.p|floatformat:0 }} $</a></li>{% endfor %}</ul>
+  </div>
+</section>
+
+<section class="sec wrap">
+  <div class="sec-h"><h2 class="d">Знайдіть свою точку</h2><p>Справжня мапа області з дорогами й рельєфом. Тап по кружку — наближення, по точці — об'єкт, по назві міста — усі об'єкти там.</p></div>
+  <div class="chips" id="b-map-f" role="group" aria-label="Угода"></div>
+  <div id="b-map"></div>
+</section>
+
+<section class="b-kin" id="b-kin" aria-label="Населені пункти з кількістю об'єктів"></section>
+
+<section class="sec wrap b-night">
+  <div><p class="eyebrow">Вечір у горах</p><h2 class="d">Покажемо будинок і вдень, і ввечері</h2>
+  <p class="muted">Від полудня до ночі: сонце сідає за хребти, у вікнах загоряється світло, виходять зорі. Тягніть повзунок, щоб зупинити будь-яку годину.</p></div>
+  <div id="b-dn"></div>
+</section>
+
+<nav class="wrap seo-cities" aria-label="Нерухомість за населеними пунктами">
+  <h2 class="d">Нерухомість за населеними пунктами</h2>
+  <ul>{% for c in carpaty_cities %}<li><a href="{{ c.url }}">{{ c.name }} <span>{{ c.n }}</span></a></li>{% endfor %}</ul>
+</nav>
+
+<footer class="foot wrap" id="b-foot"></footer>
+</main>
+{% endblock %}
+{% block scripts %}{% get_static_prefix as SP %}
+<script nonce="{{ request.csp_nonce }}" src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script nonce="{{ request.csp_nonce }}" src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
+<script nonce="{{ request.csp_nonce }}" src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
+<script nonce="{{ request.csp_nonce }}" type="module" src="{{ SP }}carpaty/js/concept-b.js"></script>
+{% endblock %}

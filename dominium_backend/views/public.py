@@ -16,6 +16,8 @@ from django.views.decorators.http import require_GET, require_POST
 from house.models import HomepageHighlightSettings, JourneySession, Property
 from house.services.crm_import_policy import public_properties_queryset
 from house.utils.sanitization import sanitize_rich_text
+from dominium_backend.views.site_design import home_template, is_carpaty
+from dominium_backend.views.carpaty_context import home_context
 from dominium_backend.seo_regions import (
     DEFAULT_INDEX_ROBOTS,
     build_city_links,
@@ -378,7 +380,9 @@ def base(request):
         "seo_city_links": build_city_links()[:18],
         "structured_data": structured,
     }
-    response = render(request, "home.html", context)
+    if is_carpaty(request):
+        context.update(home_context())
+    response = render(request, home_template(request), context)
     response["X-Robots-Tag"] = context["meta_robots"]
     return response
 

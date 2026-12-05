@@ -1,0 +1,18 @@
+/* SVG house: strokes, fills, day/night, floors */
+.house{width:100%;height:auto;display:block;overflow:visible;--t:0}
+.house .ln{fill:none;stroke:var(--ocean);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.house .hill{fill:color-mix(in srgb,var(--sage) 26%,transparent)}
+.house .tree{fill:color-mix(in srgb,var(--ocean) 70%,var(--sage))}
+.house .stone{fill:#b9b2a1}.house .wood{fill:#b98e62}.house .wood2{fill:#c9a27a}
+.house .roof{fill:var(--ocean)}.house .roofc{fill:#8d7b68}.house .door{fill:#6e4f33}
+.house .glass{fill:#dfe9e6;transition:fill .3s}
+.house .sky{fill:color-mix(in srgb,#cfe3e0 calc((1 - var(--t))*100%),#0b1d24)}
+.house .sun{fill:color-mix(in srgb,#f2c46b calc((1 - var(--t))*100%),#e7e0ce);transform:translateY(calc(var(--t)*40px));transition:transform .2s}
+.house .hill{fill:color-mix(in srgb,#9db3a8 calc((1 - var(--t))*100%),#183238)}
+.house .glass{fill:color-mix(in srgb,#dfe9e6 calc((1 - var(--t))*100%),#ffcf73)}
+.house .win{filter:drop-shadow(0 0 calc(var(--t)*10px) rgba(255,190,90,calc(var(--t)*.9)))}
+.house .floor>*{fill:transparent;stroke:transparent;cursor:pointer;transition:fill .25s}
+.house .floor.on>*{fill:rgba(243,239,228,.62);stroke:var(--ocean);stroke-width:2.5;stroke-dasharray:6 4}
+.floor-label{margin-top:10px;font-weight:500;color:var(--ocean);min-height:1.5em}
+.range{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13px;color:var(--muted)}
+.range input{flex:1;accent-color:var(--ocean);min-height:32px}

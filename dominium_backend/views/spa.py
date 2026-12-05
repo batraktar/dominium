@@ -21,6 +21,7 @@ from dominium_backend.seo_regions import (
     get_region_config,
 )
 
+from .site_design import is_carpaty
 from .common import (
     build_absolute_uri,
     build_canonical_uri,
@@ -430,6 +431,7 @@ def _render_react_spa(
     meta_modified_time: str | None = None,
     structured_payload: list[dict] | None = None,
     status: int = 200,
+    carpaty: tuple[str, dict] | None = None,
 ):
     context = _build_meta_context(
         request,
@@ -445,7 +447,13 @@ def _render_react_spa(
         meta_modified_time=meta_modified_time,
         structured_payload=structured_payload,
     )
-    response = render(request, "react_spa.html", context, status=status)
+    template = "react_spa.html"
+    if carpaty and is_carpaty(request):
+        from .carpaty_context import landing_urls
+
+        template, extra = carpaty
+        context.update(extra, carpaty_landings=landing_urls())
+    response = render(request, template, context, status=status)
     if meta_robots:
         response["X-Robots-Tag"] = meta_robots
     return response
@@ -472,6 +480,7 @@ def search_spa(request):
             meta_title=meta_title,
             meta_description=meta_description,
         ),
+        carpaty=("carpaty/search.html", {}),
     )
 
 
@@ -497,6 +506,9 @@ def search_region_spa(request, region_slug):
             meta_description=meta_description,
             scope_name=region.get("name", ""),
         ),
+        # the new design covers Zakarpattia only; other regions keep the classic search page
+        carpaty=("carpaty/search.html", {"carpaty_h1": region.get("name", "")})
+        if region_slug == "zakarpattia" else None,
     )
 
 
@@ -522,6 +534,9 @@ def search_city_spa(request, city_slug):
             meta_description=meta_description,
             scope_name=city.get("city", ""),
         ),
+        carpaty=("carpaty/search.html", {"carpaty_city": city.get("city", ""),
+                                         "carpaty_h1": f"Нерухомість: {city.get('city', '')}"})
+        if city.get("region_slug") == "zakarpattia" else None,
     )
 
 
@@ -579,7 +594,14 @@ def property_detail_spa(request, slug):
             canonical_url=canonical_url,
             og_image=og_image,
         ),
+        carpaty=("carpaty/object.html", {"carpaty_obj": _carpaty_object(property_obj)}),
     )
+
+
+def _carpaty_object(property_obj) -> dict:
+    from house.services.site_data import build_detail
+
+    return build_detail(property_obj)
 
 
 def property_api_demo_spa(request):

@@ -1,0 +1,25 @@
+/* real map (MapLibre) in the site palette */
+.rm{position:relative;width:100%;height:clamp(420px,70vh,720px);border-radius:28px;overflow:hidden;background:#0f3338;
+  box-shadow:0 40px 80px -40px #000,inset 0 0 0 1px rgba(231,224,206,.1)}
+.rm .maplibregl-ctrl-group{background:rgba(9,34,38,.9);box-shadow:inset 0 0 0 1px rgba(231,224,206,.16);border-radius:14px}
+.rm .maplibregl-ctrl-group button{width:38px;height:38px}
+.rm .maplibregl-ctrl-group button+button{border-top:1px solid rgba(231,224,206,.12)}
+.rm .maplibregl-ctrl-icon{filter:invert(.9) sepia(.2)}
+.rm .maplibregl-ctrl-attrib{background:rgba(9,34,38,.75)!important;color:rgba(231,224,206,.6)}
+.rm .maplibregl-ctrl-attrib a{color:rgba(231,224,206,.75)}
+.rm .maplibregl-ctrl-attrib-button{filter:invert(1)}
+.rm-popup .maplibregl-popup-content{padding:0;border-radius:18px;overflow:hidden;background:#123c42;box-shadow:0 30px 60px -20px #000}
+.rm-popup .maplibregl-popup-tip{border-top-color:#123c42;border-bottom-color:#123c42}
+.rm-popup .maplibregl-popup-close-button{z-index:2;width:30px;height:30px;margin:6px;border-radius:50%;background:rgba(13,45,49,.8);color:#e7e0ce;font-size:18px}
+.rm-pop{display:grid;gap:3px;color:#e7e0ce;text-decoration:none;font:400 13px/1.35 var(--sans,inherit)}
+.rm-pop img{width:100%;height:140px;object-fit:cover;display:block;margin-bottom:8px}
+.rm-pop>span,.rm-pop>b{padding:0 14px}
+.rm-k{font-size:11px;letter-spacing:.04em;color:var(--sand,#CAA988);text-transform:uppercase}
+.rm-pop b{font-size:20px;font-weight:600}
+.rm-a{color:rgba(231,224,206,.7)}
+.rm-go{padding-bottom:14px!important;margin-top:6px;font-weight:600;color:var(--sand,#CAA988)}
+.rm-pop:hover .rm-go{text-decoration:underline}
+/* hint when the page is scrolled over the map: the map greys out and says how to zoom */
+.rm .maplibregl-cooperative-gesture-screen{background:rgba(9,30,34,.62);backdrop-filter:grayscale(.85) blur(1.5px);color:#E9DFC7;
+  font:600 clamp(16px,1.6vw,21px)/1.35 var(--sans,inherit);padding:24px;transition:opacity .35s}
+.rm .maplibregl-cooperative-gesture-screen>div{font:600 clamp(15px,1.4vw,19px)/1.35 var(--sans,inherit);padding:14px 24px;border-radius:999px;background:rgba(13,45,49,.85);box-shadow:inset 0 0 0 1px rgba(202,169,136,.35),0 20px 40px -20px #000}

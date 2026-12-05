@@ -127,6 +127,9 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 TRUST_X_FORWARDED_FOR = env_bool("DJANGO_TRUST_X_FORWARDED_FOR", False)
 TRUSTED_PROXY_IPS = env_list("DJANGO_TRUSTED_PROXY_IPS")
 
+# public pages design: "classic" (old homepage + React pages) or "carpaty" (new design)
+SITE_DESIGN = os.getenv("SITE_DESIGN", "classic").strip().lower() or "classic"
+
 REACT_SPA_DEV_SERVER_URL = os.getenv("REACT_SPA_DEV_SERVER_URL", "").rstrip("/")
 REACT_SPA_ENTRY = os.getenv("REACT_SPA_ENTRY", "index.html")
 REACT_SPA_MANIFEST_PATH = os.getenv(
@@ -454,7 +457,9 @@ DEFAULT_CONTENT_SECURITY_POLICY = (
     "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com https://accounts.google.com; "
     "img-src 'self' data: https:; "
     "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; "
-    "connect-src 'self'; "
+    "connect-src 'self' https://tiles.openfreemap.org https://s3.amazonaws.com; "
+    "worker-src 'self' blob:; "
+    "child-src 'self' blob:; "
     "frame-src https://accounts.google.com; "
     "object-src 'none'; "
     "base-uri 'self'; "
