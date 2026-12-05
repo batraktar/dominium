@@ -41,9 +41,9 @@
                 <div class="p-6 flex flex-col flex-grow">
                   <h3 class="text-xl font-ermilov text-primary">
                     {% if property.deal_type.name == 'Оренда' %}
-                      {{ property.price|floatformat:0 }} $/міс
+                      {{ property.price|floatformat:"0g" }} $/міс
                     {% else %}
-                      {{ property.price|floatformat:0 }} $
+                      {{ property.price|floatformat:"0g" }} $
                     {% endif %}
                   </h3>
                   <p class="text-coolSage font-fixel">{{ property.address }}</p>
@@ -121,9 +121,9 @@
           <div class="p-6 flex flex-col flex-grow">
             <h3 class="text-xl font-ermilov text-primary">
               {% if property.deal_type.name == 'Оренда' %}
-                {{ property.price|floatformat:0 }} $/міс
+                {{ property.price|floatformat:"0g" }} $/міс
               {% else %}
-                {{ property.price|floatformat:0 }} $
+                {{ property.price|floatformat:"0g" }} $
               {% endif %}
             </h3>
             <p class="text-coolSage font-fixel">{{ property.address }}</p>

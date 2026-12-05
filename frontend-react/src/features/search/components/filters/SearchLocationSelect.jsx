@@ -1,13 +1,9 @@
 import { ConfigProvider, Select } from 'antd'
 
-import { LOCATION_OPTIONS } from '../../constants/searchConfig.js'
-
-const options = LOCATION_OPTIONS.map((location) => ({
-  label: location,
-  value: location,
-}))
+import useLocationOptions from '../../hooks/useLocationOptions.js'
 
 function SearchLocationSelect({ value = '', onChange }) {
+  const options = useLocationOptions(value)
   return (
     <ConfigProvider
       theme={{
@@ -35,6 +31,12 @@ function SearchLocationSelect({ value = '', onChange }) {
           String(option?.label || '').toLocaleLowerCase('uk-UA').includes(input.toLocaleLowerCase('uk-UA'))
         }
         onChange={(nextValue) => onChange?.(nextValue || '')}
+        optionRender={(option) => (
+          <span className="flex justify-between gap-3">
+            <span>{option.label}</span>
+            {option.data?.count ? <span className="opacity-60">{option.data.count}</span> : null}
+          </span>
+        )}
         notFoundContent="Населений пункт не знайдено"
         popupMatchSelectWidth
       />

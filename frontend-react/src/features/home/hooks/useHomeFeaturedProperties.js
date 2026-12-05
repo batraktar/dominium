@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react'
-import {
-  HOME_FEATURED_FALLBACK_PROPERTIES,
-  normalizeFeaturedProperty,
-} from '../model/featuredPropertyModel.js'
+import { normalizeFeaturedProperty } from '../model/featuredPropertyModel.js'
 import { loadHomeFeaturedMerged } from '../services/homeFeaturedApi.js'
 
 export default function useHomeFeaturedProperties({ enabled = true } = {}) {
-  const [featuredProperties, setFeaturedProperties] = useState(HOME_FEATURED_FALLBACK_PROPERTIES)
+  const [featuredProperties, setFeaturedProperties] = useState([])
 
   useEffect(() => {
     if (!enabled) {
@@ -30,7 +27,7 @@ export default function useHomeFeaturedProperties({ enabled = true } = {}) {
         }
       } catch (error) {
         if (error?.name === 'AbortError') return
-        // Keep static fallback cards when API is unavailable.
+        // No cards when the API is unavailable: the section stays hidden.
       }
     }
 

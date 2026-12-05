@@ -1,6 +1,9 @@
 import { toFrontendPath, toMediaPath } from '../../../shared/utils/url.js'
 
-export const PROPERTY_FALLBACK_IMAGE_URL = 'https://via.placeholder.com/1200x900'
+// Bundled by Vite; a plain file URL under node --test.
+const noPhotoUrl = new URL('../../../shared/assets/no-photo.svg', import.meta.url).href
+
+export const PROPERTY_FALLBACK_IMAGE_URL = noPhotoUrl
 
 function formatNumber(value) {
   return new Intl.NumberFormat('uk-UA', {

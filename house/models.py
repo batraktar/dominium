@@ -157,7 +157,8 @@ class Property(models.Model):
         suffix = uuid.uuid4().hex[:6]
         return slugify(f"dominium-{self.title}-{word}-{suffix}")
 
-    def save(self, *args, **kwargs):
+    def save(self, *args, keep_coordinates=True, **kwargs):
+        # keep_coordinates=False: the caller (CRM sync) may clear wrong coordinates.
         creating = self.pk is None  # Чи об'єкт щойно створюється
 
         original_lat = None
@@ -179,7 +180,7 @@ class Property(models.Model):
                 original_lat = original.latitude
                 original_lon = original.longitude
 
-                if not address_changed:
+                if not address_changed and keep_coordinates:
                     if self.latitude is None and original_lat is not None:
                         self.latitude = original_lat
                     if self.longitude is None and original_lon is not None:

@@ -1,6 +1,9 @@
 import { toMediaPath } from '../../../../shared/utils/url.js'
 import { escapeHtml } from './adminCommon.js'
 
+// Bundled by Vite; a plain file URL under node --test.
+const noPhotoUrl = new URL('../../../../shared/assets/no-photo.svg', import.meta.url).href
+
 const PRICE_FORMATTER = new Intl.NumberFormat('uk-UA')
 
 export default function createAdminTableView({ dom, tableState, syncSelectAllCheckbox }) {
@@ -59,7 +62,7 @@ export default function createAdminTableView({ dom, tableState, syncSelectAllChe
 
       const imagePreviewUrl =
         toMediaPath(item.main_image?.url || item.images?.[0]?.url || '', '') ||
-        'https://via.placeholder.com/120x90?text=Фото'
+        noPhotoUrl
 
       tr.innerHTML = `
         <td class="px-4 py-3 text-center" data-label="Фото">

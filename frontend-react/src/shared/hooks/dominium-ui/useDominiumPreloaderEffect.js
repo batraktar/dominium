@@ -1,36 +1,26 @@
 import { useEffect } from 'react'
 
+// The splash used to wait for window "load" (every photo and map tile) plus
+// 1.7 s, so on a slow phone the page stayed covered for many seconds. It now
+// fades out as soon as React has painted the first screen.
+const HIDE_AFTER_MS = 150
+const FADE_MS = 300
+
 export default function useDominiumPreloaderEffect() {
   useEffect(() => {
-    const preloader = document.getElementById('preloader')
-    if (!preloader) return undefined
-
     const timeouts = []
-    let onLoad
 
     const hidePreloader = () => {
-      preloader.classList.add('opacity-0', 'pointer-events-none')
-      const removeTimeout = window.setTimeout(() => {
-        preloader.remove()
-      }, 700)
-      timeouts.push(removeTimeout)
+      document.querySelectorAll('#preloader').forEach((preloader) => {
+        preloader.style.transitionDuration = `${FADE_MS}ms`
+        preloader.classList.add('opacity-0', 'pointer-events-none')
+        timeouts.push(window.setTimeout(() => preloader.remove(), FADE_MS))
+      })
     }
 
-    if (document.readyState === 'complete') {
-      const loadTimeout = window.setTimeout(hidePreloader, 1000)
-      timeouts.push(loadTimeout)
-    } else {
-      onLoad = () => {
-        const loadTimeout = window.setTimeout(hidePreloader, 1000)
-        timeouts.push(loadTimeout)
-      }
-      window.addEventListener('load', onLoad, { once: true })
-    }
+    timeouts.push(window.setTimeout(hidePreloader, HIDE_AFTER_MS))
 
     return () => {
-      if (onLoad) {
-        window.removeEventListener('load', onLoad)
-      }
       timeouts.forEach((id) => window.clearTimeout(id))
     }
   }, [])

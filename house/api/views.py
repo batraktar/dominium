@@ -42,6 +42,7 @@ from house.models import (
     PropertyImage,
     PropertyType,
 )
+from house.services.property_locations import location_filter, settlement_counts
 from house.services.search import SORT_MAP as SEARCH_SORT_MAP
 from house.services.search import apply_currency_display, apply_text_query_filter
 from house.services.importer import (
@@ -408,7 +409,7 @@ class SecurePropertyViewSet(viewsets.ModelViewSet):
 
         location = (query_params.get("location") or "").strip()
         if location:
-            queryset = queryset.filter(address__icontains=location)
+            queryset = queryset.filter(location_filter(location))
 
         area_min = _try_parse_int(query_params.get("area_min"))
         area_max = _try_parse_int(query_params.get("area_max"))
@@ -1544,31 +1545,11 @@ def _handle_crm_inquiry_created(data):
 
 @require_http_methods(["GET"])
 def property_cities_view(request):
-    import re
-    cities = set()
-    for raw in ExternalProperty.objects.exclude(raw_data={}).values_list("raw_data", flat=True):
-        if not isinstance(raw, dict):
-            continue
-
-        # Method 1: from street_name (locality names)
-        street = str(raw.get("street_name") or "").strip()
-        if street:
-            city = street.split(",")[0].strip()
-            if city:
-                cities.add(city)
-
-        # Method 2: from property name/title (e.g. "в м. Хуст", "у с. Тячівка")
-        name = str(raw.get("name") or raw.get("feed_title") or "").strip()
-        match = re.search(
-            r'(?:в|у|м\.|с\.|смт\.?|міст(?:і|о)?)\s+([А-Яа-яіїєґ\-\']+(?:\s+[А-Яа-яіїєґ\-\']+)*)',
-            name
-        )
-        if match:
-            city = match.group(1).strip()
-            if len(city) > 2 and len(city) < 30:
-                cities.add(city)
-
-    return JsonResponse({"results": sorted(cities)})
+    items = cache.get("property_settlements")
+    if items is None:
+        items = settlement_counts()
+        cache.set("property_settlements", items, 600)
+    return JsonResponse({"results": [item["name"] for item in items], "items": items})
 
 
 @require_http_methods(["GET"])

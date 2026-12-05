@@ -52,7 +52,8 @@ export default function useDominiumFeaturedSwiperEffect({ isHomeRoute = false } 
         if (initFeaturedSwiper()) {
           window.clearInterval(pollerId)
         }
-        if (attempts >= 50) {
+        // Cards appear only after the API answers, so wait up to 30 s.
+        if (attempts >= 200) {
           window.clearInterval(pollerId)
         }
       }, 150)

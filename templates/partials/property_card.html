@@ -101,9 +101,9 @@
     {% with display_price=property.display_price|default:property.price display_symbol=property.display_currency_symbol|default:"$" %}
       <h3 class="text-xl font-ermilov text-primary transition duration-200">
         {% if property.deal_type.name|lower|cut:' ' == 'оренда' %}
-          {{ display_symbol }} {{ display_price|floatformat:0 }} /міс
+          {{ display_symbol }} {{ display_price|floatformat:"0g" }} /міс
         {% else %}
-          {{ display_symbol }} {{ display_price|floatformat:0 }}
+          {{ display_symbol }} {{ display_price|floatformat:"0g" }}
         {% endif %}
       </h3>
     {% endwith %}
@@ -113,7 +113,7 @@
         <div class="currency-tooltip opacity-0 invisible group-hover:opacity-100 group-hover:visible absolute -top-11 left-7 bg-white shadow-xl rounded-[8px] px-4 py-2 transition-all duration-200 z-10 text-sm text-coolSage font-fixel">
           <div class="flex flex-col text-left">
             {% for item in property.other_currency_values %}
-              <span class="whitespace-nowrap">{{ item.symbol }} {{ item.value|floatformat:0 }} {{ item.code }}</span>
+              <span class="whitespace-nowrap">{{ item.symbol }} {{ item.value|floatformat:"0g" }} {{ item.code }}</span>
             {% endfor %}
           </div>
           <div class="absolute -bottom-2 left-5 w-4 h-4 bg-white transform rotate-45 shadow-md"></div>

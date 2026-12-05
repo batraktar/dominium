@@ -27,6 +27,13 @@ from house.services.realtsoft_client import (
     is_realtsoft_sync_enabled,
 )
 from house.services.crm_import_policy import get_crm_import_tag, has_crm_import_tag
+from house.services.crm_locality import (
+    KNOWN_CITY_NAMES,
+    clean_coordinates,
+    clean_title,
+    resolve_locality,
+    street_without_settlement,
+)
 from house.utils.sanitization import sanitize_rich_text
 
 logger = logging.getLogger(__name__)
@@ -51,13 +58,7 @@ REALTY_TYPE_MAP = {
 
 COMMERCIAL_REALTY_TYPE_IDS = {"10", "11", "12", "13", "14", "15", "16", "19", "23"}
 
-CITY_NAME_MAP = {
-    "2891": "Мукачево",
-    "2943": "Ужгород",
-    "2970": "Горінчово",
-    "2976": "Хуст",
-    "43914": "Іза",
-}
+CITY_NAME_MAP = KNOWN_CITY_NAMES
 
 DEAL_TYPE_MAP = {
     "1": "Продаж",
@@ -222,21 +223,23 @@ def _map_crm_item_to_property(item: dict) -> dict:
     realty_type_id = str(item.get("realty_type") or "")
     deal_id = str(item.get("deal") or "")
 
-    price = _safe_decimal(item.get("price"))
-    if price is None:
-        price = _safe_decimal(item.get("price_per_object"))
+    # Realtsoft keeps the price per m² in "price" when price_kind is "per_sqr";
+    # the full price of the object is always in "price_per_object".
+    price = _safe_decimal(item.get("price_per_object"))
+    if not price or price <= 0:
+        price = _safe_decimal(item.get("price"))
     if price is None:
         price = Decimal("0")
 
     area = _safe_int(item.get("area_total") or item.get("area"))
     rooms = _safe_int(item.get("room_count") or item.get("rooms"))
 
-    title = (
+    title = clean_title(
         item.get("name")
         or item.get("title")
         or item.get("pdf_title")
         or ""
-    ).strip()
+    )
     if not title:
         type_name = REALTY_TYPE_MAP.get(realty_type_id, "Об'єкт")
         address_parts = _build_address_parts(item)
@@ -251,8 +254,7 @@ def _map_crm_item_to_property(item: dict) -> dict:
         or ""
     )
 
-    latitude = _safe_float(item.get("map_lat"))
-    longitude = _safe_float(item.get("map_lng"))
+    latitude, longitude = clean_coordinates(item)
 
     currency_code = CURRENCY_MAP.get(str(item.get("price_currency_id") or ""), "USD")
 
@@ -289,22 +291,24 @@ def _safe_float(value) -> float | None:
         return None
 
 
-def _build_address_parts(item: dict) -> list[str]:
+def _build_address_parts(item: dict, use_consensus: bool = True) -> list[str]:
+    """Public address: settlement, street and house number.
+
+    The apartment number stays only in the stored CRM payload: the address is
+    shown to every visitor, and an exact flat number does not belong there.
+    """
     parts = []
-    city = CITY_NAME_MAP.get(str(item.get("city_id") or ""), "")
-    street = str(item.get("street_name") or "").strip()
+    city = resolve_locality(item, use_consensus=use_consensus)
+    street = street_without_settlement(item)
     house_num = str(item.get("house_num") or "").strip()
-    apartment = str(item.get("apartment") or "").strip()
 
     if city:
         parts.append(city)
 
-    if street:
+    if street and street.casefold() != city.casefold():
         addr = street
         if house_num:
             addr = f"{street}, {house_num}"
-        if apartment:
-            addr = f"{addr}, кв. {apartment}"
         parts.append(addr)
 
     return parts
@@ -714,7 +718,7 @@ class Command(BaseCommand):
             return "unchanged"
 
         if changed:
-            property_obj.save()
+            property_obj.save(keep_coordinates=False)
 
         ext.raw_data = raw_item
         ext.sync_status = "synced"

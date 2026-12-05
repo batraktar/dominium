@@ -6,6 +6,8 @@ function dealTypeClass(dealType) {
 }
 
 function HomeFeaturedPropertiesSection({ featuredProperties = [] }) {
+  if (!featuredProperties.length) return null
+
   return (
     <section className="bg-primary py-16 pb-28">
       <div className="container mx-auto px-4">

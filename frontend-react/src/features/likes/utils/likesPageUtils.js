@@ -1,4 +1,7 @@
-export const FALLBACK_IMAGE_URL = 'https://via.placeholder.com/400x300'
+// Bundled by Vite; a plain file URL under node --test.
+const noPhotoUrl = new URL('../../../shared/assets/no-photo.svg', import.meta.url).href
+
+export const FALLBACK_IMAGE_URL = noPhotoUrl
 
 export function formatNumber(value) {
   return new Intl.NumberFormat('uk-UA', {

@@ -41,7 +41,7 @@ export default function useSearchDerivedState({
         areaRange,
         roomsRange,
       })
-    if (location) chips.unshift({ key: 'location', label: `Населений пункт: ${location}` })
+    if (location) chips.unshift({ key: 'location', label: 'Населений пункт', value: location })
     return chips
   },
     [

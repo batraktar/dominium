@@ -1,54 +1,21 @@
 import { toFrontendPath, toMediaPath } from '../../../shared/utils/url.js'
 
-const FEATURED_PLACEHOLDER_IMAGE = 'https://placehold.co/1200x900'
+// Bundled by Vite; a plain file URL under node --test.
+const noPhotoUrl = new URL('../../../shared/assets/no-photo.svg', import.meta.url).href
+
 const FEATURED_FALLBACK_DETAIL_URL = '/search/'
 
-export const HOME_FEATURED_FALLBACK_PROPERTIES = [
-  {
-    id: 1,
-    title: 'Сучасна квартира в центрі',
-    image: FEATURED_PLACEHOLDER_IMAGE,
-    price: '125000 $',
-    address: 'м. Ужгород, вул. Загорська',
-    rooms: 3,
-    area: 92,
-    dealType: 'Продаж',
-    detailUrl: FEATURED_FALLBACK_DETAIL_URL,
-  },
-  {
-    id: 2,
-    title: 'Апартаменти для оренди',
-    image: FEATURED_PLACEHOLDER_IMAGE,
-    price: '950 $/міс',
-    address: 'м. Київ, вул. Січових Стрільців',
-    rooms: 2,
-    area: 68,
-    dealType: 'Оренда',
-    detailUrl: FEATURED_FALLBACK_DETAIL_URL,
-  },
-  {
-    id: 3,
-    title: 'Будинок з терасою',
-    image: FEATURED_PLACEHOLDER_IMAGE,
-    price: '210000 $',
-    address: 'м. Хуст, вул. Карпатська',
-    rooms: 4,
-    area: 154,
-    dealType: 'Продаж',
-    detailUrl: FEATURED_FALLBACK_DETAIL_URL,
-  },
-]
-
-export function formatFeaturedPrice(value, dealTypeName) {
+export function formatFeaturedPrice(value, dealTypeName, currencySymbol = '$') {
   const numeric = Number(value)
-  if (!Number.isFinite(numeric)) return 'Ціна за запитом'
+  if (!Number.isFinite(numeric) || numeric <= 0) return 'Ціна за запитом'
 
   const rounded = Math.round(numeric).toLocaleString('uk-UA')
+  const symbol = currencySymbol || '$'
   if ((dealTypeName || '').toLowerCase() === 'оренда') {
-    return `${rounded} $/міс`
+    return `${rounded} ${symbol}/міс`
   }
 
-  return `${rounded} $`
+  return `${rounded} ${symbol}`
 }
 
 export function normalizeFeaturedProperty(item) {
@@ -58,8 +25,12 @@ export function normalizeFeaturedProperty(item) {
   return {
     id: item?.id ?? Math.random(),
     title: item?.title || 'Обʼєкт нерухомості',
-    image: mainImageUrl ? toMediaPath(mainImageUrl, '') : FEATURED_PLACEHOLDER_IMAGE,
-    price: formatFeaturedPrice(item?.price, dealType),
+    image: mainImageUrl ? toMediaPath(mainImageUrl, '') : noPhotoUrl,
+    price: formatFeaturedPrice(
+      item?.display_price ?? item?.price,
+      dealType,
+      item?.display_currency_symbol,
+    ),
     address: item?.address || 'Адресу уточнюйте',
     rooms: item?.rooms || '-',
     area: item?.area || '-',

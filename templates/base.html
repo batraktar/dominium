@@ -149,7 +149,7 @@
     {% include 'partials/mobile_nav.html' %}
 
     {% block scripts %}
-      <script nonce="{{ request.csp_nonce }}" defer src="{% static 'base/assets/js/preloader.js' %}"></script>
+      <script nonce="{{ request.csp_nonce }}" defer src="{% static 'base/assets/js/preloader.js' %}?v=20261205"></script>
       <script nonce="{{ request.csp_nonce }}" defer src="{% static 'base/assets/js/scrollBtn.js' %}"></script>
       <script nonce="{{ request.csp_nonce }}" defer src="{% static 'base/assets/js/likes/index.js' %}"></script>
       <script nonce="{{ request.csp_nonce }}" defer src="{% static 'base/assets/js/share.js' %}"></script>

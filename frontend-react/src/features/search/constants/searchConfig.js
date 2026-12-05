@@ -1,3 +1,6 @@
+// Bundled by Vite; a plain file URL under node --test.
+const noPhotoUrl = new URL('../../../shared/assets/no-photo.svg', import.meta.url).href
+
 export const SORT_OPTIONS = [
   { value: 'date', label: 'За датою додавання' },
   { value: 'price_asc', label: 'За ціною (від дешевих)' },
@@ -8,10 +11,10 @@ export const SORT_OPTIONS = [
 
 export const PER_PAGE_OPTIONS = [24, 48, 96]
 
+// Fallback while /api/property-cities/ loads or when it is unavailable.
 export const LOCATION_OPTIONS = [
   'Ужгород', 'Мукачево', 'Хуст', 'Берегове', 'Виноградів', 'Іршава', 'Свалява',
-  'Тячів', 'Рахів', 'Перечин', 'Чоп', 'Львів', 'Івано-Франківськ', 'Чернівці',
-  'Тернопіль', 'Київ',
+  'Тячів', 'Рахів', 'Перечин', 'Чоп',
 ]
 
 export const CURRENCY_OPTIONS = [
@@ -38,4 +41,4 @@ export const ROOMS_RANGE_CONFIG = {
   step: 1,
 }
 
-export const FALLBACK_IMAGE_URL = 'https://via.placeholder.com/400x300'
+export const FALLBACK_IMAGE_URL = noPhotoUrl
