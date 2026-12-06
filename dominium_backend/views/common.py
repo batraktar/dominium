@@ -182,7 +182,9 @@ def website_schema(request) -> dict:
         "inLanguage": "uk-UA",
         "potentialAction": {
             "@type": "SearchAction",
-            "target": build_canonical_uri(request, "/search/?q={search_term_string}"),
+            # Google needs the literal {search_term_string}; build_absolute_uri would
+            # percent-encode the braces, so the template is appended after it.
+            "target": build_canonical_uri(request, "/search/") + "?q={search_term_string}",
             "query-input": "required name=search_term_string",
         },
     }

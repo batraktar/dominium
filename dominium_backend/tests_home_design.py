@@ -105,3 +105,13 @@ class FaviconTests(TestCase):
         response = self.client.get(reverse("start_page"))
         self.assertContains(response, "carpaty/img/icon-192.png")
         self.assertContains(response, "site.webmanifest")
+
+
+class SearchActionSchemaTests(TestCase):
+    def test_target_keeps_literal_placeholder(self):
+        from django.test import RequestFactory
+        from dominium_backend.views.common import website_schema
+
+        target = website_schema(RequestFactory().get("/"))["potentialAction"]["target"]
+        self.assertTrue(target.endswith("/search/?q={search_term_string}"), target)
+        self.assertNotIn("%7B", target)

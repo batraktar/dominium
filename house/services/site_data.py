@@ -25,6 +25,7 @@ from django.utils import timezone
 from house.services.crm_import_policy import public_properties_queryset
 from house.services.crm_locality import load_places
 from house.services.property_locations import _known_names, _settlement_of
+from house.services import site_design
 from house.services.search import apply_currency_display
 from house.utils.currency import get_exchange_rates
 
@@ -135,6 +136,7 @@ def build_market(rows: list[dict]) -> dict:
             city.update(ppm=round(statistics.median(ppm)), ppm_n=len(ppm))
         cities.append(city)
     cities.sort(key=lambda c: (-c["n"], c["name"]))
+    site_design.apply_ppm(cities)
     point = lambda r: [round(r["lat"], 4), round(r["lng"], 4), r["city"], r["p"], 0 if _is_sale(r) else 1, r["k"]]
     return {
         "points": [point(r) for r in rows if r["lat"] and r["lng"]],
@@ -145,6 +147,7 @@ def build_market(rows: list[dict]) -> dict:
         "deals": dict(Counter(r["d"] for r in rows if r["d"])),
         "ncity": len(by_city),
         "all": [[r["city"], 0 if _is_sale(r) else 1, r["k"]] for r in rows],
+        "marquee": site_design.public_marquee(),
     }
 
 

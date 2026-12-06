@@ -1,5 +1,6 @@
 // "Is this a good price?": the object's price per m² among every comparable object for sale
-// in the same settlement (same type group), as a dot strip with the median marked.
+// in the same settlement (same type group), as a dot strip. The median is not shown (owner 06.12):
+// the verdict says what share of similar objects cost more or less per m².
 import { usd, num } from '../core.js';
 import { kindOf } from '../search-page/state.js';
 
@@ -22,12 +23,13 @@ export function mountCompare(node, o, objects) {
   const lo = vals[Math.floor(vals.length * 0.03)], hi = vals[Math.ceil(vals.length * 0.97) - 1];
   const pos = (v) => Math.min(100, Math.max(0, ((Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * 100));
   const me = ppm(o), diff = Math.round(((me - med) / med) * 100);
-  const verdict = Math.abs(diff) < 5 ? 'на рівні медіани' : diff < 0 ? `на ${-diff}% дешевше за медіану` : `на ${diff}% дорожче за медіану`;
+  const dearer = Math.round((vals.filter((v) => v > me).length / vals.length) * 100);
+  const verdict = Math.abs(diff) < 5 ? 'ціна типова для схожих об\'єктів'
+    : diff < 0 ? `дешевше, ніж ${dearer}% схожих об'єктів` : `дорожче, ніж ${100 - dearer}% схожих об'єктів`;
   node.innerHTML = `<h2 class="d">Чи це хороша ціна?</h2>
     <p class="cmp-lead"><b>${usd(me)} за м²</b> — ${verdict}. Порівняли з ${num(vals.length)} об'єктами: ${scope}.</p>
     <div class="cmp" role="img" aria-label="Ціна за метр цього об'єкта серед ${vals.length} схожих">
       ${vals.map((v, i) => `<i style="left:${pos(v)}%;top:${30 + ((i * 37) % 41)}%"></i>`).join('')}
-      <span class="cmp-med" style="left:${pos(med)}%"><em>медіана ${usd(med)}</em></span>
       <span class="cmp-me ${diff < 0 ? 'good' : ''}" style="left:${pos(me)}%"><em>цей об'єкт</em></span>
     </div>
     <div class="cmp-ax"><span>${usd(lo)}/м²</span><span>${usd(hi)}/м²</span></div>`;

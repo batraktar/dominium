@@ -1552,6 +1552,14 @@ def property_cities_view(request):
     return JsonResponse({"results": [item["name"] for item in items], "items": items})
 
 
+def _clamp_int(raw, *, default: int, low: int, high: int) -> int:
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        return default
+    return max(low, min(high, value))
+
+
 @require_http_methods(["GET"])
 def clients_list_view(request):
     from house.models import Client
@@ -1565,6 +1573,10 @@ def clients_list_view(request):
         clients = clients.filter(
             Q(name__icontains=query) | Q(phone__icontains=query) | Q(email__icontains=query)
         )
+    page_size = _clamp_int(request.GET.get("page_size"), default=200, low=1, high=200)
+    page = _clamp_int(request.GET.get("page"), default=1, low=1, high=100000)
+    offset = (page - 1) * page_size
+    total = clients.count()
     data = [
         {
             "id": c.id,
@@ -1575,6 +1587,7 @@ def clients_list_view(request):
             "crm_url": c.crm_url,
             "property_count": c.property_count,
         }
-        for c in clients[:200]
+        for c in clients[offset:offset + page_size]
     ]
-    return JsonResponse({"results": data, "count": len(data)})
+    # count is the full match count, so the admin can say "200 of 955" and page on.
+    return JsonResponse({"results": data, "count": total, "page": page, "page_size": page_size})

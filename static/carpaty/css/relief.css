@@ -78,3 +78,13 @@
 
 /* desktop: the wide relief runs under the headline, a soft shade keeps the text readable */
 @media (min-width:861px){.relief::after{content:'';position:absolute;inset:0 0 auto 0;height:46%;background:linear-gradient(180deg,#0d2d31 30%,rgba(13,45,49,0));pointer-events:none;z-index:1}}
+/* still of the first frame while the 3D model loads (templates/carpaty/home.html); fades out on the first rendered frame */
+.b-poster{position:absolute;inset:0;z-index:0;pointer-events:none;transition:opacity .6s ease}
+.b-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.relief.live .b-poster{opacity:0}
+.relief canvas{opacity:0;transition:opacity .6s ease}.relief.live canvas,.relief:not(:has(.b-poster)) canvas{opacity:1}
+/* poster capture mode (?poster): only the model, no labels, chips or text */
+.poster-shot .b-over,.poster-shot .r-labels,.poster-shot .r-chips,.poster-shot .r-tip,.poster-shot .b-hero::after,.poster-shot .topbar,.poster-shot .b-poster{visibility:hidden!important}
+.poster-shot main>:not(.b-hero){display:none!important}
+@media (max-width:860px){.poster-shot .b-scene{height:100svh}.poster-shot .topbar{display:none!important}}
+.poster-shot .relief canvas{opacity:1!important;transition:none!important}

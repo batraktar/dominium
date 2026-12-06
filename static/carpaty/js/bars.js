@@ -1,6 +1,7 @@
 // Median $/m² by city as isometric 3D prisms on a lit floor (SVG). Medians are counted live from the
 // objects for sale; a switch picks houses and flats, houses or flats. Hover shows the facts, a click
 // opens the search for that city. The prisms grow when the chart enters the screen and morph on switch.
+// «Будинки й квартири» uses the price typed by hand in the admin for a town, when there is one (market.ppm_hand).
 import { load, num, reduced } from './core.js';
 import { kindOf } from './search-page/state.js';
 import { searchUrl } from './routes.js';
@@ -9,16 +10,19 @@ const MODES = [['', 'Будинки й квартири'], ['house', 'Будин
 const NS = 'http://www.w3.org/2000/svg';
 const q = (v, f) => v[Math.min(v.length - 1, Math.floor(f * v.length))];
 
-function stats(objects, mode) {
+function stats(objects, mode, hand = new Map()) {
   const by = new Map();
   for (const o of objects) {
     const k = kindOf(o.k);
     if (o.d === 'Оренда' || !o.city || !(o.p > 1000) || !(o.m > 10) || !['house', 'flat'].includes(k) || (mode && k !== mode)) continue;
     (by.get(o.city) || by.set(o.city, []).get(o.city)).push(o.p / o.m);
   }
-  return [...by].filter(([, v]) => v.length >= 5).map(([name, v]) => {
+  if (!mode) for (const name of hand.keys()) if (!by.has(name)) by.set(name, []);
+  return [...by].filter(([name, v]) => v.length >= 5 || (!mode && hand.has(name))).map(([name, v]) => {
     v.sort((a, b) => a - b);
-    return { name, n: v.length, med: q(v, 0.5), lo: q(v, 0.25), hi: q(v, 0.75) };
+    const own = !mode && hand.get(name);
+    const med = own || q(v, 0.5);
+    return { name, n: v.length, med, lo: own ? med : q(v, 0.25), hi: own ? med : q(v, 0.75), hand: !!own };
   }).sort((a, b) => b.med - a.med);
 }
 
@@ -30,7 +34,8 @@ const el = (tag, attrs = {}, parent) => {
 };
 
 export async function mountBars(node) {
-  const objects = await load('objects');
+  const [objects, market] = await Promise.all([load('objects'), load('market')]);
+  const hand = new Map(market.cities.filter((c) => c.ppm_hand).map((c) => [c.name, c.ppm]));
   const narrow = innerWidth < 700;
   const VW = narrow ? 620 : 1200, VH = narrow ? 470 : 470, max = narrow ? 5 : 10;
   const base = VH - 92, top = 70, bw = narrow ? 52 : 58, dx = bw * 0.55, dy = bw * 0.32;
@@ -88,7 +93,7 @@ export async function mountBars(node) {
 
   const set = (m, animate = true) => {
     mode = m;
-    rows = stats(objects, m).slice(0, max);
+    rows = stats(objects, m, hand).slice(0, max);
     vmax = Math.ceil(rows[0].med / 500) * 500;
     grid.innerHTML = '';
     for (let v = 500; v <= vmax; v += 500) {
@@ -113,7 +118,7 @@ export async function mountBars(node) {
     if (!r) return;
     const box = g.getBoundingClientRect(), sb = stage.getBoundingClientRect();
     tip.innerHTML = `<b>${r.name}</b><span class="iso-big">${num(r.med)} $ <small>за м²</small></span>
-      <span>Половина цін: ${num(r.lo)}–${num(r.hi)} $/м²</span><span>${r.n} об'єктів у продажі</span><em>Відкрити пошук →</em>`;
+      ${r.hand ? '<span>Ціну вказала агенція</span>' : `<span>Половина цін: ${num(r.lo)}–${num(r.hi)} $/м²</span>`}<span>${r.n} об'єктів у продажі</span><em>Відкрити пошук →</em>`;
     // beside the bar: to the right, or to the left when there is no room
     const right = box.right - sb.left + 12, left = box.left - sb.left - 232;
     tip.style.left = `${right + 220 < sb.width ? right : Math.max(0, left)}px`;

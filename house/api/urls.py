@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from . import views
+from . import site_design_views, views
 
 app_name = "house_api"
 
@@ -65,5 +65,8 @@ urlpatterns = [
     path("property-cities/", views.property_cities_view, name="property_cities"),
     path("clients/", views.clients_list_view, name="clients_list"),
     path("stats/", views.stats_view, name="stats"),
+    path("site-design/ppm/", site_design_views.city_ppm_view, name="site_design_ppm"),
+    path("site-design/marquee/", site_design_views.marquee_view, name="site_design_marquee"),
+    path("site-design/marquee/<slug:icon_id>/", site_design_views.marquee_icon_view, name="site_design_marquee_icon"),
     path("webhook/crm/", views.crm_webhook_view, name="crm_webhook"),
 ]

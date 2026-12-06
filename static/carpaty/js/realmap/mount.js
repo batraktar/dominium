@@ -45,9 +45,23 @@ export function cardHTML(o) {
     <span class="rm-a">${o.a}${o.m ? ` · ${num(o.m)} м²` : ''}</span><span class="rm-go">Детальніше →</span></a>`;
 }
 
+// The home page does not block on maplibre (171 KB): it is fetched when the map is about to be seen.
+const ML = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+let mlLoading;
+function maplibre() {
+  if (window.maplibregl) return Promise.resolve(window.maplibregl);
+  mlLoading ??= new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.src = ML;
+    s.onload = () => (window.maplibregl ? ok(window.maplibregl) : fail(new Error('maplibre')));
+    s.onerror = () => fail(new Error('maplibre'));
+    document.head.append(s);
+  });
+  return mlLoading;
+}
+
 export async function mountRealMap(node, { objects, onCity, interactive = true, relief = false, coop = false } = {}) {
-  const ml = window.maplibregl;
-  if (!ml) throw new Error('maplibre');
+  const ml = await maplibre();
   const { style, font, bold } = await brandStyle();
   node.classList.add('rm');
   const map = new ml.Map({ container: node, style, bounds: BOUNDS, fitBoundsOptions: { padding: 24 }, attributionControl: { compact: true },

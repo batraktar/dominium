@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import apiClient from '../../../shared/api/client.js'
 import { apiEndpoints } from '../../../shared/api/endpoints.js'
+import EditorSpreadAside from './site/EditorSpreadAside.jsx'
 
 function getErrorMessage(error, fallback = 'Сталася помилка.') {
   return error?.message || fallback
@@ -303,11 +305,13 @@ function PropertyEditModal({ propertyId, onClose, onSave }) {
 
   if (!propertyId) return null
 
-  return (
+  // Portal to <body>: the page shell keeps a transform after its fade-in animation, and a fixed
+  // overlay inside it would be centred on the whole page height instead of the screen.
+  return createPortal(
     <div className="admin-modal" onMouseDown={(event) => {
       if (event.target === event.currentTarget) requestClose()
     }}>
-      <div className="admin-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="property-edit-title">
+      <div className="admin-modal__dialog admin-modal__dialog--spread" role="dialog" aria-modal="true" aria-labelledby="property-edit-title">
         <div className="admin-modal__header">
           <div className="min-w-0">
             <h2 className="admin-modal__title" id="property-edit-title">
@@ -344,7 +348,10 @@ function PropertyEditModal({ propertyId, onClose, onSave }) {
           </div>
         ) : form ? (
           <form onSubmit={handleSave} className="contents">
-            <div className="admin-modal__body">
+            <div className="admin-modal__body admin-spread">
+              <EditorSpreadAside images={images} title={propData?.title} address={form.address ?? propData?.address}
+                siteUrl={propData?.slug ? `/property/${propData.slug}/` : ''} />
+              <div className="admin-spread__fields">
               {formError ? (
                 <div className="admin-alert admin-alert--error" role="status">
                   <i className="ri-error-warning-line" aria-hidden="true"></i>
@@ -606,6 +613,7 @@ function PropertyEditModal({ propertyId, onClose, onSave }) {
                   />
                 </div>
               </section>
+              </div>
             </div>
 
             <div className="admin-modal__footer">
@@ -624,7 +632,8 @@ function PropertyEditModal({ propertyId, onClose, onSave }) {
           </form>
         ) : null}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

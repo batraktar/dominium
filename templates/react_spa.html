@@ -44,8 +44,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
 
-    <script nonce="{{ request.csp_nonce }}" src="{% static 'base/assets/js/tailwind_config.js' %}?v=20260209b"></script>
+    <!-- The Tailwind CDN replaces window.tailwind on load, so the config must come after it. -->
     <script nonce="{{ request.csp_nonce }}" src="https://cdn.tailwindcss.com"></script>
+    <script nonce="{{ request.csp_nonce }}" src="{% static 'base/assets/js/tailwind_config.js' %}?v=20261206"></script>
     <script nonce="{{ request.csp_nonce }}" defer src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
 
     {% if structured_data %}

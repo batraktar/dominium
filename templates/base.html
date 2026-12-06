@@ -65,9 +65,10 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet" />
-    <script nonce="{{ request.csp_nonce }}" src="{% static 'base/assets/js/tailwind_config.js' %}?v=20260209b"></script>
+    <!-- The Tailwind CDN replaces window.tailwind on load, so the config must come after it. -->
     <script nonce="{{ request.csp_nonce }}" src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{% static 'base/assets/css/style-base.css' %}?v=20260209b" />
+    <script nonce="{{ request.csp_nonce }}" src="{% static 'base/assets/js/tailwind_config.js' %}?v=20261206"></script>
+    <link rel="stylesheet" href="{% static 'base/assets/css/style-base.css' %}?v=20261206" />
     {% block head %}{% endblock %}
     {% if structured_data %}
       <script nonce="{{ request.csp_nonce }}" type="application/ld+json">

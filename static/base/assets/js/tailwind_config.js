@@ -1,4 +1,5 @@
 window.tailwind = window.tailwind || {};
+// Loaded after cdn.tailwindcss.com: the CDN re-reads tailwind.config when it changes.
 window.tailwind.config = {
   theme: {
     extend: {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import useAdminDashboard from '../hooks/useAdminDashboard.js'
 import AdminDashboard from '../components/AdminDashboard.jsx'
 import AdminPropertiesTable from '../components/AdminPropertiesTable.jsx'
@@ -9,155 +9,21 @@ import ClientsTab from '../components/ClientsTab.jsx'
 import ArticlesTab from '../components/ArticlesTab.jsx'
 import SearchConsoleTab from '../components/SearchConsoleTab.jsx'
 import JourneyAnalyticsTab from '../components/JourneyAnalyticsTab.jsx'
+import AdminRail from '../components/shell/AdminRail.jsx'
+import StatusFunnel from '../components/shell/StatusFunnel.jsx'
+import PropertiesMap from '../components/site/PropertiesMap.jsx'
+import CityPriceEditor from '../components/site/CityPriceEditor.jsx'
+import MarqueeSettings from '../components/site/MarqueeSettings.jsx'
 import './admin-api-admin.css'
-
-const NUMBER_FORMATTER = new Intl.NumberFormat('uk-UA')
-
-function formatCount(value) {
-  if (value == null || Number.isNaN(Number(value))) return '0'
-  return NUMBER_FORMATTER.format(Number(value))
-}
-
-function AdminNav({ activeTab, onTabChange, stats }) {
-  const activeButtonRef = useRef(null)
-  const tabs = [
-    {
-      id: 'properties',
-      label: 'Об’єкти',
-      icon: 'ri-home-4-line',
-      count: stats.active,
-    },
-    {
-      id: 'dashboard',
-      label: 'Дашборд',
-      icon: 'ri-dashboard-line',
-      count: stats.total,
-    },
-    {
-      id: 'clients',
-      label: 'Клієнти',
-      icon: 'ri-user-line',
-      count: stats.total_clients,
-    },
-    {
-      id: 'highlight',
-      label: 'Топ',
-      icon: 'ri-star-smile-line',
-      count: stats.featured,
-    },
-    {
-      id: 'articles',
-      label: 'Статті',
-      icon: 'ri-article-line',
-    },
-    {
-      id: 'analytics',
-      label: 'Аналітика',
-      icon: 'ri-route-line',
-    },
-    {
-      id: 'search-console',
-      label: 'Пошук Google',
-      icon: 'ri-line-chart-line',
-    },
-    {
-      id: 'settings',
-      label: 'Налаштування',
-      icon: 'ri-settings-3-line',
-    },
-  ]
-
-  useEffect(() => {
-    const revealActiveTab = () => {
-      activeButtonRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' })
-    }
-    revealActiveTab()
-    window.addEventListener('resize', revealActiveTab)
-    return () => window.removeEventListener('resize', revealActiveTab)
-  }, [activeTab])
-
-  return (
-    <nav className="admin-tab-nav" aria-label="Розділи адмінки">
-      {tabs.map((tab) => {
-        const isActive = activeTab === tab.id
-
-        return (
-          <button
-            ref={isActive ? activeButtonRef : null}
-            key={tab.id}
-            type="button"
-            onClick={() => onTabChange(tab.id)}
-            className={`admin-tab-button ${isActive ? 'is-active' : ''}`}
-            aria-current={isActive ? 'page' : undefined}
-          >
-            <span className="admin-tab-button__label">
-              <i className={tab.icon} aria-hidden="true"></i>
-              {tab.label}
-            </span>
-            {tab.count != null ? (
-              <span className="admin-tab-button__count">{formatCount(tab.count)}</span>
-            ) : null}
-          </button>
-        )
-      })}
-    </nav>
-  )
-}
-
-function AdminMetricCards({ stats }) {
-  const cards = useMemo(
-    () => [
-      {
-        label: 'Активні',
-        value: stats.active,
-        icon: 'ri-checkbox-circle-line',
-        tone: 'green',
-      },
-      {
-        label: 'В архіві',
-        value: stats.archived,
-        icon: 'ri-archive-line',
-        tone: 'neutral',
-      },
-      {
-        label: 'У блоці Топ',
-        value: stats.featured,
-        icon: 'ri-star-smile-line',
-        tone: 'gold',
-      },
-      {
-        label: 'Клієнти',
-        value: stats.total_clients,
-        icon: 'ri-user-line',
-        tone: 'blue',
-      },
-    ],
-    [stats],
-  )
-
-  return (
-    <div className="admin-metric-grid" aria-label="Ключові показники">
-      {cards.map((card) => (
-        <article key={card.label} className={`admin-metric-card admin-metric-card--${card.tone}`}>
-          <span className="admin-metric-card__icon" aria-hidden="true">
-            <i className={card.icon}></i>
-          </span>
-          <div>
-            <p className="admin-metric-card__label">{card.label}</p>
-            <p className="admin-metric-card__value">
-              {stats.loading ? '...' : formatCount(card.value)}
-            </p>
-          </div>
-        </article>
-      ))}
-    </div>
-  )
-}
+import './admin-shell.css'
 
 function AdminApiAdminPage() {
   const [activeTab, setActiveTab] = useState('properties')
   const { stats, refreshStats } = useAdminDashboard()
   const [editingPropertyId, setEditingPropertyId] = useState(null)
+  const [city, setCity] = useState('')
+  const [preset, setPreset] = useState(null)
+  const openFunnel = (key) => { setPreset({ key, at: Date.now() }); setActiveTab('properties') }
 
   const clearEditQuery = useCallback(() => {
     const url = new URL(window.location.href)
@@ -194,7 +60,8 @@ function AdminApiAdminPage() {
   }, [clearEditQuery])
 
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-page--shell">
+      <AdminRail activeTab={activeTab} onTabChange={setActiveTab} stats={stats} />
       <div className="admin-page__inner">
         <header className="admin-page__header">
           <div className="admin-page__title-block">
@@ -229,25 +96,32 @@ function AdminApiAdminPage() {
           </div>
         ) : null}
 
-        <AdminMetricCards stats={stats} />
-
-        <div className="admin-sticky-nav">
-          <AdminNav activeTab={activeTab} onTabChange={setActiveTab} stats={stats} />
-        </div>
+        <StatusFunnel stats={stats} onOpen={openFunnel} />
 
         <div className="admin-content">
           {activeTab === 'dashboard' && (
             <AdminDashboard stats={stats} onRefresh={refreshStats} />
           )}
 
+          {activeTab === 'properties' && <PropertiesMap city={city} onCity={setCity} />}
+
           {activeTab === 'properties' && (
             <AdminPropertiesTable
+              cityQuery={city}
+              preset={preset}
               onEditProperty={(property) => {
                 setEditingPropertyId(property.id)
                 clearEditQuery()
               }}
               onDataChange={refreshStats}
             />
+          )}
+
+          {activeTab === 'prices' && (
+            <div className="admin-site-grid">
+              <CityPriceEditor />
+              <MarqueeSettings />
+            </div>
           )}
 
           {activeTab === 'clients' && <ClientsTab />}

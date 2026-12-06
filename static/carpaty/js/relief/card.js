@@ -25,7 +25,7 @@ export function createCard(host, points, onClose) {
       <p class="r-eyebrow">${num(city.n)} ${plural(city.n)}</p>
       <h3>${city.name}</h3>
       <dl class="r-facts">
-        ${city.ppm ? `<div><dt>Медіана м²</dt><dd>${usd(city.ppm)}</dd></div>` : ''}
+        ${city.ppm ? `<div><dt>${city.ppm_hand ? "Ціна м²" : "Медіана м²"}</dt><dd>${usd(city.ppm)}</dd></div>` : ''}
         ${st.med ? `<div><dt>Типова ціна</dt><dd>${usd(st.med)}</dd></div>` : ''}
         ${st.sale > 1 ? `<div class="wide"><dt>Від — до</dt><dd>${usd(st.min)} — ${usd(st.max)}</dd></div>` : ''}
       </dl>

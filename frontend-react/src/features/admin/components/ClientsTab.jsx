@@ -8,6 +8,9 @@ function ClientsTab() {
   const [error, setError] = useState(null)
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(1)
+  const [loadingMore, setLoadingMore] = useState(false)
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -24,14 +27,33 @@ function ClientsTab() {
     try {
       const query = search ? { q: search } : {}
       const response = await apiClient.get(apiEndpoints.clients, { query })
-      setClients(response.data?.results || [])
+      const results = response.data?.results || []
+      setClients(results)
+      setTotal(Number(response.data?.count) || results.length)
+      setPage(1)
     } catch (loadError) {
       setError(loadError?.message || 'Не вдалося завантажити клієнтів.')
       setClients([])
+      setTotal(0)
     } finally {
       setLoading(false)
     }
   }, [search])
+
+  const loadMore = useCallback(async () => {
+    setLoadingMore(true)
+    try {
+      const nextPage = page + 1
+      const query = { page: nextPage, ...(search ? { q: search } : {}) }
+      const response = await apiClient.get(apiEndpoints.clients, { query })
+      setClients((current) => current.concat(response.data?.results || []))
+      setPage(nextPage)
+    } catch (loadError) {
+      setError(loadError?.message || 'Не вдалося довантажити клієнтів.')
+    } finally {
+      setLoadingMore(false)
+    }
+  }, [page, search])
 
   useEffect(() => {
     load()
@@ -46,7 +68,7 @@ function ClientsTab() {
             Клієнти
           </h2>
           <p className="admin-panel__subtitle">
-            {loading ? 'Оновлюємо список...' : `${clients.length} клієнтів у поточній вибірці.`}
+            {loading ? 'Оновлюємо список...' : `Показано ${clients.length} з ${total} клієнтів.`}
           </p>
         </div>
         <button type="button" onClick={load} className="admin-button admin-button--secondary" disabled={loading}>
@@ -156,6 +178,14 @@ function ClientsTab() {
           </tbody>
         </table>
       </div>
+      {!loading && clients.length < total ? (
+        <div className="admin-load-more">
+          <button type="button" onClick={loadMore} className="admin-button admin-button--secondary" disabled={loadingMore}>
+            <i className={`ri-arrow-down-line ${loadingMore ? 'admin-spin' : ''}`}></i>
+            Показати ще ({total - clients.length})
+          </button>
+        </div>
+      ) : null}
     </div>
   )
 }

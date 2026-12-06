@@ -10,7 +10,11 @@ import { mountNeighbours } from './neighbours.js';
 import { buildFar } from './far.js';
 import { num } from '../core.js';
 
+// ?poster renders only the model in its home view, for the still pictures (scripts/hero_posters.sh)
+const shot = new URLSearchParams(location.search).has('poster');
+
 export async function mountRelief(node, { top = () => 0 } = {}) {
+  if (shot) document.documentElement.classList.add('poster-shot');
   const R = await loadRelief();
   const mobile = innerWidth < 700;
   node.classList.add('relief');
@@ -96,6 +100,8 @@ export async function mountRelief(node, { top = () => 0 } = {}) {
     look(b.dataset.k, '');
   });
   auto();
+  const forced = shot && new URLSearchParams(location.search).get('poster');
+  if (STYLES[forced]) { manual = true; look(forced, ''); }
   setInterval(auto, 5 * 60e3);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', auto);
 
@@ -217,12 +223,19 @@ export async function mountRelief(node, { top = () => 0 } = {}) {
     for (const tw of towns) { const k = 1 + ((t * 0.6 + tw.at.x) % 1) * 1.6; tw.ring.scale.set(k, k, k); tw.ring.material.opacity = 0.7 * (1 - (k - 1) / 1.6); }
     if (scene.fog) { scene.fog.near = rig.s.dist + 1; scene.fog.far = rig.s.dist + 17; }
     renderer.render(scene, camera);
+    if (!node.classList.contains('live')) node.classList.add('live'); // fades the still out
     if (now - last > 30) { placeLabels(); last = now; }
   });
 
-  // intro: from straight above, the camera lowers and turns to the angled view
-  rig.flyTo({ ...home, tilt: 1.45, dist: home.dist * 1.25, yaw: -0.9 }, 0);
-  requestAnimationFrame(() => rig.flyTo(home, 2.8));
+  // intro: from straight above, the camera lowers and turns to the angled view. When the still of the
+  // first frame is already on screen, the model starts right in that view, so the swap is seamless.
+  const still = node.querySelector('.b-poster');
+  if (still && (still.querySelector('img').complete || shot)) rig.flyTo(home, 0);
+  else {
+    rig.flyTo({ ...home, tilt: 1.45, dist: home.dist * 1.25, yaw: -0.9 }, 0);
+    requestAnimationFrame(() => rig.flyTo(home, 2.8));
+  }
+  if (shot) setTimeout(() => { document.documentElement.dataset.heroReady = '1'; }, 1500);
 
   const api = {
     // screen point of a settlement, used by tests

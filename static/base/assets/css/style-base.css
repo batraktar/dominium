@@ -723,15 +723,17 @@ html {
 }
 
 .fade-in {
-    opacity: 0;
-    transform: translateY(10px);
-    animation: fadeInUp 1.5s ease-out forwards;
+    /* The resting state has no transform: a kept transform (even translateY(0)) makes the page
+       shell the containing block of every position:fixed child (modals, bottom bars), pinning
+       them to the page instead of the screen. "backwards" holds the first frame before start;
+       after the end nothing of the animation is left on the element. */
+    animation: fadeInUp 1.5s ease-out backwards;
 }
 
 @keyframes fadeInUp {
-    to {
-        opacity: 1;
-        transform: translateY(0);
+    from {
+        opacity: 0;
+        transform: translateY(10px);
     }
 }
 

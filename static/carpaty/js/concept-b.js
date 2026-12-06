@@ -29,7 +29,13 @@ safeMount($('b-scene'), async (n) => {
 safeMount($('b-search'), (n) => mountSearch(n, { local: true }));
 safeMount($('b-bars'), mountBars);
 safeMount($('b-strip'), (n) => mountStrip(n, { pin: true, curve: true }));
-safeMount($('b-map'), async (n) => {
+// mount a section only when it is about to scroll into view, so the hero gets the network and CPU first
+const near = (node, fn) => {
+  if (!node) return;
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); safeMount(node, fn); } }, { rootMargin: '900px 0px' });
+  io.observe(node);
+};
+near($('b-map'), async (n) => {
   const objects = await load('objects');
   const api = await mountRealMap(n, { objects, relief: innerWidth > 700, coop: true });
   // deal filter above the map with real counts

@@ -5,7 +5,7 @@
 {% block content %}
 <main>
 <section class="b-hero">
-  <div class="b-scene" id="b-scene"></div>
+  <div class="b-scene" id="b-scene">{% with P=carpaty_poster %}<picture class="b-poster">{% for r in P.rows %}<source {% if r.media %}media="{{ r.media }}" {% endif %}type="{{ r.type }}" srcset="{% static r.src %}">{% endfor %}<img src="{% static P.fallback %}" alt="" fetchpriority="high" decoding="async"></picture>{% endwith %}</div>
   <div class="b-over wrap">
     <p class="eyebrow">Закарпаття · <span id="b-total">{{ carpaty_total }}</span> {{ carpaty_total_word }}</p>
     <h1 class="d" id="b-title">Уся нерухомість Закарпаття на одній мапі</h1>
@@ -48,6 +48,7 @@
 <footer class="foot wrap" id="b-foot"></footer>
 </main>
 {% endblock %}
+{% block maplibre %}{% endblock %}
 {% block scripts %}{% get_static_prefix as SP %}
 <script nonce="{{ request.csp_nonce }}" src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <script nonce="{{ request.csp_nonce }}" src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>

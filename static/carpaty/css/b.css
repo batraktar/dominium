@@ -44,3 +44,4 @@
 .b-strip-sec{padding-block:clamp(48px,7vw,96px) clamp(32px,4vw,56px)}
 @media (min-width:900px){.b-strip-sec{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:40px}}
 .b-strip-sec .sec-h{margin-bottom:8px}
+#b-map:empty{height:clamp(420px,70vh,720px);border-radius:28px;background:#0f3338}

@@ -210,7 +210,7 @@ function PropertyRow({
   )
 }
 
-function AdminPropertiesTable({ onEditProperty, onDataChange }) {
+function AdminPropertiesTable({ onEditProperty, onDataChange, cityQuery = '', preset = null }) {
   const [properties, setProperties] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -228,6 +228,17 @@ function AdminPropertiesTable({ onEditProperty, onDataChange }) {
   const [propertyTypes, setPropertyTypes] = useState([])
   const [dealTypes, setDealTypes] = useState([])
   const [actionBusy, setActionBusy] = useState(false)
+
+  // the map above the table filters by settlement; the funnel steps pick a status
+  useEffect(() => { setSearchInput(cityQuery) }, [cityQuery])
+  useEffect(() => {
+    if (!preset) return
+    const map = { all: ['all', ''], active: ['active', ''], featured: ['all', 'true'], archived: ['archived', ''] }
+    const [status, featured] = map[preset.key] || map.active
+    setStatusFilter(status)
+    setFeaturedFilter(featured)
+    setPage(1)
+  }, [preset])
 
   useEffect(() => {
     let cancelled = false
