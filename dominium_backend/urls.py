@@ -37,7 +37,7 @@ urlpatterns = [
     path(
         "favicon.ico",
         RedirectView.as_view(
-            url=static_url("base/assets/img/favicon.svg"),
+            url=static_url("carpaty/img/favicon.ico"),
             permanent=True,
         ),
         name="favicon",

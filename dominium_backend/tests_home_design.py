@@ -80,3 +80,28 @@ class CarpatyPagesTests(TestCase):
 
     def test_unknown_payload_is_404(self):
         self.assertEqual(self.client.get("/site-data/secret.json").status_code, 404)
+
+
+class FaviconTests(TestCase):
+    """Google shows the site icon in a small circle: every icon file must be a square image."""
+
+    def test_icon_files_are_square(self):
+        import struct
+        from pathlib import Path
+
+        from django.conf import settings
+
+        names = ["base/assets/img/favicon-16x16.png", "base/assets/img/favicon-32x32.png",
+                 "base/assets/img/apple-touch-icon.png", "carpaty/img/icon-48.png",
+                 "carpaty/img/icon-96.png", "carpaty/img/icon-192.png", "carpaty/img/icon-512.png"]
+        for name in names:
+            head = (Path(settings.BASE_DIR) / "static" / name).read_bytes()[:24]
+            width, height = struct.unpack(">II", head[16:24])
+            self.assertEqual(width, height, name)
+
+    @override_settings(SITE_DESIGN="carpaty")
+    def test_carpaty_pages_link_large_icons(self):
+        cache.clear()
+        response = self.client.get(reverse("start_page"))
+        self.assertContains(response, "carpaty/img/icon-192.png")
+        self.assertContains(response, "site.webmanifest")
