@@ -1,6 +1,8 @@
 /* «Обране», sign-in and the heart buttons of the «Карпати» pages */
 .topbar nav{align-items:center}
-.topbar nav .nav-fav{gap:6px}
+.topbar nav .nav-fav,.topbar nav .nav-admin,.topbar nav .nav-search{gap:6px}
+.topbar nav .nav-search svg{display:none} /* the magnifier only where the bar is tight */
+.topbar nav .nav-admin{box-shadow:inset 0 0 0 1.5px rgba(231,224,206,.35)}
 .topbar nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .nav-fav b{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--sand);color:var(--ocean);font-size:12px;line-height:20px;text-align:center}
 .nav-fav b[hidden]{display:none}
@@ -11,11 +13,21 @@
 .nav-out{display:inline-flex;align-items:center;gap:8px;margin:0}
 .nav-user{font-size:14px;color:var(--cream);opacity:.85;white-space:nowrap}
 .topbar:not(.dark) .nav-user{color:var(--ocean)}
+@media (max-width:1180px){.nav-user{display:none}} /* the name is in the title of the sign-out form */
+@media (max-width:1000px){.topbar nav .nav-admin span,.topbar nav .nav-fav span,.topbar nav .nav-home{display:none}.topbar nav .nav-admin{padding:8px 10px}}
+@media (max-width:720px){.nav-out span{display:none}.nav-out button{padding:8px 11px}}
 @media (max-width:600px){
   .nav-in span,.nav-out span,.nav-user,.topbar nav .nav-home{display:none} /* the logo already leads home */
   .nav-in,.nav-out button{padding:8px 11px}
   .topbar nav{gap:2px}
-  .topbar nav .nav-fav{padding:8px 9px}
+  .topbar nav .nav-fav,.topbar nav .nav-admin{padding:8px 9px}
+  .topbar nav .nav-admin span{display:none}
+  /* a staff member has one more button: the search turns into an icon and the logo gets smaller */
+  .topbar:not(.staff) nav .nav-search span{display:inline} /* base.css hides every word in the bar */
+  .topbar.staff nav .nav-search span{display:none}
+  .topbar.staff nav .nav-search svg{display:block}
+  .topbar.staff nav .nav-search{padding:8px 10px}
+  .topbar.staff .logo img[src*="logo-white"]{height:26px}
 }
 
 /* heart on a card: sits on the photo, top right */
@@ -78,3 +90,4 @@
 .likes-empty .d{font-size:26px;color:var(--ocean);margin:0 0 8px}
 .likes-empty p{margin:0 auto 18px;max-width:46ch;color:var(--muted)}
 .likes-empty .btn{display:inline-flex}
+@media (max-width:380px){.topbar .logo img[src*="logo-white"]{height:26px}.topbar.staff .logo img[src*="logo-white"]{height:22px}}
