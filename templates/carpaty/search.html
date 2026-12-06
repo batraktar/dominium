@@ -1,5 +1,5 @@
-{% extends 'carpaty/base.html' %}{% load static %}
-{% block css %}<link rel="stylesheet" href="{% static 'carpaty/css/search.css' %}" />{% endblock %}
+{% extends 'carpaty/base.html' %}{% load static %}{% load carpaty_assets %}
+{% block css %}<link rel="stylesheet" href="{% vstatic 'carpaty/css/search.css' %}" />{% endblock %}
 {% block body_class %}sp{% endblock %}
 {% block body_attrs %}data-city="{{ carpaty_city|default:'' }}"{% endblock %}
 {% block nav_search %} aria-current="page"{% endblock %}
@@ -19,4 +19,4 @@
   <div class="s-mapbox"><div id="s-map"></div></div>
 </main>
 {% endblock %}
-{% block scripts %}{% get_static_prefix as SP %}<script nonce="{{ request.csp_nonce }}" type="module" src="{{ SP }}carpaty/js/search-page/main.js"></script>{% endblock %}
+{% block scripts %}{% get_static_prefix as SP %}<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/search-page/main.js' %}"></script>{% endblock %}

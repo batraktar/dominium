@@ -74,7 +74,7 @@
 @media (min-width:861px){.b-hero{height:min(calc(100svh - 65px),980px);min-height:600px}}
 @media (max-width:860px){.b-over h1{text-shadow:none}}
 .r-why{position:absolute;right:12px;top:calc(100% + 6px);white-space:nowrap;font-size:11px;color:rgba(231,224,206,.55)}
-@media (max-width:860px){.r-why{right:auto;left:50%;transform:translateX(-50%);top:auto;bottom:calc(100% + 4px)}}
+@media (max-width:860px){.r-why{right:auto;left:50%;transform:translateX(-50%);top:auto;bottom:calc(100% + 4px);padding:2px 9px;border-radius:999px;background:rgba(9,28,31,.82)}} /* a pill, so a city stalk under it does not run through the words */
 
 /* desktop: the wide relief runs under the headline, a soft shade keeps the text readable */
 @media (min-width:861px){.relief::after{content:'';position:absolute;inset:0 0 auto 0;height:46%;background:linear-gradient(180deg,#0d2d31 30%,rgba(13,45,49,0));pointer-events:none;z-index:1}}

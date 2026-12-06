@@ -1,5 +1,5 @@
-{% extends 'carpaty/base.html' %}{% load static %}
-{% block css %}<link rel="stylesheet" href="{% static 'carpaty/css/object.css' %}" />{% endblock %}
+{% extends 'carpaty/base.html' %}{% load static %}{% load carpaty_assets %}
+{% block css %}<link rel="stylesheet" href="{% vstatic 'carpaty/css/object.css' %}" />{% endblock %}
 {% block body_class %}op{% endblock %}
 {% block body_attrs %}data-object-id="{{ carpaty_obj.id }}"{% endblock %}
 {% block content %}
@@ -30,4 +30,4 @@
   <div class="o-sticky"><div id="o-sticky-price" class="d"></div><a class="btn sand" href="tel:+380770032121">Подзвонити</a></div>
 </main>
 {% endblock %}
-{% block scripts %}{% get_static_prefix as SP %}<script nonce="{{ request.csp_nonce }}" type="module" src="{{ SP }}carpaty/js/object-page/main.js"></script>{% endblock %}
+{% block scripts %}{% get_static_prefix as SP %}<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/object-page/main.js' %}"></script>{% endblock %}

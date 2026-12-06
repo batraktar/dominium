@@ -1,4 +1,4 @@
-{% load static %}{% load security_filters %}<!doctype html>
+{% load static %}{% load carpaty_assets %}{% load security_filters %}<!doctype html>
 {% get_static_prefix as SP %}
 <html lang="uk" data-static="{{ SP }}carpaty/">
 <head>
@@ -33,15 +33,16 @@
   <link rel="manifest" href="{% static 'carpaty/img/site.webmanifest' %}" />
   <link rel="apple-touch-icon" href="{% static 'carpaty/img/apple-touch-icon.png' %}" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="{% static 'carpaty/css/base.css' %}" />
+  <link rel="stylesheet" href="{% vstatic 'carpaty/css/base.css' %}" />
   {% block css_early %}{% endblock %}
-  <link rel="stylesheet" href="{% static 'carpaty/css/concepts.css' %}" />
-  <link rel="stylesheet" href="{% static 'carpaty/css/b.css' %}" />
+  <link rel="stylesheet" href="{% vstatic 'carpaty/css/concepts.css' %}" />
+  <link rel="stylesheet" href="{% vstatic 'carpaty/css/b.css' %}" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="{% static 'carpaty/css/realmap.css' %}" />
-  <link rel="stylesheet" href="{% static 'carpaty/css/pages.css' %}" />
+  <link rel="stylesheet" href="{% vstatic 'carpaty/css/realmap.css' %}" />
+  <link rel="stylesheet" href="{% vstatic 'carpaty/css/pages.css' %}" />
   {% block css %}{% endblock %}
   {% if structured_data %}<script nonce="{{ request.csp_nonce }}" type="application/ld+json">{{ structured_data|json_ld }}</script>{% endif %}
+  {% carpaty_importmap %}
 </head>
 <body class="cb {% block body_class %}{% endblock %}" {% block body_attrs %}{% endblock %}>
 <input type="hidden" id="django-csrf-token" value="{{ csrf_token }}" />
@@ -51,6 +52,6 @@
 {% block content %}{% endblock %}
 {% block maplibre %}<script nonce="{{ request.csp_nonce }}" src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>{% endblock %}
 {% block scripts %}{% endblock %}
-<script nonce="{{ request.csp_nonce }}" type="module" src="{{ SP }}carpaty/js/track.js"></script>
+<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/track.js' %}"></script>
 </body>
 </html>
