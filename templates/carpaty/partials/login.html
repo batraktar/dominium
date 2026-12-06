@@ -1,0 +1,23 @@
+{% load static %}{% with lm=auth_modals.login %}
+<dialog class="login-dlg" id="login-dlg" aria-labelledby="login-h" data-open="{% if lm.open or lm.email %}1{% endif %}">
+  <div class="login-card">
+    <button type="button" class="login-x" data-close aria-label="Закрити">×</button>
+    <p class="eyebrow">Акаунт DOMINIUM</p>
+    <h2 class="d" id="login-h">Вхід</h2>
+    <p class="login-why" data-why hidden></p>
+    {% if messages %}{% for message in messages %}{% if 'login' in message.tags %}<p class="login-err" role="alert">{{ message }}</p>{% endif %}{% endfor %}{% endif %}
+    <a class="btn login-google" data-google data-base="{% url 'google_popup_start' %}" href="{% url 'google_popup_start' %}">
+      <img src="{% static 'base/assets/img/google-logo.svg' %}" alt="" width="20" height="20" />Увійти через Google</a>
+    <p class="login-or"><span>або поштою</span></p>
+    <form method="post" action="{% url 'login' %}" class="login-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ lm.next|default:'' }}" />
+      <label>Email, логін або Telegram<input type="text" name="email" autocomplete="username" required value="{{ lm.email|default:'' }}" placeholder="name@example.com" /></label>
+      <label>Пароль<span class="login-pw"><input type="password" name="password" autocomplete="current-password" required />
+        <button type="button" data-eye aria-pressed="false" aria-label="Показати пароль">👁</button></span></label>
+      <button type="submit" class="btn sand">Увійти</button>
+    </form>
+    <p class="login-note">Немає акаунта? Кнопка Google створить його за хвилину. Збережені об'єкти будуть доступні на всіх ваших пристроях.</p>
+  </div>
+</dialog>
+{% endwith %}

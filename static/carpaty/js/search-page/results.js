@@ -1,6 +1,7 @@
 // Result cards: photo, deal and type, price with price per m², area, rooms, address. 24 at a time.
 import { usd, num } from '../core.js';
 import { objectUrl } from '../realmap/mount.js';
+import { heart } from '../favorites.js';
 
 const PAGE = 24;
 const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
@@ -9,12 +10,12 @@ export const objWord = (n) => plural(n, "об'єкт", "об'єкти", "об'є
 export function card(o) {
   const rent = o.d === 'Оренда';
   const ppm = !rent && o.m && o.p > 1000 ? `<span class="o-ppm">${usd(o.p / o.m)}/м²</span>` : '';
-  return `<a class="o-card" href="${objectUrl(o)}" data-id="${o.id}">
+  return `<div class="o-item"><a class="o-card" href="${objectUrl(o)}" data-id="${o.id}">
     <div class="o-ph"><img src="${o.img}" alt="${o.t.replace(/"/g, '&quot;')}" loading="lazy" decoding="async">
       <span class="o-tag">${rent ? 'Оренда' : 'Продаж'} · ${o.k || "Об'єкт"}</span>${o.n > 1 ? `<span class="o-n">${o.n} фото</span>` : ''}</div>
     <div class="o-bd"><div class="o-pr">${usd(o.p)}${rent ? '<small> / міс</small>' : ''}${ppm}</div>
       <div class="o-meta">${[o.m && `${num(o.m)} м²`, o.rm && `${o.rm} ${plural(o.rm, 'кімната', 'кімнати', 'кімнат')}`].filter(Boolean).join(' · ')}</div>
-      <div class="o-a">${o.a}</div></div></a>`;
+      <div class="o-a">${o.a}</div></div></a>${heart(o.id)}</div>`;
 }
 
 export function mountResults(node, { onHover }) {

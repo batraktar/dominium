@@ -1,0 +1,80 @@
+/* «Обране», sign-in and the heart buttons of the «Карпати» pages */
+.topbar nav{align-items:center}
+.topbar nav .nav-fav{gap:6px}
+.topbar nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.nav-fav b{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--sand);color:var(--ocean);font-size:12px;line-height:20px;text-align:center}
+.nav-fav b[hidden]{display:none}
+.nav-in,.nav-out button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 14px;border-radius:999px;border:0;cursor:pointer;
+  font:600 14px/1 var(--font-t,inherit);background:var(--cream);color:var(--ocean);white-space:nowrap}
+.nav-in:hover,.nav-out button:hover{background:var(--sand)}
+.nav-in:focus-visible,.nav-out button:focus-visible,.fav:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.nav-out{display:inline-flex;align-items:center;gap:8px;margin:0}
+.nav-user{font-size:14px;color:var(--cream);opacity:.85;white-space:nowrap}
+.topbar:not(.dark) .nav-user{color:var(--ocean)}
+@media (max-width:600px){
+  .nav-in span,.nav-out span,.nav-user,.topbar nav .nav-home{display:none} /* the logo already leads home */
+  .nav-in,.nav-out button{padding:8px 11px}
+  .topbar nav{gap:2px}
+  .topbar nav .nav-fav{padding:8px 9px}
+}
+
+/* heart on a card: sits on the photo, top right */
+.o-item,.arc{position:relative}
+.fav{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;padding:0;
+  background:rgba(9,28,31,.62);color:var(--cream);transition:transform .2s,background .2s}
+.fav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;transition:fill .2s}
+.fav:hover{transform:scale(1.08);background:rgba(9,28,31,.8)}
+.fav[aria-pressed=true]{color:#f0a3a3}
+.fav[aria-pressed=true] svg{fill:currentColor}
+.fav[aria-pressed=true]:not(.fav--big){animation:fav-pop .35s ease-out}
+@keyframes fav-pop{40%{transform:scale(1.22)}}
+.o-item>.fav,.arc>.fav{position:absolute;top:10px;right:10px;z-index:3}
+.o-item .o-n{top:auto;bottom:10px} /* the top-right corner belongs to the heart */
+/* object page: a wide button with the word */
+.fav--big{width:100%;height:auto;min-height:46px;margin-top:10px;border-radius:999px;display:flex;gap:8px;justify-content:center;
+  background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(231,224,206,.45);font:600 15px/1 var(--font-t,inherit)}
+.fav--big:hover{transform:none;background:rgba(231,224,206,.08)}
+.fav--big[aria-pressed=true]{color:var(--cream);box-shadow:inset 0 0 0 1.5px #f0a3a3}
+.fav--big[aria-pressed=true] svg{color:#f0a3a3}
+@media (prefers-reduced-motion:reduce){.fav,.fav svg{transition:none}.fav[aria-pressed=true]:not(.fav--big){animation:none}}
+
+.fav-toast{position:fixed;left:50%;bottom:24px;z-index:90;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  padding:12px 18px;border-radius:999px;background:var(--ocean);color:var(--cream);font-size:14px;box-shadow:0 18px 40px -16px #000;transition:opacity .25s,transform .25s}
+.fav-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){.fav-toast{bottom:84px}}
+
+/* sign-in window */
+.login-dlg{border:0;padding:0;background:transparent;max-width:min(440px,calc(100vw - 24px));width:100%;color:var(--ink);
+  position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100svh - 24px);overflow:auto} /* the site's reset removes <dialog>'s own centring */
+.login-dlg::backdrop{background:rgba(6,22,24,.66)}
+.login-card{position:relative;padding:30px 28px 24px;border-radius:26px;background:var(--cream-2);box-shadow:0 40px 80px -30px #000}
+.login-card .eyebrow{margin:0 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage)}
+.login-card h2{margin:0 0 14px;font-size:34px;color:var(--ocean)}
+.login-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(19,62,68,.08);color:var(--ocean);font-size:24px;line-height:1;cursor:pointer}
+.login-why{margin:-6px 0 14px;color:var(--ocean);font-weight:500}
+.login-err{margin:0 0 14px;padding:10px 14px;border-radius:14px;background:#f6dede;color:#8a2a2a;font-size:14px}
+.login-google{width:100%;justify-content:center;gap:10px;background:#fff;color:var(--ocean);box-shadow:inset 0 0 0 1.5px var(--line)}
+.login-google img{width:20px;height:20px}
+.login-or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;font-size:13px;color:var(--muted)}
+.login-or::before,.login-or::after{content:'';flex:1;height:1px;background:var(--line)}
+.login-form{display:grid;gap:12px}
+.login-form label{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--muted)}
+.login-form input{width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:16px var(--font-t,inherit);color:var(--ink)}
+.login-form input:focus{outline:none;border-color:var(--ocean)}
+.login-pw{position:relative;display:block}
+.login-pw input{padding-right:48px}
+.login-pw button{position:absolute;right:4px;top:3px;width:40px;height:40px;border:0;background:none;cursor:pointer;opacity:.6}
+.login-pw button[aria-pressed=true]{opacity:1}
+.login-form .btn{width:100%;justify-content:center;margin-top:4px}
+.login-note{margin:16px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+
+/* «Обране» page */
+.likes-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin:34px 0 22px}
+.likes-head h1{margin:0;font-size:clamp(34px,5vw,56px);color:var(--cream)}
+.likes-head p{margin:0;color:rgba(231,224,206,.62)}
+.likes-gone{margin-top:18px;color:rgba(231,224,206,.62)}
+.likes-page{padding-bottom:80px;min-height:70vh}
+.likes-empty{padding:40px 28px;border-radius:26px;background:#fff;text-align:center;box-shadow:var(--shadow)}
+.likes-empty .d{font-size:26px;color:var(--ocean);margin:0 0 8px}
+.likes-empty p{margin:0 auto 18px;max-width:46ch;color:var(--muted)}
+.likes-empty .btn{display:inline-flex}

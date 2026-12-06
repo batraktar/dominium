@@ -1,0 +1,25 @@
+{% extends 'carpaty/base.html' %}{% load static %}{% load carpaty_assets %}
+{% block css %}<link rel="stylesheet" href="{% vstatic 'carpaty/css/object.css' %}" />{% endblock %}
+{% block nav_likes %} aria-current="page"{% endblock %}
+{% block maplibre %}{% endblock %}
+{% block content %}
+<main class="wrap likes-page">
+  <div class="likes-head">
+    <div><p class="eyebrow">Ваш список</p><h1 class="d">Обране</h1></div>
+    {% if user.is_authenticated and carpaty_likes %}<p id="likes-count">{{ carpaty_likes|length }} збережено</p>{% endif %}
+  </div>
+  {% if not user.is_authenticated %}
+  <div class="likes-empty"><p class="d">Увійдіть, щоб бачити збережене</p>
+    <p>Тисніть сердечко на будь-якому об'єкті — він з'явиться тут і на всіх ваших пристроях.</p>
+    <button type="button" class="btn" data-open-login>Увійти</button></div>
+  {% else %}
+  <div class="likes-empty" id="likes-empty"{% if carpaty_likes %} hidden{% endif %}><p class="d">Поки нічого не збережено</p>
+    <p>Тисніть сердечко на картці або на сторінці об'єкта — і він з'явиться тут.</p>
+    <a class="btn" href="{% url 'property_search' %}">Перейти до пошуку</a></div>
+  <div class="o-grid" id="likes-grid"></div>
+  {% if carpaty_likes_hidden %}<p class="muted likes-gone">Знято з продажу або оренди з вашого списку: {{ carpaty_likes_hidden }}.</p>{% endif %}
+  {{ carpaty_likes|json_script:"carpaty-likes" }}
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripts %}<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/likes-page.js' %}"></script>{% endblock %}

@@ -4,12 +4,13 @@
 // Phones and reduced motion: a swipe strip with snap points; the arc follows the swipe.
 import { load, usd, reduced, gsapReady, cardHTML } from './core.js';
 import { searchUrl as routeSearch, objUrl, asset } from './routes.js';
+import { heart } from './favorites.js';
 
 const card = (x) => `<div class="arc"><a class="card tilt" href="${objUrl(x)}">
   <div class="ph"><img src="${x.img}" alt="${x.t}" loading="lazy" decoding="async"></div>
   <span class="tag">${x.k} · ${x.city}</span><i class="glare"></i>
   <div class="bd"><div class="pr">${usd(x.p)}</div>
-  <div class="meta">${x.m ? `${x.m} м²` : ''}${x.rm ? ` · ${x.rm} кімн.` : ''} · ${x.a}</div></div></a></div>`;
+  <div class="meta">${x.m ? `${x.m} м²` : ''}${x.rm ? ` · ${x.rm} кімн.` : ''} · ${x.a}</div></div></a>${x.id ? heart(x.id) : ''}</div>`;
 
 function bend(node, arcs) {
   const vw = innerWidth, mid = vw / 2;

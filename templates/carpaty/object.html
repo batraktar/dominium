@@ -21,6 +21,7 @@
         <div class="o-price d" id="o-price">{% if carpaty_obj.p %}{{ carpaty_obj.p|floatformat:0 }} ${% endif %}</div>
         <p class="o-cur" id="o-cur"></p>
         <a class="btn sand o-cta" href="tel:+380770032121">Записатися на перегляд</a>
+        {% if carpaty_obj.id in liked_ids %}<button type="button" class="fav fav--big" data-fav="{{ carpaty_obj.id }}" aria-pressed="true" aria-label="Прибрати з обраного"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.6 13.3A4.9 4.9 0 0 1 12 6.9a4.9 4.9 0 0 1 7.4 6.4z"/></svg><span>В обраному</span></button>{% else %}<button type="button" class="fav fav--big" data-fav="{{ carpaty_obj.id }}" aria-pressed="false" aria-label="Зберегти в обране"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.6 13.3A4.9 4.9 0 0 1 12 6.9a4.9 4.9 0 0 1 7.4 6.4z"/></svg><span>Зберегти</span></button>{% endif %}
         <p class="o-phone">+38 077 003 21 21</p>
         <div class="o-links"><a href="https://t.me/dominium_realty_agency" target="_blank" rel="noopener">Telegram</a><a href="https://instagram.com/dominium_realty_agency" target="_blank" rel="noopener">Instagram</a><button type="button" id="o-share">Поділитися</button></div>
       </aside>

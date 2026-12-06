@@ -541,11 +541,14 @@ def search_city_spa(request, city_slug):
 
 
 def likes_spa(request):
+    from .carpaty_likes import likes_context
+
     return _render_react_spa(
         request,
         meta_title="Обране - DOMINIUM",
         meta_description="Збережені обʼєкти DOMINIUM для швидкого повернення до перегляду.",
         meta_robots="noindex, nofollow",
+        carpaty=("carpaty/likes.html", likes_context(request) if is_carpaty(request) else {}),
     )
 
 
