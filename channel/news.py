@@ -27,6 +27,7 @@ MARKET = re.compile(
 NOT_MARKET = re.compile(
     r"удар|атак|обстріл|ракет|дрон|шахед|окупант|фронт|загибл|поранен|пожеж|вибух|зруйнов|пошкодж|понівеч"
     r"|рятувальн|поліці|суд над|вбив|роман |серіал|фільм", re.I)
+BAD_SOURCES = re.compile(r"vietnam|baomoi|\.ru\b|ria\.ru|lenta", re.I)  # machine-translated or Russian outlets
 LOCAL = re.compile(r"Закарпат|Ужгород|Мукачев|Хуст|Берегов|Виноградів|Свалява|Рахів|Тячів|Іршав", re.I)
 
 
@@ -85,6 +86,8 @@ def parse(xml_text: str, fallback_source: str = "") -> list[dict]:
 
 
 def relevant(entry: dict) -> bool:
+    if BAD_SOURCES.search(entry["source"] or "") or BAD_SOURCES.search(entry["url"].split("/")[2] if "//" in entry["url"] else ""):
+        return False
     text = f"{entry['title']} {entry['summary']}"
     return bool(MARKET.search(text)) and not NOT_MARKET.search(text)
 
