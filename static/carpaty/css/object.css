@@ -79,3 +79,25 @@
 .o-sticky__btns{display:flex;gap:8px}
 .o-sticky .ghost-l{min-width:48px;justify-content:center;padding:0;background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(231,224,206,.4)}
 @media (min-width:981px) and (max-height:820px){.o-panel{position:static}}
+/* admin only: publish in the Telegram channel */
+.o-adm{margin-top:clamp(40px,6vw,70px);padding:clamp(20px,3vw,32px);border-radius:26px;background:linear-gradient(160deg,#173f45,#0c2b2f);box-shadow:0 40px 80px -40px #000,inset 0 0 0 1px rgba(202,169,136,.35)}
+.o-adm__tag{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(202,169,136,.16);color:var(--sand);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.o-adm__head h2{font-size:clamp(24px,2.6vw,34px);color:var(--cream);margin:10px 0 6px}.o-adm__head p{color:rgba(231,224,206,.75);max-width:70ch}.o-adm__head b{color:var(--cream)}
+.o-adm__grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:22px;align-items:start}
+.tgp{margin:0;padding:14px;border-radius:22px;background:#0e1621;box-shadow:0 30px 60px -30px #000,inset 0 0 0 1px rgba(255,255,255,.06)}
+.tgp__msg{border-radius:14px;overflow:hidden;background:#182533}
+.tgp__msg img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.tgp__txt{margin:0;padding:10px 12px 12px;white-space:pre-wrap;font-size:14px;line-height:1.45;color:#e9eef3;overflow-wrap:anywhere}
+.tgp__btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.tgp__btns span{padding:9px 6px;border-radius:10px;background:#1f2f3f;color:#8cc4f5;font-size:13px;text-align:center}
+.o-adm__form{display:grid;gap:12px}
+.o-adm__form label{display:grid;gap:6px;font-size:12px;letter-spacing:.04em;color:rgba(231,224,206,.7)}
+.o-adm__form textarea{width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;line-height:1.5;color:var(--ink,#10292c);background:var(--cream-2,#F3EFE4);box-shadow:inset 0 2px 4px rgba(0,0,0,.12);resize:vertical}
+.o-adm__form textarea:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.o-adm__row{display:flex;flex-wrap:wrap;gap:10px}
+.o-adm__row .btn[disabled]{opacity:.5;cursor:not-allowed}
+.o-adm__note{margin:0;font-size:13px;color:rgba(231,224,206,.7)}
+.o-adm__hist{display:grid;gap:8px;margin:4px 0 0;padding:0;list-style:none}
+.o-adm__hist li{display:grid;gap:2px;padding:10px 14px;border-radius:12px;background:rgba(231,224,206,.06);font-size:13px;color:rgba(231,224,206,.7)}
+.o-adm__hist .ok{color:#bfe3c6}.o-adm__hist .bad{color:#f0b59a}.o-adm__hist a{color:var(--sand)}
+@media (max-width:760px){.o-adm__grid{grid-template-columns:1fr}}

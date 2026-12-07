@@ -38,6 +38,7 @@ if (!o) {
   });
   mountCompare($('o-compare'), o, objects);
   mountLeadForm($('o-lead'), o);
+  if ($('o-channel')) import('./channel-panel.js').then((m) => m.mountChannelPanel($('o-channel'), o));
 
   const similar = objects.filter((x) => x.id !== o.id && x.d === o.d && kindOf(x.k) === kindOf(o.k))
     .sort((a, b) => (a.city === o.city ? 0 : 1) - (b.city === o.city ? 0 : 1) || Math.abs(Math.log(a.p / o.p)) - Math.abs(Math.log(b.p / o.p)))

@@ -33,6 +33,7 @@
         <div class="o-links"><a href="https://t.me/dominium_realty_agency" target="_blank" rel="noopener">Telegram</a><a href="https://instagram.com/dominium_realty_agency" target="_blank" rel="noopener">Instagram</a><button type="button" id="o-share">Поділитися</button></div>
       </aside>
     </div>
+    {% if request.user.is_staff %}<section class="o-adm" id="o-channel" aria-label="Публікація в Telegram-каналі" hidden></section>{% endif %}
     <section class="o-sec"><h2 class="d">Схожі об'єкти</h2><div class="o-grid" id="o-similar"></div></section>
   </div>
   <div class="o-sticky"><div id="o-sticky-price" class="d"></div><span class="o-sticky__btns"><a class="btn ghost-l" href="tel:+380770032121" aria-label="Подзвонити">☎</a><a class="btn sand" href="#o-lead">Заявка</a></span></div>
