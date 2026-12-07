@@ -93,3 +93,16 @@ class LeadInboxTest(TestCase):
         texts = [c.kwargs["json"]["text"] for c in mock_post.call_args_list]
         self.assertEqual(len(texts), 2)  # due step for A, 2-hour nudge for B; nothing repeats
         self.assertTrue(any("Передзвонити" in t for t in texts))
+
+
+class CommandImportTest(TestCase):
+    def test_reminder_command_imports_in_a_fresh_process(self):
+        """The server timer starts the command first; a circular import once broke it there."""
+        import subprocess
+        import sys
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parent.parent
+        done = subprocess.run([sys.executable, "-c", "import django, os; os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'dominium_backend.settings'); django.setup(); import crm.management.commands.lead_reminders"],
+                              cwd=root, capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr[-800:])

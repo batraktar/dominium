@@ -25,7 +25,6 @@ from dominium_backend.seo_regions import (
 )
 from dominium_backend.forms.consultation import ConsultationForm
 from dominium_backend.views.lead_source import journey_source_line
-from crm.services import lead_from_site_form
 
 from .common import (
     build_absolute_uri,
@@ -88,6 +87,8 @@ def consultation_view(request):
 
     lead_saved = False
     try:
+        from crm.services import lead_from_site_form  # lazy: crm.services imports this views package
+
         lead_from_site_form(cleaned, manager_name)
         lead_saved = True
     except Exception:  # the request must still reach Telegram
