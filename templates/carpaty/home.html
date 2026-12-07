@@ -1,5 +1,5 @@
 {% extends 'carpaty/base.html' %}{% load static %}{% load carpaty_assets %}
-{% block css_early %}<link rel="stylesheet" href="{% vstatic 'carpaty/css/house.css' %}" /><link rel="stylesheet" href="{% vstatic 'carpaty/css/demos.css' %}" /><link rel="stylesheet" href="{% vstatic 'carpaty/css/bars.css' %}" /><link rel="stylesheet" href="{% vstatic 'carpaty/css/daynight.css' %}" />{% endblock %}
+{% block css_early %}<link rel="stylesheet" href="{% vstatic 'carpaty/css/house.css' %}" /><link rel="stylesheet" href="{% vstatic 'carpaty/css/demos.css' %}" /><link rel="stylesheet" href="{% vstatic 'carpaty/css/bars.css' %}" />{% endblock %}
 {% block css %}<link rel="stylesheet" href="{% vstatic 'carpaty/css/relief.css' %}" />{% endblock %}
 {% block nav_home %} aria-current="page"{% endblock %}
 {% block content %}
@@ -33,12 +33,6 @@
 </section>
 
 <section class="b-kin" id="b-kin" aria-label="Населені пункти з кількістю об'єктів"></section>
-
-<section class="sec wrap b-night">
-  <div><p class="eyebrow">Вечір у горах</p><h2 class="d">Покажемо будинок і вдень, і ввечері</h2>
-  <p class="muted">Від полудня до ночі: сонце сідає за хребти, у вікнах загоряється світло, виходять зорі. Тягніть повзунок, щоб зупинити будь-яку годину.</p></div>
-  <div id="b-dn"></div>
-</section>
 
 <nav class="wrap seo-cities" aria-label="Нерухомість за населеними пунктами">
   <h2 class="d">Нерухомість за населеними пунктами</h2>

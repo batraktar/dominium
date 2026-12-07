@@ -23,8 +23,6 @@
 .cb .card{background:#163f45;color:var(--cream)}
 .cb .card .pr{color:var(--sand)}.cb .card .meta{color:rgba(231,224,206,.7)}
 .b-kin .kin-in{color:var(--cream)}.b-kin .kin-row.rev .kin-in{-webkit-text-stroke-color:var(--sand);color:transparent}
-.b-night{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:40px;align-items:center}
-.b-night h2{font-size:clamp(30px,4.4vw,56px);margin:12px 0 14px}
 .cb .range{color:rgba(231,224,206,.7)}
 .cb .btn.ghost{color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(231,224,206,.5)}
 @media (max-width:860px){
@@ -32,7 +30,7 @@
   .b-scene{position:relative;order:-1;height:64svh;min-height:380px}
   .b-over{padding-top:4px;padding-bottom:10px}
   .b-lead{display:none}
-  .b-night{grid-template-columns:1fr}
+
 }
 .cb .chip{background:rgba(255,255,255,.06);color:var(--cream);box-shadow:inset 0 0 0 1px rgba(231,224,206,.2)}
 .cb .chip[aria-pressed=true]{background:var(--cream);color:var(--ocean)}

@@ -5,7 +5,6 @@ import { mountBars } from './bars.js';
 import { mountStrip } from './strip.js';
 import { mountRealMap } from './realmap/mount.js';
 import { mountKinetic, riseHeadline } from './kinetic.js';
-import { mountEvening } from './daynight/mount.js';
 import { footHTML } from './foot.js';
 
 const $ = (id) => document.getElementById(id);
@@ -51,5 +50,4 @@ near($('b-map'), async (n) => {
   });
 });
 safeMount($('b-kin'), (n) => mountKinetic(n, { links: true }));
-safeMount($('b-dn'), mountEvening);
 $('b-foot').innerHTML = footHTML('Знайдемо вашу точку на мапі');

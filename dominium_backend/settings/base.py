@@ -129,6 +129,8 @@ TRUSTED_PROXY_IPS = env_list("DJANGO_TRUSTED_PROXY_IPS")
 
 # public pages design: "classic" (old homepage + React pages) or "carpaty" (new design)
 SITE_DESIGN = os.getenv("SITE_DESIGN", "classic").strip().lower() or "classic"
+# Seasonal decoration of the public site: auto (snow in Dec-Feb), winter (always snow), off.
+SITE_SEASON = os.getenv("SITE_SEASON", "auto").strip().lower() or "auto"
 
 REACT_SPA_DEV_SERVER_URL = os.getenv("REACT_SPA_DEV_SERVER_URL", "").rstrip("/")
 REACT_SPA_ENTRY = os.getenv("REACT_SPA_ENTRY", "index.html")
@@ -191,6 +193,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "accounts.context_processors.liked_properties",
                 "accounts.context_processors.auth_modal_state",
+                "dominium_backend.season.site_season",
             ],
         },
     },
