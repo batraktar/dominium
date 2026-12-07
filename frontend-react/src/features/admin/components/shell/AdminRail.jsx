@@ -13,6 +13,7 @@ const ADMIN_SECTIONS = [
   { id: 'articles', label: 'Статті', icon: 'ri-article-line', group: 'Сайт' },
   { id: 'telegram', label: 'Telegram-канал', icon: 'ri-telegram-line', group: 'Сайт' },
   { id: 'snow', label: 'Сніг', icon: 'ri-snowy-line', group: 'Сайт' },
+  { id: 'certs', label: 'Сертифікати', icon: 'ri-award-line', group: 'Сайт' },
   { id: 'analytics', label: 'Відвідувачі', icon: 'ri-route-line', group: 'Аналітика' },
   { id: 'search-console', label: 'Пошук Google', icon: 'ri-line-chart-line', group: 'Аналітика' },
   { id: 'settings', label: 'Налаштування', icon: 'ri-settings-3-line', group: 'Система' },

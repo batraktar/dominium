@@ -9,6 +9,7 @@ import ClientsTab from '../components/ClientsTab.jsx'
 import LeadsTab from '../components/leads/LeadsTab.jsx'
 import ChannelTab from '../components/channel/ChannelTab.jsx'
 import SnowTab from '../components/snow/SnowTab.jsx'
+import CertsTab from '../components/certs/CertsTab.jsx'
 import ArticlesTab from '../components/ArticlesTab.jsx'
 import SearchConsoleTab from '../components/SearchConsoleTab.jsx'
 import JourneyAnalyticsTab from '../components/JourneyAnalyticsTab.jsx'
@@ -25,6 +26,7 @@ import './admin-carpaty-parts.css'
 const HEADINGS = {
   leads: ['Заявки', 'Усі заявки з сайту й дзвінки: статус, менеджер, наступний крок і нагадування в Telegram.'],
   telegram: ['Telegram-канал', 'Фабрика постів: коли й що публікувати, черга, історія. Об’єкти, новини ринку й статті; частина статей сторінками Telegraph.'],
+  certs: ['Сертифікати', 'Члени Спілки фахівців з нерухомості в команді: введіть номер, решту підтягне реєстр СФНУ. Список і картка «Сертифіковано» на головній.'],
   snow: ['Сніг', 'Зимовий сніг на сайті: коли падає, скільки, як швидко, який вигляд і скільки збирається на блоках. Прев’ю поруч.'],
   default: ['Керування об’єктами', 'Єдиний робочий простір для об’єктів, клієнтів, блоку «Топ 3» і CRM-налаштувань.'],
 }
@@ -115,7 +117,7 @@ function AdminApiAdminPage({ userName = '' }) {
           </div>
         ) : null}
 
-        {['leads', 'telegram', 'snow'].includes(activeTab) ? null : <StatusFunnel stats={stats} onOpen={openFunnel} />}
+        {['leads', 'telegram', 'snow', 'certs'].includes(activeTab) ? null : <StatusFunnel stats={stats} onOpen={openFunnel} />}
 
         <div className="admin-content">
           {activeTab === 'dashboard' && (
@@ -148,6 +150,8 @@ function AdminApiAdminPage({ userName = '' }) {
           {activeTab === 'telegram' && <ChannelTab />}
 
           {activeTab === 'snow' && <SnowTab />}
+
+          {activeTab === 'certs' && <CertsTab />}
 
           {activeTab === 'clients' && <ClientsTab />}
 

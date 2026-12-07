@@ -27,6 +27,7 @@ from dominium_backend.views import site_data as site_data_views
 from dominium_backend.views import spa as spa_views
 from channel import bot_views as channel_bot_views
 from season import api as season_api
+from sfnu import api as sfnu_api
 
 sitemaps = {
     "static": StaticViewSitemap(),
@@ -71,6 +72,8 @@ urlpatterns = [
     path("api/admin/channel/", include("channel.urls")),
     path("api/admin/snow/", season_api.admin_settings, name="snow_admin"),
     path("api/site/snow/", season_api.public_config, name="snow_config"),
+    path("api/admin/sfnu/", sfnu_api.admin_members, name="sfnu_admin"),
+    path("api/admin/sfnu/lookup/", sfnu_api.admin_lookup, name="sfnu_lookup"),
     path("api/telegram/webhook/", channel_bot_views.webhook, name="telegram_webhook"),
     path("api/admin/journey/analytics/", journey_views.journey_analytics, name="journey_analytics"),
     path("presentation/<slug:slug>/", journey_views.property_presentation, name="property_presentation"),

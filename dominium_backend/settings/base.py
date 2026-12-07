@@ -148,6 +148,7 @@ INSTALLED_APPS = [
     "crm",
     "channel",
     "season",
+    "sfnu",
     "dominium_backend",
     "phonenumber_field",
     "django.contrib.admin",

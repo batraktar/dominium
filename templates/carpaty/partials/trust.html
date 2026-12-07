@@ -19,7 +19,7 @@
         <li><b>03</b><div><h4>Нотаріус</h4><p>Юрист агенції поруч під час підписання угоди.</p></div></li>
       </ol>
     </article>
-    <article class="t-card t-cert">
+    {% if cert %}<article class="t-card t-cert">
       <div class="t-cert-h">
         <p class="t-k">Сертифіковано · Фонд держмайна України і СФНУ</p>
         <h3 class="d">Агенцію очолює сертифікований фахівець з нерухомості</h3>
@@ -34,11 +34,11 @@
       <div class="t-team">
         <p class="t-k">Члени Спілки в нашій команді · {{ sfnu_team|length }}</p>
         <ul>{% for m in sfnu_team %}
-          <li><a href="{{ m.url }}" target="_blank" rel="noopener"><b>{{ m.name }}</b><span>{{ m.role }} · свідоцтво №{{ m.sfnu_no }}</span></a></li>{% endfor %}
+          <li><a href="{{ m.url }}" target="_blank" rel="noopener"><b>{{ m.full_name }}</b><span>{% if m.role %}{{ m.role }} · {% endif %}свідоцтво №{{ m.sfnu_no }}</span></a></li>{% endfor %}
         </ul>
         <p class="t-team-note">Агенти DOMINIUM теж вступають до Спілки, список поповнюється. Кожне ім'я відкриває запис у реєстрі.</p>
       </div>
-    </article>
+    </article>{% endif %}
     <article class="t-card t-office">
       <p class="t-k">Мережа офісів · маршрут в один дотик</p>
       <h3 class="d">Три офіси на Закарпатті</h3>
