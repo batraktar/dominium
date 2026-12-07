@@ -29,7 +29,6 @@ safeMount($('b-scene'), async (n) => {
 });
 safeMount($('b-search'), (n) => mountSearch(n, { local: true }));
 safeMount($('b-trust'), mountTrust);
-safeMount($('b-bars'), mountBars);
 safeMount($('b-strip'), (n) => mountStrip(n, { pin: true, curve: true }));
 // mount a section only when it is about to scroll into view, so the hero gets the network and CPU first
 const near = (node, fn) => {
@@ -37,6 +36,7 @@ const near = (node, fn) => {
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); safeMount(node, fn); } }, { rootMargin: '900px 0px' });
   io.observe(node);
 };
+near($('b-bars'), mountBars);
 near($('b-map'), async (n) => {
   const objects = await load('objects');
   const api = await mountRealMap(n, { objects, relief: innerWidth > 700, coop: true });

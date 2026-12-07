@@ -51,6 +51,12 @@ let mlLoading;
 function maplibre() {
   if (window.maplibregl) return Promise.resolve(window.maplibregl);
   mlLoading ??= new Promise((ok, fail) => {
+    if (!document.querySelector('link[href*="maplibre-gl.css"]')) {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = ML.replace(/\.js$/, '.css');
+      document.head.append(css);
+    }
     const s = document.createElement('script');
     s.src = ML;
     s.onload = () => (window.maplibregl ? ok(window.maplibregl) : fail(new Error('maplibre')));

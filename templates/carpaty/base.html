@@ -37,7 +37,7 @@
   {% block css_early %}{% endblock %}
   <link rel="stylesheet" href="{% vstatic 'carpaty/css/concepts.css' %}" />
   <link rel="stylesheet" href="{% vstatic 'carpaty/css/b.css' %}" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  {% block maplibre_css %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" />{% endblock %}
   <link rel="stylesheet" href="{% vstatic 'carpaty/css/realmap.css' %}" />
   <link rel="stylesheet" href="{% vstatic 'carpaty/css/pages.css' %}" />
   <link rel="stylesheet" href="{% vstatic 'carpaty/css/account.css' %}" />
