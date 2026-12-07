@@ -5,6 +5,7 @@ import { buildScene } from './scene.js';
 import { STYLES } from './styles.js';
 import { autoLook } from './sun.js';
 import { createRig } from './camera.js';
+import { mountZoom } from './zoom.js';
 import { createCard } from './card.js';
 import { mountNeighbours } from './neighbours.js';
 import { buildFar } from './far.js';
@@ -36,6 +37,7 @@ export async function mountRelief(node, { top = () => 0 } = {}) {
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
   const home = { yaw: -0.06, tilt: 0.72, dist: 18, tx: 0.1, ty: 0, tz: 0.35 };
   const rig = createRig(camera, node, home);
+  const zoom = mountZoom(node, rig, home);
 
   // distance at which the projected oblast border fits the free part of the screen (right of the text on desktop)
   const ring = R.meta.boundary.filter((_, i) => i % 6 === 0).map(([lng, lat]) => new THREE.Vector3(...R.place(lat, lng)));
@@ -105,7 +107,7 @@ export async function mountRelief(node, { top = () => 0 } = {}) {
   setInterval(auto, 5 * 60e3);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', auto);
 
-  const card = createCard(mobile ? node.parentNode : node, R.points, () => { node.classList.remove('focus'); rig.flyTo(home, 1.3); });
+  const card = createCard(mobile ? node.parentNode : node, R.points, () => { node.classList.remove('focus'); rig.flyTo(home, 1.3).then(zoom.sync); });
   function focusTown(t) {
     node.classList.add('focus');
     tip.classList.remove('on');

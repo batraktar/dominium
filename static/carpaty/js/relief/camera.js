@@ -32,7 +32,7 @@ export function createRig(camera, dom, home) {
     drag = { x: e.clientX, y: e.clientY, yaw: s.yaw, tilt: s.tilt, touch: e.pointerType !== 'mouse', moved: false };
   });
   addEventListener('pointermove', (e) => {
-    if (!drag) return;
+    if (!drag || rig.busy || (drag.touch && rig.zoomed())) return; // pinch and zoomed-in panning live in zoom.js
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 4) return;
     if (!drag.moved) { stop(); drag.moved = true; }
@@ -51,5 +51,6 @@ export function createRig(camera, dom, home) {
   }, { passive: false });
 
   apply();
-  return { s, apply, flyTo, stop };
+  const rig = { s, apply, flyTo, stop, busy: false, zoomed: () => s.dist < home.dist * 0.92 };
+  return rig;
 }

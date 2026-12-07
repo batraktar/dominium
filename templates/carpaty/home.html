@@ -1,5 +1,5 @@
 {% extends 'carpaty/base.html' %}{% load static %}{% load carpaty_assets %}
-{% block css_early %}<link rel="stylesheet" href="{% vstatic 'carpaty/css/house.css' %}" /><link rel="stylesheet" href="{% vstatic 'carpaty/css/demos.css' %}" /><link rel="stylesheet" href="{% vstatic 'carpaty/css/bars.css' %}" />{% endblock %}
+{% block css_early %}<link rel="stylesheet" href="{% vstatic 'carpaty/css/house.css' %}" /><link rel="stylesheet" href="{% vstatic 'carpaty/css/demos.css' %}" /><link rel="stylesheet" href="{% vstatic 'carpaty/css/bars.css' %}" /><link rel="stylesheet" href="{% vstatic 'carpaty/css/trust.css' %}" />{% endblock %}
 {% block css %}<link rel="stylesheet" href="{% vstatic 'carpaty/css/relief.css' %}" />{% endblock %}
 {% block nav_home %} aria-current="page"{% endblock %}
 {% block content %}
@@ -13,6 +13,8 @@
   </div>
 </section>
 <div class="wrap b-search-sec"><div id="b-search"></div></div>
+
+{% include 'carpaty/partials/trust.html' %}
 
 <section class="sec wrap">
   <div class="sec-h"><h2 class="d">Ціна м² по містах</h2><p>{{ carpaty_price_sentence }}</p></div>

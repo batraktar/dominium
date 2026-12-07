@@ -8,6 +8,7 @@ from django.urls import reverse
 from dominium_backend.seo_regions import CITY_LANDING_CONFIG
 from dominium_backend.views.hero_poster import poster_sources
 from dominium_backend.views.site_data import payloads
+from .trust_context import trust_context
 
 MIN_PPM = 5  # a settlement needs this many priced houses and flats to be compared
 
@@ -58,4 +59,5 @@ def home_context() -> dict:
         "carpaty_listings": data["listings"],
         "carpaty_landings": landings,
         "carpaty_poster": poster_sources(),
+        **trust_context(),
     }

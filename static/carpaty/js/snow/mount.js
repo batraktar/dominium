@@ -4,7 +4,8 @@
 // looks comes from /api/site/snow/ (admin tab «Сніг»); in the admin preview (?snowpreview) the
 // admin posts new settings live. Off for prefers-reduced-motion, paused in a hidden tab.
 import { reduced } from '../core.js';
-import { COL, findBlocks, makeCap, shape, surfaceY, deposit, relax, knock, drawCap } from './caps.js';
+import { COL, findBlocks, makeCap, shape, surfaceY, deposit, relax, knock } from './caps.js';
+import { attach, detach, paint } from './capcanvas.js';
 import { flake, clump, step, drawFlakes } from './flakes.js';
 
 const phone = () => innerWidth < 720;
@@ -49,8 +50,9 @@ function start(initial) {
     for (const b of found) {
       const old = caps.get(b.el);
       if (old) { old.radius = b.radius; old.maxH = maxH; if (Math.abs(old.width - b.r.width) > 1) shape(old, b.r.width); next.set(b.el, old); }
-      else next.set(b.el, makeCap(b.el, b.r, b.radius, maxH));
+      else { const cap = makeCap(b.el, b.r, b.radius, maxH); attach(cap); next.set(b.el, cap); }
     }
+    for (const [el, cap] of caps) if (!next.has(el)) detach(cap);
     caps = next;
   }
 
@@ -130,12 +132,7 @@ function start(initial) {
     }
 
     ctx.clearRect(0, 0, w, h);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, floor, w, h - floor);
-    ctx.clip();
-    for (const cap of live) drawCap(ctx, cap, cfg.color);
-    ctx.restore();
+    for (const cap of live) paint(cap, cfg.color);
     drawFlakes(ctx, flakes, cfg.color, t);
     drawFlakes(ctx, clumps, cfg.color, t);
     requestAnimationFrame(frame);
@@ -152,7 +149,8 @@ function start(initial) {
   let rescan = 0;
   const later = () => { if (!rescan) rescan = setTimeout(() => { rescan = 0; scan(); }, 1500); };
   new MutationObserver((list) => { if (list.some((m) => m.addedNodes.length && m.target !== document.body)) later(); }).observe(document.body, { childList: true, subtree: true });
-  addEventListener('resize', () => { resize(); later(); });
+  // a new layout moves every block: drop the old caps instead of letting them float over text
+  addEventListener('resize', () => { const wasW = w; resize(); if (Math.abs(w - wasW) > 40) { caps.forEach(detach); caps = new Map(); } later(); });
   document.addEventListener('visibilitychange', () => {
     running = !document.hidden;
     if (running) { last = performance.now(); requestAnimationFrame(frame); }
@@ -165,6 +163,7 @@ function start(initial) {
     flakes = [];
     resize();
     scan();
+    caps.forEach((c) => { c.sig = -1; }); // colour or depth changed: repaint every cap
   });
 
   if (location.search.includes('snowdebug')) window.__snow = { caps: () => caps, flakes: () => flakes, clumps: () => clumps };

@@ -6,6 +6,7 @@ import { mountStrip } from './strip.js';
 import { mountRealMap } from './realmap/mount.js';
 import { mountKinetic, riseHeadline } from './kinetic.js';
 import { footHTML } from './foot.js';
+import { mountTrust } from './trust.js';
 
 const $ = (id) => document.getElementById(id);
 const gsap = gsapReady();
@@ -26,6 +27,7 @@ safeMount($('b-scene'), async (n) => {
     scrollTrigger: { trigger: '.b-hero', start: '20% top', end: 'bottom top', scrub: true } });
 });
 safeMount($('b-search'), (n) => mountSearch(n, { local: true }));
+safeMount($('b-trust'), mountTrust);
 safeMount($('b-bars'), mountBars);
 safeMount($('b-strip'), (n) => mountStrip(n, { pin: true, curve: true }));
 // mount a section only when it is about to scroll into view, so the hero gets the network and CPU first

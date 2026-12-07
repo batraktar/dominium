@@ -1,0 +1,29 @@
+<section class="sec wrap trust" id="b-trust" aria-labelledby="trust-h">
+  <div class="sec-h"><h2 class="d" id="trust-h">Купуєте з юристом, а не навмання</h2><p>Кожну угоду веде юрист агенції. Цифри бази сайт рахує сам щодня, ми їх не підправляємо.</p></div>
+  <div class="trust-grid">
+    <article class="t-card t-base">
+      <p class="t-k">База росте щодня</p>
+      <p class="t-big"><b data-count="{{ trust_total }}">{{ trust_total }}</b><span>об'єктів у базі зараз</span></p>
+      {% if trust_added_30 %}<p class="t-delta"><b>+{{ trust_added_30 }}</b> за 30 днів · <b>+{{ trust_added_7 }}</b> за тиждень</p>{% endif %}
+      {% if trust_has_bars %}<figure class="t-bars" aria-label="Нові об'єкти за тижнями">
+        <ol>{% for w in trust_weeks %}<li style="--h:{{ w.h }}%"><i aria-hidden="true"></i><b>{{ w.n }}</b><span>{{ w.label }}</span></li>{% endfor %}</ol>
+        <figcaption>Нові об'єкти по тижнях, з дати початку тижня</figcaption>
+      </figure>{% endif %}
+    </article>
+    <article class="t-card t-law">
+      <p class="t-k">Юридичний супровід</p>
+      <h3 class="d">Юрист у штаті веде угоду від перевірки до нотаріуса</h3>
+      <ol class="t-steps">
+        <li><b>01</b><div><h4>Перевірка документів</h4><p>Право власності, обтяження, арешти, перш ніж ви внесете завдаток.</p></div></li>
+        <li><b>02</b><div><h4>Договір</h4><p>Юрист готує договір і пояснює кожен пункт простими словами.</p></div></li>
+        <li><b>03</b><div><h4>Нотаріус</h4><p>Юрист агенції поруч під час підписання угоди.</p></div></li>
+      </ol>
+    </article>
+    <article class="t-card t-office">
+      <p class="t-k">Офіс агенції</p>
+      <h3 class="d">Хуст, вул. Корятовича, 10</h3>
+      <p class="t-note">2 поверх. Приходьте з документами або просто з питанням.</p>
+      <div class="t-acts"><a class="btn sand" href="tel:+380770032121">+38 077 003 21 21</a><a class="btn ghost" href="https://t.me/dominium_realty_agency" rel="noopener" target="_blank">Написати в Telegram</a></div>
+    </article>
+  </div>
+</section>
