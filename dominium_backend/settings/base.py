@@ -143,6 +143,7 @@ SEO_CANONICAL_SCHEME = os.getenv("SEO_CANONICAL_SCHEME", "").strip().lower()
 INSTALLED_APPS = [
     "accounts",
     "house",
+    "crm",
     "dominium_backend",
     "phonenumber_field",
     "django.contrib.admin",

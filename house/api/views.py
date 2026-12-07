@@ -32,6 +32,7 @@ from house.api.drf_serializers import (
 )
 from house.api.permissions import IsStaffWriteOrReadOnly
 from house.api.serializers import serialize_property, _absolute_url
+from crm.models import Lead
 from house.models import (
     Client,
     DealType,
@@ -1387,6 +1388,7 @@ def stats_view(request):
         "featured": featured,
         "total_images": total_images,
         "total_clients": total_clients,
+        "new_leads": Lead.objects.filter(status="new").count(),
         "avg_price": round(float(avg_price or 0)),
         "avg_area": round(float(avg_area or 0)),
         "monthly": monthly_data,

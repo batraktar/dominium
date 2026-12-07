@@ -49,5 +49,8 @@ export const apiEndpoints = {
   adminSearchConsole: '/api/admin/search-console/',
   journeyEvents: '/api/journey/events/',
   adminJourneyAnalytics: '/api/admin/journey/analytics/',
+  adminLeads: '/api/admin/leads/',
+  adminLeadItem: (leadId) => `/api/admin/leads/${encodeURIComponent(leadId)}/`,
+  adminLeadNotes: (leadId) => `/api/admin/leads/${encodeURIComponent(leadId)}/notes/`,
   propertyPresentation: (propertySlug) => `/presentation/${encodeURIComponent(propertySlug)}/`,
 }

@@ -25,6 +25,7 @@ from dominium_backend.seo_regions import (
 )
 from dominium_backend.forms.consultation import ConsultationForm
 from dominium_backend.views.lead_source import journey_source_line
+from crm.services import lead_from_site_form
 
 from .common import (
     build_absolute_uri,
@@ -85,6 +86,13 @@ def consultation_view(request):
             if external:
                 manager_name = external.crm_manager_name.strip()
 
+    lead_saved = False
+    try:
+        lead_from_site_form(cleaned, manager_name)
+        lead_saved = True
+    except Exception:  # the request must still reach Telegram
+        logger.exception("Заявку не збережено в скриньку.")
+
     manager_line = f"\n🧑‍💼 *Менеджер:* {manager_name}" if manager_name else ""
     source_line = journey_source_line(cleaned.get("journey_session_id") or "")
 
@@ -102,7 +110,10 @@ def consultation_view(request):
     telegram_token = getattr(settings, "TELEGRAM_BOT_TOKEN", "")
     chat_ids = getattr(settings, "TELEGRAM_CHAT_IDS", [])
 
-    if not telegram_token or not chat_ids:
+    if (not telegram_token or not chat_ids) and lead_saved:
+        logger.error("Налаштування Telegram відсутні; заявка є лише в адмінці «Заявки».")
+        chat_ids = []
+    elif not telegram_token or not chat_ids:
         logger.error("Налаштування Telegram відсутні.")
         return JsonResponse(
             {"status": "error", "message": "Налаштування Telegram відсутні."},
@@ -122,7 +133,7 @@ def consultation_view(request):
             logger.warning("Telegram недоступний (%s): %s", chat_id, exc)
             send_errors.append({"chat_id": chat_id, "error": str(exc)})
 
-    if send_errors:
+    if send_errors and not lead_saved:
         return JsonResponse({"status": "error", "details": send_errors}, status=502)
 
     if request.user.is_authenticated:

@@ -2,6 +2,7 @@
 import { load, usd, num, safeMount } from '../core.js';
 import { mountGallery } from './gallery.js';
 import { mountCompare } from './compare.js';
+import { mountLeadForm } from './lead-form.js';
 import { mountRealMap, searchUrl } from '../realmap/mount.js';
 import { card } from '../search-page/results.js';
 import { kindOf } from '../search-page/state.js';
@@ -36,6 +37,7 @@ if (!o) {
     $('o-share').textContent = 'Посилання скопійовано';
   });
   mountCompare($('o-compare'), o, objects);
+  mountLeadForm($('o-lead'), o);
 
   const similar = objects.filter((x) => x.id !== o.id && x.d === o.d && kindOf(x.k) === kindOf(o.k))
     .sort((a, b) => (a.city === o.city ? 0 : 1) - (b.city === o.city ? 0 : 1) || Math.abs(Math.log(a.p / o.p)) - Math.abs(Math.log(b.p / o.p)))

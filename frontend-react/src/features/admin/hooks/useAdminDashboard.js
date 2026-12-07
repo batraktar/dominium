@@ -9,6 +9,7 @@ const EMPTY_STATS = {
   featured: 0,
   total_images: 0,
   total_clients: 0,
+  new_leads: 0,
   avg_price: 0,
   avg_area: 0,
   monthly: [],

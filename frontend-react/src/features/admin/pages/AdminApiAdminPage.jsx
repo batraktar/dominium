@@ -6,6 +6,7 @@ import PropertyEditModal from '../components/PropertyEditModal.jsx'
 import HighlightTab from '../components/HighlightTab.jsx'
 import SettingsTab from '../components/SettingsTab.jsx'
 import ClientsTab from '../components/ClientsTab.jsx'
+import LeadsTab from '../components/leads/LeadsTab.jsx'
 import ArticlesTab from '../components/ArticlesTab.jsx'
 import SearchConsoleTab from '../components/SearchConsoleTab.jsx'
 import JourneyAnalyticsTab from '../components/JourneyAnalyticsTab.jsx'
@@ -68,9 +69,11 @@ function AdminApiAdminPage({ userName = '' }) {
         <header className="admin-page__header">
           <div className="admin-page__title-block">
             <span className="admin-page__eyebrow">Адмінка DOMINIUM</span>
-            <h1>Керування об’єктами</h1>
+            <h1>{activeTab === 'leads' ? 'Заявки' : 'Керування об’єктами'}</h1>
             <p>
-              Єдиний робочий простір для об’єктів, клієнтів, блоку «Топ 3» і CRM-налаштувань.
+              {activeTab === 'leads'
+                ? 'Усі заявки з сайту й дзвінки: статус, менеджер, наступний крок і нагадування в Telegram.'
+                : 'Єдиний робочий простір для об’єктів, клієнтів, блоку «Топ 3» і CRM-налаштувань.'}
             </p>
           </div>
 
@@ -102,7 +105,7 @@ function AdminApiAdminPage({ userName = '' }) {
           </div>
         ) : null}
 
-        <StatusFunnel stats={stats} onOpen={openFunnel} />
+        {activeTab === 'leads' ? null : <StatusFunnel stats={stats} onOpen={openFunnel} />}
 
         <div className="admin-content">
           {activeTab === 'dashboard' && (
@@ -129,6 +132,8 @@ function AdminApiAdminPage({ userName = '' }) {
               <MarqueeSettings />
             </div>
           )}
+
+          {activeTab === 'leads' && <LeadsTab onChange={refreshStats} />}
 
           {activeTab === 'clients' && <ClientsTab />}
 

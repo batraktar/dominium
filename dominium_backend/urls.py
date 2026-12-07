@@ -65,6 +65,7 @@ urlpatterns = [
     path("api/articles/", article_views.article_list_api, name="article_list_api"),
     path("api/articles/events/", article_views.article_event, name="article_event"),
     path("api/journey/events/", journey_views.journey_event, name="journey_event"),
+    path("api/admin/leads/", include("crm.urls")),
     path("api/admin/journey/analytics/", journey_views.journey_analytics, name="journey_analytics"),
     path("presentation/<slug:slug>/", journey_views.property_presentation, name="property_presentation"),
     path("presentation/<slug:slug>/download/", journey_views.property_presentation_pdf, name="property_presentation_pdf"),

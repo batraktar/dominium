@@ -47,3 +47,8 @@ export function track(eventType, extra = {}) {
 }
 
 export const trackPageView = () => track('page_view');
+
+// Id of the current visit, so a request form can tell the manager where the person came from.
+export function visitId() {
+  try { return context().visit; } catch { return ''; }
+}

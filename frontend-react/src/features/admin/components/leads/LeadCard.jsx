@@ -1,0 +1,81 @@
+// One lead: who, phone, where from, which object; status, manager, next step with a Telegram
+// reminder, and the notes history. Opens on click so the list stays short.
+import { useState } from 'react'
+
+const DATE = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+const pad = (n) => String(n).padStart(2, '0')
+const toLocalInput = (iso) => {
+  if (!iso) return ''
+  const d = new Date(iso)
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function LeadCard({ lead, managers, statuses, onSave, onNote }) {
+  const [open, setOpen] = useState(lead.status === 'new')
+  const [step, setStep] = useState({ at: toLocalInput(lead.next_action_at), text: lead.next_action })
+  const [note, setNote] = useState('')
+  const overdue = lead.next_action_at && new Date(lead.next_action_at) < new Date() && !['deal', 'lost'].includes(lead.status)
+
+  const saveStep = () => onSave({ next_action_at: step.at ? new Date(step.at).toISOString() : '', next_action: step.text })
+  const addNote = async () => { if (note.trim() && (await onNote(note.trim()))) setNote('') }
+
+  return (
+    <li className={`lead lead--${lead.status} ${open ? 'is-open' : ''}`}>
+      <button type="button" className="lead__head" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <span className="lead__dot" aria-hidden="true" />
+        <span className="lead__who"><b>{lead.name || 'Без імені'}</b><small>{lead.phone || lead.email}</small></span>
+        <span className="lead__src" title={lead.source}>{lead.source}</span>
+        <span className="lead__obj" title={lead.property ? lead.property.title : lead.message}>{lead.property ? lead.property.title : lead.message}</span>
+        <span className="lead__when">{DATE.format(new Date(lead.created_at))}</span>
+        {overdue ? <span className="lead__warn">крок прострочено</span> : null}
+      </button>
+      {open ? (
+        <div className="lead__body">
+          <div className="lead__row">
+            {lead.phone ? <a className="admin-button admin-button--primary" href={`tel:${lead.phone}`}><i className="ri-phone-line" aria-hidden="true"></i> Подзвонити</a> : null}
+            {lead.property ? <a className="admin-button admin-button--secondary" href={lead.property.url} target="_blank" rel="noreferrer">Об'єкт на сайті</a> : null}
+            <label>Статус
+              <select value={lead.status} onChange={(e) => onSave({ status: e.target.value })}>
+                {statuses.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+              </select>
+            </label>
+            <label>Менеджер
+              <select value={lead.manager_id || ''} onChange={(e) => onSave({ manager_id: e.target.value ? Number(e.target.value) : null })}>
+                <option value="">— не призначено —</option>
+                {managers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+              </select>
+            </label>
+          </div>
+          {lead.message ? <p className="lead__msg">{lead.message}</p> : null}
+          <p className="lead__meta">
+            {lead.crm_manager_name ? <>Менеджер об'єкта в Realtsoft: {lead.crm_manager_name} · </> : null}
+            {lead.utm_campaign ? <>Кампанія: {lead.utm_campaign} · </> : null}
+            Канал: {lead.channel_label}
+          </p>
+          <div className="lead__step">
+            <span>Наступний крок</span>
+            <input type="text" value={step.text} placeholder="Передзвонити, показ, надіслати добірку…" aria-label="Наступний крок"
+              onChange={(e) => setStep({ ...step, text: e.target.value })} />
+            <input type="datetime-local" value={step.at} aria-label="Коли нагадати" onChange={(e) => setStep({ ...step, at: e.target.value })} />
+            <button type="button" className="admin-button admin-button--secondary" onClick={saveStep}>Нагадати в Telegram</button>
+          </div>
+          {lead.status === 'lost' ? (
+            <input className="lead__lost" defaultValue={lead.lost_reason} placeholder="Чому відмова: ціна, вже купив, не відповідає…"
+              aria-label="Причина відмови" onBlur={(e) => e.target.value !== lead.lost_reason && onSave({ lost_reason: e.target.value })} />
+          ) : null}
+          <ul className="lead__notes">
+            {lead.notes.map((n) => (
+              <li key={n.id}><small>{n.author || 'Співробітник'} · {DATE.format(new Date(n.created_at))}</small>{n.text}</li>
+            ))}
+          </ul>
+          <div className="lead__add-note">
+            <textarea rows="2" value={note} placeholder="Нотатка: про що домовились" aria-label="Нова нотатка" onChange={(e) => setNote(e.target.value)} />
+            <button type="button" className="admin-button admin-button--secondary" onClick={addNote} disabled={!note.trim()}>Додати</button>
+          </div>
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
+export default LeadCard
