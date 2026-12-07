@@ -1,42 +1,54 @@
-// Narrow column of section icons with a tooltip and a count (chosen block «Навігація» from variant C).
+// Left menu of the admin in the «Карпати» style: logo, sections in groups with counts, the signed-in person.
+// On a phone it turns into a bottom bar of icons.
 const NUMBER = new Intl.NumberFormat('uk-UA')
+const LOGO = '/static/carpaty/img/logo-white.webp'
 
-export const ADMIN_SECTIONS = [
-  { id: 'properties', label: 'Об’єкти', icon: 'ri-home-4-line', stat: 'active' },
-  { id: 'dashboard', label: 'Дашборд', icon: 'ri-dashboard-line', stat: 'total' },
-  { id: 'prices', label: 'Ціни м² і стрічка міст', icon: 'ri-price-tag-3-line' },
-  { id: 'clients', label: 'Клієнти', icon: 'ri-user-line', stat: 'total_clients' },
-  { id: 'highlight', label: 'Топ', icon: 'ri-star-smile-line', stat: 'featured' },
-  { id: 'articles', label: 'Статті', icon: 'ri-article-line' },
-  { id: 'analytics', label: 'Аналітика відвідувачів', icon: 'ri-route-line' },
-  { id: 'search-console', label: 'Пошук Google', icon: 'ri-line-chart-line' },
-  { id: 'settings', label: 'Налаштування', icon: 'ri-settings-3-line' },
+const ADMIN_SECTIONS = [
+  { id: 'properties', label: 'Об’єкти', icon: 'ri-home-4-line', stat: 'active', group: 'Робота' },
+  { id: 'dashboard', label: 'Дашборд', icon: 'ri-dashboard-line', stat: 'total', group: 'Робота' },
+  { id: 'clients', label: 'Клієнти', icon: 'ri-user-line', stat: 'total_clients', group: 'Робота' },
+  { id: 'highlight', label: 'Топ на головній', icon: 'ri-star-smile-line', stat: 'featured', group: 'Робота' },
+  { id: 'prices', label: 'Ціни м² і стрічка', icon: 'ri-price-tag-3-line', group: 'Сайт' },
+  { id: 'articles', label: 'Статті', icon: 'ri-article-line', group: 'Сайт' },
+  { id: 'analytics', label: 'Відвідувачі', icon: 'ri-route-line', group: 'Аналітика' },
+  { id: 'search-console', label: 'Пошук Google', icon: 'ri-line-chart-line', group: 'Аналітика' },
+  { id: 'settings', label: 'Налаштування', icon: 'ri-settings-3-line', group: 'Система' },
 ]
 
-function AdminRail({ activeTab, onTabChange, stats }) {
+function AdminRail({ activeTab, onTabChange, stats, userName = '' }) {
   return (
-    <nav className="admin-rail" aria-label="Розділи адмінки">
-      <span className="admin-rail__mark" aria-hidden="true">D</span>
-      {ADMIN_SECTIONS.map((section) => {
-        const count = section.stat && !stats.loading ? stats[section.stat] : null
-        const tip = count != null ? `${section.label} · ${NUMBER.format(count)}` : section.label
-        const active = activeTab === section.id
-        return (
-          <button
-            key={section.id}
-            type="button"
-            className={`admin-rail__item ${active ? 'is-active' : ''}`}
-            onClick={() => onTabChange(section.id)}
-            aria-current={active ? 'page' : undefined}
-            aria-label={tip}
-            data-tip={tip}
-          >
-            <i className={section.icon} aria-hidden="true"></i>
-            <span className="admin-rail__label">{section.label}</span>
-          </button>
-        )
-      })}
-    </nav>
+    <aside className="admin-rail" aria-label="Розділи адмінки">
+      <a className="admin-rail__logo" href="/" aria-label="DOMINIUM — на сайт">
+        <img src={LOGO} alt="DOMINIUM" width="720" height="143" />
+      </a>
+      <nav className="admin-rail__nav">
+        {ADMIN_SECTIONS.map((section, index) => {
+          const count = section.stat && !stats.loading ? stats[section.stat] : null
+          const active = activeTab === section.id
+          const head = index === 0 || ADMIN_SECTIONS[index - 1].group !== section.group ? section.group : null
+          return (
+            <div key={section.id} className="admin-rail__slot">
+              {head ? <span className="admin-rail__group">{head}</span> : null}
+              <button
+                type="button"
+                className={`admin-rail__item ${active ? 'is-active' : ''}`}
+                onClick={() => onTabChange(section.id)}
+                aria-current={active ? 'page' : undefined}
+                aria-label={count != null ? `${section.label} · ${NUMBER.format(count)}` : section.label}
+              >
+                <i className={section.icon} aria-hidden="true"></i>
+                <span className="admin-rail__label">{section.label}</span>
+                {count != null ? <b className="admin-rail__count">{NUMBER.format(count)}</b> : null}
+              </button>
+            </div>
+          )
+        })}
+      </nav>
+      <div className="admin-rail__me">
+        <span className="admin-rail__avatar" aria-hidden="true">{(userName || 'A').trim().charAt(0).toUpperCase()}</span>
+        <div>{userName || 'Співробітник'}<small>адміністратор</small></div>
+      </div>
+    </aside>
   )
 }
 

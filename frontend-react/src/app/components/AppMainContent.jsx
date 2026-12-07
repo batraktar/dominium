@@ -66,7 +66,7 @@ function AppMainContent({
   }
 
   if (isApiAdminRoute) {
-    return <AdminApiAdminPage />
+    return <AdminApiAdminPage userName={userDisplayName} />
   }
 
   if (isArticlesRoute) return <ArticlesPage />

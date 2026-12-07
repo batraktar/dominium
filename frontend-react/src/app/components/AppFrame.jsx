@@ -31,13 +31,13 @@ function AppFrame({
 
       <div className="fade-in dominium-shell">
         <div id="scroll-container" className="dominium-scroll-container">
-          <MainHeader
+          {isApiAdminRoute ? null : <MainHeader
             userIsStaff={userIsStaff}
             userIsAuthenticated={userIsAuthenticated}
             userDisplayName={userDisplayName}
             onLogout={onLogout}
             googleAuthUrl={googleAuthUrl}
-          />
+          />}
 
           <main
             id="main-content"
@@ -57,7 +57,7 @@ function AppFrame({
             {children}
           </main>
 
-          <MainFooter userIsStaff={userIsStaff} />
+          {isApiAdminRoute ? null : <MainFooter userIsStaff={userIsStaff} />}
 
           <div
             id="toast"

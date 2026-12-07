@@ -4,6 +4,7 @@ import apiClient from '../../../shared/api/client.js'
 import { apiEndpoints } from '../../../shared/api/endpoints.js'
 import { buildJourneyDashboard, filterAnalyticsVisitors, summarizeVisitorPaths } from '../model/journeyAnalyticsModel.js'
 import { normalizeSearchConsoleData } from '../model/searchConsoleModel.js'
+import UtmBuilder from './journey/UtmBuilder.jsx'
 
 const LABELS = {
   page_view: 'Сторінка', search: 'Пошук', property_view: 'Об’єкт', article_view: 'Стаття',
@@ -122,10 +123,11 @@ function JourneyAnalyticsTab() {
       <RankedRows items={state.data?.sources || []} label="Джерела трафіку" renderLabel={(source) => `${source.label || source.utm_source || 'direct'}${source.utm_medium ? ` / ${source.utm_medium}` : ''}${source.contacts ? ` · дзвінків і повідомлень: ${source.contacts}` : ''}`} />
       <RankedRows items={state.data?.top_properties || []} label="Популярні об’єкти (число — з окремих візитів)" value="visitors" renderLabel={(item) => <a href={`/property/${item.property__slug}/`} target="_blank" rel="noreferrer">{item.property__title}</a>} />
     </div>
+    <UtmBuilder objects={state.data?.top_properties || []} />
     <div className="journey-grid"><PathRows visitors={visitors} /><GoogleSummary data={state.google} status={state.googleStatus} /></div>
     <ArticleRows rows={state.articles} />
     <VisitorExplorer visitors={visitors} />
-    <div className="journey-chart-about"><p><b>Що показує:</b> реальний рух відвідувача від першого візиту до заявки.</p><p><b>Як рахується:</b> головна одиниця — <b>відвідувач за день</b>: якщо людина заходила кілька разів протягом одного дня (різні візити, вкладки, сесії), вона рахується один раз, а всі її дії того дня об’єднуються в один рядок нижче. «Відвідувач-дні» — сума таких унікальних відвідувачів по кожному дню періоду; «Унікальні за весь період» — люди без повторів за весь період. Візити й дії рахуються окремо і кількість людей не роздувають.</p><p><b>Чому не за IP:</b> IP не є людиною — одна адреса може бути у багатьох людей, а за проксі сайту раніше взагалі записувалася одна службова адреса на всіх. Ідентифікатор відвідувача — постійний visitor_id у браузері, IP показується лише як довідка.</p></div>
+    <div className="journey-chart-about"><p><b>Що показує:</b> реальний рух відвідувача від першого візиту до заявки.</p><p><b>Як рахується:</b> головна одиниця — <b>відвідувач за день</b>: якщо людина заходила кілька разів протягом одного дня (різні візити, вкладки, сесії), вона рахується один раз, а всі її дії того дня об’єднуються в один рядок нижче. «Відвідувач-дні» — сума таких унікальних відвідувачів по кожному дню періоду; «Унікальні за весь період» — люди без повторів за весь період. Візити й дії рахуються окремо і кількість людей не роздувають.</p><p><b>Чому не за IP:</b> IP не є людиною — одна адреса може бути у багатьох людей, а за проксі сайту раніше взагалі записувалася одна службова адреса на всіх. Ідентифікатор відвідувача — постійний visitor_id у браузері, лише якщо людина натиснула «Дозволити аналітику». Без згоди візит рахується анонімно: без IP і без даних браузера, але мітки джерела (UTM) видно. IP старші за 30 днів сервер анонімізує щоночі.</p></div>
   </section>
 }
 

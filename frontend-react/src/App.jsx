@@ -96,12 +96,12 @@ function App() {
         onGoogleAuthenticated={handleGoogleAuthenticated}
         onGoogleError={setLoginError}
       />
-      <MobileNav
+      {isApiAdminRoute ? null : <MobileNav
         userIsStaff={userIsStaff}
         userIsAuthenticated={userIsAuthenticated}
         onLogout={handleLogout}
         googleAuthUrl={googleAuthUrl}
-      />
+      />}
     </>
   )
 }

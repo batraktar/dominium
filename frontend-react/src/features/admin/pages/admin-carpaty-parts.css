@@ -1,0 +1,62 @@
+/* «Карпати» admin, inner parts: cards, fields, the settlement map, the object location picker, UTM links. */
+.admin-page--carpaty .admin-panel,
+.admin-page--carpaty .admin-map,
+.admin-page--carpaty .journey-card { border: 0; border-radius: 22px; background: var(--cream-2); color: var(--ink); box-shadow: var(--shadow); }
+.admin-page--carpaty .admin-panel__head h2,
+.admin-page--carpaty .admin-panel__heading h2 { color: var(--ocean); }
+.admin-page--carpaty .admin-input { border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+.admin-page--carpaty .admin-input:focus { border-color: var(--ocean); box-shadow: 0 0 0 3px rgba(19, 62, 68, .12); }
+
+/* objects map */
+.admin-map__real { position: relative; min-height: 340px; border-radius: 16px; overflow: hidden; background: #16434a; }
+.admin-page--carpaty .admin-map__key { background: #E7E0CE; box-shadow: 0 0 0 2px #0d2d31; }
+.admin-page--carpaty .admin-map__key.is-rent { background: #9fd0b6; }
+.admin-page--carpaty .admin-chip-reset { background: var(--ocean); color: var(--cream); }
+.admin-page--carpaty .admin-map figcaption { color: var(--muted); }
+
+/* object location in the editor */
+.admin-loc { display: grid; gap: 8px; }
+.admin-loc__map { position: relative; height: 240px; border-radius: 14px; overflow: hidden; background: #16434a; box-shadow: inset 0 0 0 1px rgba(19, 62, 68, .2); }
+.admin-loc__fail { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; color: #E7E0CE; font-size: 13px; }
+.admin-loc__search { position: relative; }
+.admin-loc__search .admin-input { width: 100%; }
+.admin-loc__list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; display: grid; max-height: 260px; overflow-y: auto; padding: 4px; border-radius: 12px; background: #fff; box-shadow: 0 18px 30px -16px rgba(0, 0, 0, .45); }
+.admin-loc__list button { display: grid; gap: 1px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; text-align: left; color: #10292c; cursor: pointer; }
+.admin-loc__list button:hover, .admin-loc__list button:focus-visible { background: rgba(19, 62, 68, .08); outline: none; }
+.admin-loc__list small { color: #5d6f6f; font-size: 12px; }
+.admin-loc__list p { padding: 10px; color: #5d6f6f; font-size: 13px; }
+.admin-loc__hint { margin: 0; font-size: 12px; color: #5d6f6f; }
+.admin-loc__coords { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.admin-loc__coords label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: #5d6f6f; min-width: 0; }
+.admin-loc__coords .admin-input { width: 100%; min-width: 0; }
+.admin-pin { width: 30px; height: 40px; cursor: grab; }
+.admin-pin span { display: block; width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #CAA988; border: 3px solid #0d2d31; box-shadow: 0 8px 14px -4px rgba(0, 0, 0, .6); }
+
+/* UTM links */
+.utm-card { margin: 16px 0; padding: 18px; }
+.utm-card h3 { margin: 0 0 4px; }
+.utm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.utm-fields label { display: grid; gap: 6px; font-size: 12px; font-weight: 500; color: #5d6f6f; min-width: 0; }
+.utm-fields .admin-input { width: 100%; max-width: 100%; min-width: 0; min-height: 42px; text-overflow: ellipsis; }
+.utm-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid rgba(19, 62, 68, .12); }
+.utm-row > div { display: grid; gap: 2px; min-width: 0; }
+.utm-row b { color: #10292c; }
+.utm-row small { color: #5d6f6f; font-size: 12px; }
+.utm-row code { font-size: 12px; color: #133E44; word-break: break-all; }
+.utm-copy { flex: none; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid #133E44; background: transparent; color: #133E44; font-weight: 500; cursor: pointer; }
+.utm-copy:hover { background: #133E44; color: #E7E0CE; }
+
+@media (max-width: 760px) {
+  .utm-fields { grid-template-columns: minmax(0, 1fr); }
+  .utm-row { flex-direction: column; align-items: stretch; }
+}
+.admin-page--carpaty .admin-map__split { align-items: stretch; }
+.admin-page--carpaty .admin-map__cities button { background: #fff; color: var(--ink); }
+.admin-page--carpaty .admin-map__cities button.is-on { background: var(--ocean); color: var(--cream); }
+@media (max-width: 900px) { .admin-page--carpaty .admin-map__split { grid-template-columns: minmax(0, 1fr); } .admin-map__real { min-height: 280px; } }
+
+/* section heads that sit right on the dark page */
+.admin-page--carpaty .settings-tab__title { color: var(--cream); }
+.admin-page--carpaty .settings-tab__subtitle { color: rgba(231, 224, 206, .62); }
+.admin-page--carpaty .admin-map__cities i { background: linear-gradient(90deg, var(--ocean-4), var(--ocean)); }
+.admin-page--carpaty .admin-map__cities button.is-on i { background: var(--sand); }

@@ -1,0 +1,82 @@
+/* Admin in the «Карпати» style of the site (chosen 07.12): dark ocean shell, wide rail with the logo,
+   cream cards. Loaded after the older admin styles and scoped to .admin-page--carpaty. */
+@font-face { font-family: "Ermilov"; src: url(/static/carpaty/fonts/Ermilov-bold.otf) format("opentype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Fixel"; src: url(/static/carpaty/fonts/FixelText-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fixel"; src: url(/static/carpaty/fonts/FixelText-Medium.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+
+.admin-page--carpaty {
+  --ocean: #133E44; --ocean-2: #0d2d31; --ocean-3: #1c5158; --ocean-4: #245e66;
+  --sage: #758F8E; --cream: #E7E0CE; --cream-2: #F3EFE4; --sand: #CAA988;
+  --ink: #10292c; --muted: #5d6f6f; --line: rgba(19, 62, 68, .12); --line-d: rgba(231, 224, 206, .12);
+  --shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 22px 44px -24px rgba(0, 0, 0, .55), 0 6px 14px -8px rgba(0, 0, 0, .35);
+  --font-d: "Ermilov", Georgia, serif; --font-t: "Fixel", system-ui, -apple-system, sans-serif;
+  grid-template-columns: 236px minmax(0, 1fr);
+  min-height: 100vh; max-width: none; margin: 0; padding: 0;
+  font-family: var(--font-t); color: var(--cream);
+  background: var(--ocean-2);
+  background-image: radial-gradient(1200px 600px at 90% -10%, rgba(36, 94, 102, .55), transparent 60%), radial-gradient(900px 500px at -10% 110%, rgba(202, 169, 136, .10), transparent 60%);
+  background-attachment: fixed;
+}
+main.dominium-main:has(.admin-page--carpaty) { padding: 0 !important; margin: 0 !important; max-width: none !important; background: var(--ocean-2, #0d2d31); }
+body:has(.admin-page--carpaty) { background: #0d2d31; }
+.admin-page--carpaty h1, .admin-page--carpaty h2, .admin-page--carpaty h3 { font-family: var(--font-d); letter-spacing: -.01em; }
+
+/* rail */
+.admin-page--carpaty .admin-rail {
+  position: sticky; top: 0; margin: 0; height: 100vh; min-height: 0; width: auto;
+  display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 22px 14px; overflow-y: auto;
+  border-radius: 0; border-right: 1px solid var(--line-d); box-shadow: none;
+  background: linear-gradient(180deg, rgba(13, 45, 49, .92), rgba(9, 32, 35, .96));
+}
+.admin-rail__logo { display: flex; align-items: center; padding: 4px 10px 14px; }
+.admin-rail__logo img { height: 30px; width: auto; }
+.admin-rail__nav { display: flex; flex-direction: column; gap: 2px; }
+.admin-rail__group { display: block; margin: 14px 12px 6px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--sage); }
+.admin-page--carpaty .admin-rail__item {
+  width: 100%; height: auto; min-height: 42px; display: flex; align-items: center; gap: 12px; padding: 9px 12px;
+  border-radius: 14px; font-size: 14px; font-weight: 500; color: rgba(231, 224, 206, .78); text-align: left;
+}
+.admin-page--carpaty .admin-rail__item i { font-size: 18px; }
+.admin-page--carpaty .admin-rail__item:hover, .admin-page--carpaty .admin-rail__item:focus-visible { background: rgba(231, 224, 206, .06); color: var(--cream); }
+.admin-page--carpaty .admin-rail__item.is-active { background: var(--cream); color: var(--ocean); box-shadow: var(--shadow); }
+.admin-page--carpaty .admin-rail__item.is-active::before { display: none; }
+.admin-page--carpaty .admin-rail__label { position: static; transform: none; opacity: 1; padding: 0; background: none; color: inherit; font-size: inherit; box-shadow: none; pointer-events: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-rail__count { margin-left: auto; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: rgba(231, 224, 206, .1); }
+.admin-rail__item.is-active .admin-rail__count { background: var(--ocean); color: var(--cream); }
+.admin-rail__me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 16px; background: rgba(231, 224, 206, .05); font-size: 14px; min-width: 0; }
+.admin-rail__me div { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-rail__me small { display: block; color: var(--sage); font-size: 12px; }
+.admin-rail__avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--sand); color: var(--ocean); font-weight: 500; }
+
+/* page head */
+.admin-page--carpaty .admin-page__inner { min-width: 0; padding: 26px clamp(16px, 3vw, 40px) 60px; max-width: 1480px; }
+.admin-page--carpaty .admin-page__header { background: none; border: 0; box-shadow: none; padding: 0; margin: 0 0 22px; color: var(--cream); }
+.admin-page--carpaty .admin-page__eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 500; color: var(--sage); }
+.admin-page--carpaty .admin-page__header h1 { font-size: clamp(32px, 4vw, 48px); line-height: 1.02; color: var(--cream); margin: 6px 0 0; }
+.admin-page--carpaty .admin-page__header p { color: rgba(231, 224, 206, .62); }
+
+/* buttons */
+.admin-page--carpaty .admin-button { min-height: 42px; border-radius: 999px; padding: 10px 18px; font-weight: 500; border: 0; box-shadow: var(--shadow); }
+.admin-page--carpaty .admin-button--primary { background: var(--sand); color: var(--ocean); }
+.admin-page--carpaty .admin-button--primary:hover { background: #d6b898; }
+.admin-page--carpaty .admin-button--secondary { background: var(--cream); color: var(--ocean); }
+.admin-page--carpaty .admin-page__header .admin-button--secondary { background: transparent; color: var(--cream); box-shadow: inset 0 0 0 1.5px rgba(231, 224, 206, .3); }
+.admin-page--carpaty .admin-page__header .admin-button--secondary:hover { background: rgba(231, 224, 206, .08); }
+
+/* funnel */
+.admin-page--carpaty .admin-funnel__step { border: 0; border-radius: 22px; background: var(--cream); box-shadow: var(--shadow); }
+.admin-page--carpaty .admin-funnel__value { font-family: var(--font-d); color: var(--ocean); }
+.admin-page--carpaty .admin-funnel__label, .admin-page--carpaty .admin-funnel small { color: var(--muted); }
+.admin-page--carpaty .admin-funnel__bar i { background: linear-gradient(90deg, var(--ocean-4), var(--ocean)); }
+.admin-page--carpaty .admin-funnel li:not(:last-child) .admin-funnel__step::after { background: var(--sand); color: var(--ocean); }
+
+/* phone: the rail becomes a bottom bar of icons */
+@media (max-width: 760px) {
+  .admin-page--carpaty { grid-template-columns: minmax(0, 1fr); }
+  .admin-page--carpaty .admin-rail { position: fixed; inset: auto 0 0 0; height: auto; z-index: 60; flex-direction: row; padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--line-d); overflow: visible; }
+  .admin-rail__logo, .admin-rail__me, .admin-rail__group, .admin-page--carpaty .admin-rail__label, .admin-rail__count { display: none; }
+  .admin-rail__nav { flex-direction: row; justify-content: space-between; width: 100%; gap: 2px; }
+  .admin-page--carpaty .admin-rail__item { width: 38px; min-height: 44px; padding: 0; justify-content: center; }
+  .admin-page--carpaty .admin-page__inner { padding: 18px 14px 96px; }
+  .admin-page--carpaty .admin-funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

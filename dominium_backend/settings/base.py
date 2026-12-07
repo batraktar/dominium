@@ -457,7 +457,7 @@ DEFAULT_CONTENT_SECURITY_POLICY = (
     "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com https://accounts.google.com; "
     "img-src 'self' data: https:; "
     "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; "
-    "connect-src 'self' https://tiles.openfreemap.org https://s3.amazonaws.com; "
+    "connect-src 'self' https://tiles.openfreemap.org https://s3.amazonaws.com https://photon.komoot.io; "
     "worker-src 'self' blob:; "
     "child-src 'self' blob:; "
     "frame-src https://accounts.google.com; "

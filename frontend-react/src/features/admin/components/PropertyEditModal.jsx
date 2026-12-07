@@ -27,6 +27,8 @@ function createPropertyForm(property) {
     deal_type_id: property?.deal_type?.id == null ? '' : String(property.deal_type.id),
     featured_homepage: Boolean(property?.featured_homepage),
     price_currency: property?.price_currency || 'USD',
+    latitude: property?.latitude == null ? '' : String(property.latitude),
+    longitude: property?.longitude == null ? '' : String(property.longitude),
   }
 }
 
@@ -44,6 +46,8 @@ function serializeForm(form) {
     deal_type_id: form.deal_type_id == null ? '' : String(form.deal_type_id),
     featured_homepage: Boolean(form.featured_homepage),
     price_currency: form.price_currency || 'USD',
+    latitude: form.latitude == null ? '' : String(form.latitude),
+    longitude: form.longitude == null ? '' : String(form.longitude),
   })
 }
 
@@ -169,6 +173,8 @@ function PropertyEditModal({ propertyId, onClose, onSave }) {
         price: parseNullableNumber(form.price),
         area: parseNullableNumber(form.area),
         rooms: parseNullableNumber(form.rooms),
+        latitude: parseNullableNumber(String(form.latitude ?? '').replace(',', '.')),
+        longitude: parseNullableNumber(String(form.longitude ?? '').replace(',', '.')),
       }
 
       await apiClient.request(apiEndpoints.propertyItem(propertyId), {
@@ -350,7 +356,8 @@ function PropertyEditModal({ propertyId, onClose, onSave }) {
           <form onSubmit={handleSave} className="contents">
             <div className="admin-modal__body admin-spread">
               <EditorSpreadAside images={images} title={propData?.title} address={form.address ?? propData?.address}
-                siteUrl={propData?.slug ? `/property/${propData.slug}/` : ''} />
+                siteUrl={propData?.slug ? `/property/${propData.slug}/` : ''}
+                latitude={form.latitude} longitude={form.longitude} onLocation={updateForm} />
               <div className="admin-spread__fields">
               {formError ? (
                 <div className="admin-alert admin-alert--error" role="status">

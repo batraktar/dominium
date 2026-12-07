@@ -16,8 +16,10 @@ import CityPriceEditor from '../components/site/CityPriceEditor.jsx'
 import MarqueeSettings from '../components/site/MarqueeSettings.jsx'
 import './admin-api-admin.css'
 import './admin-shell.css'
+import './admin-carpaty.css'
+import './admin-carpaty-parts.css'
 
-function AdminApiAdminPage() {
+function AdminApiAdminPage({ userName = '' }) {
   const [activeTab, setActiveTab] = useState('properties')
   const { stats, refreshStats } = useAdminDashboard()
   const [editingPropertyId, setEditingPropertyId] = useState(null)
@@ -60,12 +62,12 @@ function AdminApiAdminPage() {
   }, [clearEditQuery])
 
   return (
-    <section className="admin-page admin-page--shell">
-      <AdminRail activeTab={activeTab} onTabChange={setActiveTab} stats={stats} />
+    <section className="admin-page admin-page--shell admin-page--carpaty">
+      <AdminRail activeTab={activeTab} onTabChange={setActiveTab} stats={stats} userName={userName} />
       <div className="admin-page__inner">
         <header className="admin-page__header">
           <div className="admin-page__title-block">
-            <span className="admin-page__eyebrow">DOMINIUM admin</span>
+            <span className="admin-page__eyebrow">Адмінка DOMINIUM</span>
             <h1>Керування об’єктами</h1>
             <p>
               Єдиний робочий простір для об’єктів, клієнтів, блоку «Топ 3» і CRM-налаштувань.
@@ -82,6 +84,10 @@ function AdminApiAdminPage() {
               <i className={`ri-refresh-line ${stats.loading ? 'admin-spin' : ''}`}></i>
               Оновити
             </button>
+            <a href="/" target="_blank" rel="noopener noreferrer" className="admin-button admin-button--secondary">
+              <i className="ri-external-link-line"></i>
+              На сайт
+            </a>
             <a href="/admin/house/property/add/" className="admin-button admin-button--primary">
               <i className="ri-add-line"></i>
               Новий об’єкт
