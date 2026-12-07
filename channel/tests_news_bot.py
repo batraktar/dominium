@@ -28,6 +28,8 @@ RSS = """<rss><channel>
 <link>https://news.example/2</link><pubDate>{d}</pubDate></item>
 <item><title>Ринок нерухомості Львова: ціни на житло зросли - Еспресо</title>
 <link>https://news.example/3</link><pubDate>{d}</pubDate><source url="https://espreso.tv">Еспресо</source></item>
+<item><title>Оренда квартир в Ужгороді: дорожче, ніж у Кракові - Четверта студія</title>
+<link>https://news.example/5</link><pubDate>{d}</pubDate></item>
 <item><title>Старі ціни на житло</title><link>https://news.example/4</link>
 <pubDate>Thu, 18 Feb 2021 16:45:00 +0200</pubDate></item>
 </channel></rss>"""

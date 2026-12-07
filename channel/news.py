@@ -30,6 +30,17 @@ NOT_MARKET = re.compile(
 LOCAL = re.compile(r"Закарпат|Ужгород|Мукачев|Хуст|Берегов|Виноградів|Свалява|Рахів|Тячів|Іршав", re.I)
 
 
+SAME_STORY = 0.33  # share of common word stems: six outlets retelling one story count as one
+
+
+def stems(title: str) -> set[str]:
+    return {w[:4] for w in re.findall(r"[\w’']{4,}", title.lower())}
+
+
+def same_story(a: set[str], b: set[str]) -> bool:
+    return bool(a and b) and len(a & b) / len(a | b) >= SAME_STORY
+
+
 def _text(node, tag):
     found = node.find(tag)
     return (found.text or "").strip() if found is not None and found.text else ""
@@ -89,7 +100,7 @@ def fetch(cfg: ChannelSettings, force: bool = False) -> int:
     if not force and cfg.news_fetched_at and now - cfg.news_fetched_at < FETCH_EVERY:
         return 0
     since = now - timedelta(days=cfg.news_days)
-    seen = {t[:60].lower() for t in NewsItem.objects.filter(published_at__gte=since).values_list("title", flat=True)}
+    seen = [stems(t) for t in NewsItem.objects.filter(published_at__gte=since).values_list("title", flat=True)]
     added = 0
     for url in [u.strip() for u in (cfg.news_sources or "").splitlines() if u.strip().startswith("http")]:
         try:
@@ -99,14 +110,14 @@ def fetch(cfg: ChannelSettings, force: bool = False) -> int:
             logger.warning("Новини: джерело %s недоступне (%s)", url[:80], exc.__class__.__name__)
             continue
         for entry in parse(response.text, _source_name(url)):
-            key = entry["title"][:60].lower()
-            if entry["published_at"] < since or key in seen or not relevant(entry):
+            key = stems(entry["title"])
+            if entry["published_at"] < since or not relevant(entry) or any(same_story(key, k) for k in seen):
                 continue
             try:
                 NewsItem.objects.create(local=bool(LOCAL.search(entry["title"] + entry["summary"])), **entry)
             except IntegrityError:
                 continue
-            seen.add(key)
+            seen.append(key)
             added += 1
     cfg.news_fetched_at = now
     cfg.save(update_fields=["news_fetched_at"])
