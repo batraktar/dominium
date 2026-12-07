@@ -17,3 +17,10 @@ CERT = {
     "region_total": 24,
     "checked": "грудень 2026",
 }
+
+# Team members of the SFNU (union of real-estate specialists). Checked in the members register
+# https://sfnu.ua/?reestr on 2026-12-07. Add a person only after their own register page opens.
+TEAM = (
+    {"name": "Андрій Кепіч", "role": "директор", "sfnu_no": "2838", "url": "https://sfnu.ua/?rieltor=3082"},
+    {"name": "Олександр Рацин", "role": "агент, Виноградів", "sfnu_no": "2880", "url": "https://sfnu.ua/?rieltor=3161"},
+)

@@ -55,6 +55,9 @@ class TrustBandPageTests(TestCase):
         self.assertContains(r, 'href="https://sfnu.ua/?rieltor=3082"')
         self.assertContains(r, "№2737")
         self.assertContains(r, "1 з 24")
+        self.assertContains(r, "https://sfnu.ua/?rieltor=3161")
+        self.assertContains(r, "Члени Спілки в нашій команді · 2")
+        self.assertNotContains(r, "єдиний у Хусті")
 
     def test_meta_description_is_about_zakarpattia(self):
         r = self.client.get(reverse("start_page"))

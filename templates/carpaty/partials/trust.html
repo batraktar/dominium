@@ -22,15 +22,22 @@
     <article class="t-card t-cert">
       <div class="t-cert-h">
         <p class="t-k">Сертифіковано · Фонд держмайна України і СФНУ</p>
-        <h3 class="d">Угоди веде сертифікований фахівець з нерухомості</h3>
-        <p class="t-note">Сертифікат має директор агенції {{ cert.holder }}, голова Спілки в Хусті. Запис відкритий у реєстрі.</p>
-        <a class="btn sand" href="{{ cert.check_url }}" target="_blank" rel="noopener">Перевірити в реєстрі СФНУ</a>
+        <h3 class="d">Агенцію очолює сертифікований фахівець з нерухомості</h3>
+        <p class="t-note">{{ cert.holder }} очолює DOMINIUM і має кваліфікаційний сертифікат Фонду держмайна України. Його запис відкритий у реєстрі Спілки фахівців з нерухомого майна.</p>
+        <a class="btn t-cert-btn" href="{{ cert.check_url }}" target="_blank" rel="noopener">Перевірити в реєстрі СФНУ</a>
       </div>
       <ul class="t-seals">
         <li><b>№{{ cert.fdmu_no }}</b><span>кваліфікаційний сертифікат, дійсний до {{ cert.valid_to }}</span></li>
         <li><b>№{{ cert.sfnu_no }}</b><span>свідоцтво члена Спілки фахівців з нерухомого майна України</span></li>
-        <li><b>1 з {{ cert.region_total }}</b><span>сертифікованих фахівців Закарпаття, єдиний у Хусті · <a href="{{ cert.register_url }}" target="_blank" rel="noopener">реєстр СФНУ</a>, {{ cert.checked }}</span></li>
+        <li><b>1 з {{ cert.region_total }}</b><span>сертифікованих фахівців на все Закарпаття, і один з них наш директор · <a href="{{ cert.register_url }}" target="_blank" rel="noopener">реєстр СФНУ</a>, {{ cert.checked }}</span></li>
       </ul>
+      <div class="t-team">
+        <p class="t-k">Члени Спілки в нашій команді · {{ sfnu_team|length }}</p>
+        <ul>{% for m in sfnu_team %}
+          <li><a href="{{ m.url }}" target="_blank" rel="noopener"><b>{{ m.name }}</b><span>{{ m.role }} · свідоцтво №{{ m.sfnu_no }}</span></a></li>{% endfor %}
+        </ul>
+        <p class="t-team-note">Агенти DOMINIUM теж вступають до Спілки, список поповнюється. Кожне ім'я відкриває запис у реєстрі.</p>
+      </div>
     </article>
     <article class="t-card t-office">
       <p class="t-k">Мережа офісів · маршрут в один дотик</p>

@@ -8,7 +8,7 @@ from django.urls import reverse
 from dominium_backend.seo_regions import CITY_LANDING_CONFIG
 from dominium_backend.views.hero_poster import poster_sources
 from dominium_backend.views.site_data import payloads
-from dominium_backend.certs import CERT
+from dominium_backend.certs import CERT, TEAM
 from dominium_backend.offices import offices
 from .trust_context import trust_context
 
@@ -64,5 +64,6 @@ def home_context() -> dict:
         **trust_context(),
         "offices": offices(),
         "cert": CERT,
+        "sfnu_team": TEAM,
         "map_offices": [{"city": o["city"], "street": o["street"], "room": o["room"], "lat": o["lat"], "lng": o["lng"], "routes": o["routes"]} for o in offices() if o["lat"] is not None],
     }
