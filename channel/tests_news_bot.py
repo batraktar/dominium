@@ -17,7 +17,7 @@ from .publish import publish_news
 from .schedule import KYIV, day_plan, offset
 
 SECRET = "s" * 32
-ON = dict(TELEGRAM_BOT_TOKEN="dummy-token", TELEGRAM_CHANNEL_ID="@dominium_test", TELEGRAM_BOT_USERNAME="dom_bot",
+ON = dict(TELEGRAM_BOT_TOKEN="dummy-token", TELEGRAM_CHANNEL_ID="@dominium_test", TELEGRAM_CLIENT_BOT_USERNAME="dom_bot", TELEGRAM_CLIENT_BOT_TOKEN="client-token",
           TELEGRAM_WEBHOOK_SECRET=SECRET, TELEGRAM_CHAT_IDS=[1], SEO_CANONICAL_HOST="dominium.com.ua",
           SEO_CANONICAL_SCHEME="https")
 RSS = """<rss><channel>
@@ -120,12 +120,12 @@ class BotTest(TestCase):
         self.assertEqual(self._send({"text": "/start"}, secret="wrong").status_code, 403)
 
     @patch("channel.bot.send_to_managers")
-    @patch("channel.telegram_api._call")
+    @patch("channel.client_api.call")
     def test_start_contact_lead_note(self, call, managers):
         with patch("channel.bot._property", return_value=self.prop):
             self.assertEqual(self._send({"text": f"/start p{self.prop.pk}"}).status_code, 200)
         first = call.call_args_list[0].args[1]
-        self.assertIn("request_contact", first["reply_markup"])
+        self.assertIn("request_contact", str(first["reply_markup"]))
         self.assertIn("Кам'яниця", first["text"])
         self._send({"contact": {"phone_number": "380671234567", "user_id": 555}})
         lead = Lead.objects.get()
@@ -135,10 +135,10 @@ class BotTest(TestCase):
         self._send({"contact": {"phone_number": "380671234567", "user_id": 555}})
         self.assertEqual(Lead.objects.count(), 1)  # the same number twice is one lead
         self._send({"text": "А торг можливий?"})
-        self.assertEqual(LeadNote.objects.get().text, "Повідомлення в боті: А торг можливий?")
+        self.assertEqual(LeadNote.objects.get().text, "Клієнт у боті: А торг можливий?")
 
     @patch("channel.bot.send_to_managers")
-    @patch("channel.telegram_api._call")
+    @patch("channel.client_api.call")
     def test_typed_phone_and_groups_ignored(self, call, managers):
         self._send({"text": "/start"})
         self._send({"text": "067 123 45 67"})

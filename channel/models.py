@@ -31,6 +31,9 @@ class ChannelSettings(models.Model):
     news_sources = models.TextField(blank=True, default=DEFAULT_NEWS_SOURCES,
                                     help_text="Адреси RSS, по одній у рядку.")
     news_fetched_at = models.DateTimeField(null=True, blank=True)
+    team_chat_id = models.BigIntegerField(null=True, blank=True,
+                                          help_text="Група менеджерів з темами: на кожного клієнта бота своя гілка.")
+    team_title = models.CharField(max_length=150, blank=True, default="")
     object_days = models.PositiveSmallIntegerField(default=14, help_text="Брати об'єкти, додані за стільки днів.")
     article_days = models.PositiveSmallIntegerField(default=14, help_text="Брати статті, опубліковані за стільки днів.")
     telegraph_share = models.PositiveSmallIntegerField(
@@ -119,8 +122,25 @@ class BotChat(models.Model):
     property = models.ForeignKey("house.Property", on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name="bot_chats")
     lead = models.ForeignKey("crm.Lead", on_delete=models.SET_NULL, null=True, blank=True, related_name="bot_chats")
+    topic_id = models.BigIntegerField(null=True, blank=True, help_text="Гілка клієнта в групі менеджерів.")
+    asked_phone = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = "Клієнт у боті"
         verbose_name_plural = "Клієнти в боті"
+
+
+class TeamGroup(models.Model):
+    """A group the client bot was added to; a staff member picks one as the managers' group in the admin."""
+
+    chat_id = models.BigIntegerField(unique=True)
+    title = models.CharField(max_length=150, blank=True, default="")
+    is_forum = models.BooleanField(default=False, help_text="У групі ввімкнені теми (гілки).")
+    can_manage_topics = models.BooleanField(default=False)
+    active = models.BooleanField(default=True, help_text="Бот досі в групі.")
+    seen_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Група бота"
+        verbose_name_plural = "Групи бота"

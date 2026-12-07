@@ -7,8 +7,8 @@ from django.views.decorators.http import require_http_methods
 
 from crm.services import manager_name
 
-from . import telegram_api
-from .models import WEEKDAYS, ChannelPost, ChannelSettings
+from . import client_api, telegram_api
+from .models import WEEKDAYS, BotChat, ChannelPost, ChannelSettings, TeamGroup
 from .picker import queue
 from .publish import publish_item
 from .schedule import day_plan, parse_times
@@ -50,12 +50,22 @@ def post_json(post):
             "at": post.created_at.isoformat(), "url": url, "telegraph_url": post.telegraph_url}
 
 
+def _bot_json(cfg):
+    groups = TeamGroup.objects.filter(active=True).order_by("-seen_at")[:10]
+    return {"ready": bool(client_api.token()), "username": client_api.username(),
+            "team": {"id": cfg.team_chat_id, "title": cfg.team_title} if cfg.team_chat_id else None,
+            "groups": [{"id": g.chat_id, "title": g.title, "is_forum": g.is_forum,
+                        "can_manage_topics": g.can_manage_topics} for g in groups],
+            "clients": BotChat.objects.count(), "with_phone": BotChat.objects.exclude(lead__phone="").filter(
+                lead__isnull=False).count()}
+
+
 def _state():
     cfg = ChannelSettings.load()
     posts = ChannelPost.objects.select_related("property", "article", "news", "author")[:30]
     return {
         "configured": telegram_api.is_configured(), "channel": telegram_api.channel_id(),
-        "settings": _settings_json(cfg), "today": day_plan(cfg),
+        "settings": _settings_json(cfg), "today": day_plan(cfg), "bot": _bot_json(cfg),
         "queue": [_item_json(e) for e in queue(cfg, 8)], "posts": [post_json(p) for p in posts],
         "sent_total": ChannelPost.objects.filter(status="sent").count(),
     }
@@ -102,6 +112,14 @@ def factory(request):
                 errors["news_sources"] = "Кожен рядок: адреса RSS, що починається з https://"
             else:
                 cfg.news_sources = "\n".join(lines)
+        if "team_chat_id" in data:
+            group = TeamGroup.objects.filter(chat_id=data["team_chat_id"] or 0, active=True).first()
+            if data["team_chat_id"] in (None, "", 0):
+                cfg.team_chat_id, cfg.team_title = None, ""
+            elif not group or not group.is_forum:
+                errors["team_chat_id"] = "Оберіть групу з увімкненими темами, де бот адміністратор."
+            else:
+                cfg.team_chat_id, cfg.team_title = group.chat_id, group.title
         if "telegraph_author" in data and str(data["telegraph_author"]).strip():
             cfg.telegraph_author = str(data["telegraph_author"]).strip()[:100]
         if errors:

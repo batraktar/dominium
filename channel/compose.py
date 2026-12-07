@@ -22,7 +22,7 @@ def _words(text: str) -> set[str]:
 
 def lead_link(prop) -> str:
     """The button «Залишити заявку»: opens the bot with the object, the bot takes the phone."""
-    bot = str(getattr(settings, "TELEGRAM_BOT_USERNAME", "") or "").lstrip("@")
+    bot = str(getattr(settings, "TELEGRAM_CLIENT_BOT_USERNAME", "") or "").lstrip("@")
     if not bot:
         return object_link(prop, "lead") + "#o-lead"
     return f"https://t.me/{bot}?start=p{prop.pk}"

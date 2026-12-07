@@ -1,4 +1,4 @@
-// «Telegram» — the post factory of the agency's channel: rules (when and what), today's slots,
+// «Telegram»: the post factory of the agency's channel: rules (when and what), today's slots,
 // what goes next and what already went out. Posts objects and articles; some articles as Telegraph pages.
 import { useCallback, useEffect, useState } from 'react'
 import apiClient from '../../../../shared/api/client.js'
@@ -7,6 +7,7 @@ import ChannelToday from './ChannelToday.jsx'
 import ChannelRules from './ChannelRules.jsx'
 import ChannelQueue from './ChannelQueue.jsx'
 import ChannelHistory from './ChannelHistory.jsx'
+import ChannelBot from './ChannelBot.jsx'
 import './channel.css'
 
 function ConnectSteps() {
@@ -86,6 +87,7 @@ function ChannelTab() {
         <ChannelRules key={JSON.stringify(data.settings)} settings={data.settings} busy={busy} onSave={save} />
         <ChannelQueue items={data.queue} />
       </div>
+      <ChannelBot bot={data.bot} busy={busy} onSave={save} />
       <ChannelHistory posts={data.posts} />
     </div>
   )

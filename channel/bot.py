@@ -1,8 +1,7 @@
-"""The client side of the site's bot: the channel button «Залишити заявку» opens it with the
-object (/start p<id>), the client shares the phone with one tap, the lead lands in the admin
-«Заявки» and the managers get the usual Telegram notice. Later messages go to the lead as notes."""
-import json
-import logging
+"""The client bot: the channel button «Залишити заявку» opens it with the object (/start p<id>),
+the client shares the phone with one tap and the lead lands in the admin «Заявки».
+With a managers' group connected every client gets a topic there (team.py): the conversation
+goes both ways through it. Without the group the managers get the old Telegram notice."""
 import re
 from datetime import timedelta
 
@@ -13,11 +12,10 @@ from crm.telegram import send_to_managers
 from house.models import Property
 from house.services.crm_import_policy import public_properties_queryset
 
-from . import telegram_api
+from . import client_api, team
 from .compose import PHONE, _price, object_link, plain, site_url
 from .models import BotChat
 
-logger = logging.getLogger(__name__)
 SHARE = {"keyboard": [[{"text": "📱 Надіслати номер", "request_contact": True}]],
          "resize_keyboard": True, "one_time_keyboard": True}
 SITE = {"inline_keyboard": [[{"text": "Усі об'єкти на сайті",
@@ -27,18 +25,16 @@ SITE = {"inline_keyboard": [[{"text": "Усі об'єкти на сайті",
 def say(chat_id: int, text: str, markup: dict | None = None) -> None:
     data = {"chat_id": chat_id, "text": plain(text)}
     if markup:
-        data["reply_markup"] = json.dumps(markup)
-    try:
-        telegram_api._call("sendMessage", data)
-    except telegram_api.ChannelError as exc:
-        logger.warning("Бот не відповів клієнту %s: %s", chat_id, exc)
+        data["reply_markup"] = markup
+    client_api.try_call("sendMessage", data)
 
 
 def _property(payload: str):
     match = re.fullmatch(r"p(\d+)", payload or "")
     if not match:
         return None
-    return public_properties_queryset(Property.objects.select_related("deal_type")).filter(pk=match.group(1)).first()
+    qs = public_properties_queryset(Property.objects.select_related("deal_type"))
+    return qs.filter(pk=match.group(1)).first()
 
 
 def _phone(text: str) -> str:
@@ -49,80 +45,102 @@ def _phone(text: str) -> str:
 
 
 def _manager(prop) -> str:
-    if not prop:
-        return ""
-    external = prop.external_sources.filter(source="realtsoft").first()
+    external = prop.external_sources.filter(source="realtsoft").first() if prop else None
     return external.crm_manager_name.strip() if external else ""
 
 
 def start(chat: BotChat, payload: str) -> None:
     prop = _property(payload)
-    chat.property = prop
+    if prop or not chat.property_id:
+        chat.property = prop
     chat.save()
-    if prop:
-        where = f" · {prop.address.strip()}" if prop.address else ""
-        text = (f"Вітаємо! Це DOMINIUM, нерухомість Закарпаття.\n\nВас цікавить:\n{prop.title.strip()}\n"
-                f"{_price(prop)}{where}\n\nНатисніть «Надіслати номер» нижче, і менеджер зателефонує, "
-                "відповість на питання та домовиться про перегляд.")
+    if chat.property:
+        p = chat.property
+        where = f" · {p.address.strip()}" if p.address else ""
+        text = (f"Вітаємо! Це DOMINIUM, нерухомість Закарпаття.\n\nВас цікавить:\n{p.title.strip()}\n"
+                f"{_price(p)}{where}\n\nНатисніть «Надіслати номер» нижче, і менеджер зателефонує. "
+                "Або просто напишіть питання сюди: вам відповість живий менеджер.")
     else:
-        text = ("Вітаємо! Це DOMINIUM, нерухомість Закарпаття.\n\nНатисніть «Надіслати номер» нижче або напишіть, "
-                "що шукаєте: менеджер зателефонує і підбере варіанти.")
+        text = ("Вітаємо! Це DOMINIUM, нерухомість Закарпаття.\n\nНапишіть, що шукаєте, або натисніть "
+                "«Надіслати номер»: менеджер зателефонує і підбере варіанти.")
     say(chat.chat_id, text, SHARE)
+    team.ensure_topic(chat, "🆕 Клієнт відкрив бота" + (" з поста в каналі" if prop else ""))
 
 
-def take_phone(chat: BotChat, phone: str, user: dict) -> None:
-    recent = chat.lead and chat.lead.phone == phone and chat.lead.property_id == chat.property_id \
-        and chat.lead.created_at > timezone.now() - timedelta(days=1)
-    if recent:
+def take_phone(chat: BotChat, phone: str) -> None:
+    lead = chat.lead
+    if lead and lead.phone == phone and lead.property_id == chat.property_id \
+            and lead.created_at > timezone.now() - timedelta(days=1):
         say(chat.chat_id, "Ваш номер уже в нас, менеджер зателефонує найближчим часом.", {"remove_keyboard": True})
         return
     prop = chat.property
-    name = " ".join(p for p in (user.get("first_name"), user.get("last_name")) if p).strip()
-    username = user.get("username") or ""
     manager = _manager(prop)
-    lead = Lead.objects.create(
-        name=name[:150], phone=phone, channel="messenger", property=prop,
-        property_url=object_link(prop, "bot")[:500] if prop else "", source_label="Telegram-бот",
-        utm_source="telegram", utm_medium="bot", utm_campaign="channel" if prop else "direct",
-        message="Заявка через Telegram-бота" + (f" (@{username})" if username else ""), crm_manager_name=manager[:150])
-    chat.lead, chat.name, chat.username = lead, name[:150], username[:100]
-    chat.save()
-    lines = ["📩 Нова заявка з Telegram-бота", f"👤 Ім'я: {name or 'не вказано'}", f"📞 Телефон: {phone}"]
-    if username:
-        lines.append(f"💬 Telegram: @{username}")
-    lines.append(f"🔗 Об'єкт: {object_link(prop, 'bot')}" if prop else "🔗 Об'єкт: не обрано (загальний запит)")
-    if manager:
-        lines.append(f"🧑‍💼 Менеджер: {manager}")
-    send_to_managers("\n".join(lines))
-    say(chat.chat_id, f"Дякуємо! Заявку прийнято, менеджер зателефонує найближчим часом.\n\n"
-                      f"Якщо зручніше самим: 📞 {PHONE}", {"remove_keyboard": True})
+    fields = dict(phone=phone, property=prop, property_url=object_link(prop, "bot")[:500] if prop else "",
+                  crm_manager_name=manager[:150])
+    if lead and not lead.phone:  # the manager opened it from the topic before the phone came
+        Lead.objects.filter(pk=lead.pk).update(**fields)
+        lead.refresh_from_db()
+    else:
+        lead = Lead.objects.create(
+            name=chat.name, channel="messenger", source_label="Telegram-бот", utm_source="telegram",
+            utm_medium="bot", utm_campaign="channel" if prop else "direct",
+            message="Заявка через Telegram-бота" + (f" (@{chat.username})" if chat.username else ""), **fields)
+    chat.lead = lead
+    chat.save(update_fields=["lead", "updated_at"])
+    if not team.ensure_topic(chat, "📩 Нова заявка: клієнт надіслав номер"):
+        lines = ["📩 Нова заявка з Telegram-бота", f"👤 Ім'я: {chat.name or 'не вказано'}", f"📞 Телефон: {phone}"]
+        if chat.username:
+            lines.append(f"💬 Telegram: @{chat.username}")
+        lines.append(f"🔗 Об'єкт: {object_link(prop, 'bot')}" if prop else "🔗 Об'єкт: загальний запит")
+        if manager:
+            lines.append(f"🧑‍💼 Менеджер: {manager}")
+        send_to_managers("\n".join(lines))
+    team.rename(chat)
+    say(chat.chat_id, f"Дякуємо! Заявку прийнято, менеджер зателефонує найближчим часом. "
+                      f"Можна й далі писати сюди.\n\nЯкщо зручніше самим: 📞 {PHONE}", {"remove_keyboard": True})
     say(chat.chat_id, "Поки чекаєте, можна подивитися інші об'єкти:", SITE)
 
 
-def note(chat: BotChat, text: str) -> None:
-    if chat.lead:
-        LeadNote.objects.create(lead=chat.lead, text=f"Повідомлення в боті: {text[:2000]}")
-        who = chat.name or (f"@{chat.username}" if chat.username else "клієнт")
-        send_to_managers(f"💬 {who} ({chat.lead.phone}) написав у боті:\n{text[:1500]}")
-        say(chat.chat_id, "Передали менеджеру, він відповість телефоном.")
-    else:
-        say(chat.chat_id, "Щоб менеджер зателефонував, натисніть «Надіслати номер» або напишіть номер "
-                          "у форматі 0XX XXX XX XX.", SHARE)
+def from_client(chat: BotChat, message: dict) -> None:
+    text = (message.get("text") or message.get("caption") or "").strip()
+    if chat.lead and text:
+        LeadNote.objects.create(lead=chat.lead, text=f"Клієнт у боті: {text[:2000]}")
+    if not chat.topic_id:
+        team.ensure_topic(chat, "💬 Клієнт написав у бота")
+    delivered = team.copy_from_client(chat, message)
+    if not delivered and chat.lead:
+        send_to_managers(f"💬 {chat.name or 'Клієнт'} ({chat.lead.phone}) написав у боті:\n{text[:1500] or '(файл)'}")
+    if not chat.lead and not chat.asked_phone:
+        chat.asked_phone = True
+        chat.save(update_fields=["asked_phone", "updated_at"])
+        say(chat.chat_id, "Передали менеджеру, він відповість тут. Щоб він міг і зателефонувати, "
+                          "натисніть «Надіслати номер».", SHARE)
+    elif not delivered and not chat.lead:
+        say(chat.chat_id, "Щоб менеджер зв'язався з вами, натисніть «Надіслати номер».", SHARE)
 
 
 def handle(update: dict) -> None:
+    if update.get("my_chat_member"):
+        team.seen_group(update)
+        return
     message = update.get("message") or {}
     sender = message.get("from") or {}
-    if (message.get("chat") or {}).get("type") != "private" or sender.get("is_bot"):
-        return  # managers' groups and channels are not clients
-    chat, _ = BotChat.objects.get_or_create(chat_id=message["chat"]["id"])
+    room = message.get("chat") or {}
+    if room.get("id") and room["id"] == team.team_chat_id():
+        team.from_team(message)
+        return
+    if room.get("type") != "private" or sender.get("is_bot"):
+        return
+    chat, _ = BotChat.objects.select_related("lead", "property").get_or_create(chat_id=room["id"])
+    name = " ".join(p for p in (sender.get("first_name"), sender.get("last_name")) if p).strip()
+    chat.name, chat.username = (name or chat.name)[:150], (sender.get("username") or chat.username)[:100]
     text = (message.get("text") or "").strip()
     contact = message.get("contact")
     if text.startswith("/start"):
         start(chat, text[6:].strip())
     elif contact and contact.get("phone_number"):
-        take_phone(chat, _phone(contact["phone_number"]) or contact["phone_number"], sender)
+        take_phone(chat, _phone(contact["phone_number"]) or contact["phone_number"])
     elif _phone(text) and len(re.sub(r"\d", "", text)) <= 6:
-        take_phone(chat, _phone(text), sender)
-    elif text:
-        note(chat, text)
+        take_phone(chat, _phone(text))
+    else:
+        from_client(chat, message)

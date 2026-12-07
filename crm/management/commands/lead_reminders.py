@@ -12,6 +12,13 @@ from crm.telegram import send_to_managers
 WAIT_HOURS = 2
 
 
+def _send(lead, text):
+    """Into the client's topic of the managers' group when the lead came from the bot, else the old chats."""
+    from channel.team import notify_lead  # lazy: channel imports crm
+
+    return notify_lead(lead, text) or send_to_managers(text)
+
+
 def _who(lead):
     who = manager_name(lead.manager) or lead.crm_manager_name or "без менеджера"
     return f"{lead.name or 'Без імені'} {lead.phone} · {who}"
@@ -29,11 +36,11 @@ class Command(BaseCommand):
         sent = 0
         for lead in due:
             step = lead.next_action or "наступний крок"
-            if send_to_managers(f"⏰ Нагадування: {step}\n{_who(lead)}\nАдмінка → Заявки"):
+            if _send(lead, f"⏰ Нагадування: {step}\n{_who(lead)}\nАдмінка → Заявки"):
                 Lead.objects.filter(pk=lead.pk).update(reminded_at=now)
                 sent += 1
         for lead in waiting:
-            if send_to_managers(f"🔔 Заявка чекає відповіді понад {WAIT_HOURS} год\n{_who(lead)}\nАдмінка → Заявки"):
+            if _send(lead, f"🔔 Заявка чекає відповіді понад {WAIT_HOURS} год\n{_who(lead)}\nАдмінка → Заявки"):
                 Lead.objects.filter(pk=lead.pk).update(nudged_at=now)
                 sent += 1
         self.stdout.write(f"Надіслано нагадувань: {sent}")

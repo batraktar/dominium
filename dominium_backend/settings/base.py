@@ -356,7 +356,8 @@ for item in raw_chat_ids:
 
 # Telegram channel of the agency: "@name" or "-100…"; the bot must be its admin.
 TELEGRAM_CHANNEL_ID = os.getenv("TELEGRAM_CHANNEL_ID", "").strip()
-TELEGRAM_BOT_USERNAME = os.getenv("TELEGRAM_BOT_USERNAME", "").strip()
+TELEGRAM_CLIENT_BOT_TOKEN = os.getenv("TELEGRAM_CLIENT_BOT_TOKEN", "").strip()
+TELEGRAM_CLIENT_BOT_USERNAME = os.getenv("TELEGRAM_CLIENT_BOT_USERNAME", "").strip()
 TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
 
 
