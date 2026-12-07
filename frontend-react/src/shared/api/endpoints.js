@@ -52,6 +52,7 @@ export const apiEndpoints = {
   adminLeads: '/api/admin/leads/',
   adminLeadItem: (leadId) => `/api/admin/leads/${encodeURIComponent(leadId)}/`,
   adminChannel: '/api/admin/channel/',
+  adminSnow: '/api/admin/snow/',
   adminChannelNext: '/api/admin/channel/next/',
   adminLeadNotes: (leadId) => `/api/admin/leads/${encodeURIComponent(leadId)}/notes/`,
   propertyPresentation: (propertySlug) => `/presentation/${encodeURIComponent(propertySlug)}/`,

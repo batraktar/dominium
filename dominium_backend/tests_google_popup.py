@@ -101,7 +101,7 @@ class GoogleCredentialLoginTests(TestCase):
         )
         self.assertIn("https://accounts.google.com", response["Content-Security-Policy"])
         self.assertIn(
-            "frame-src https://accounts.google.com",
+            "frame-src 'self' https://accounts.google.com",
             response["Content-Security-Policy"],
         )
 

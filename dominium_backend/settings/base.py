@@ -129,7 +129,7 @@ TRUSTED_PROXY_IPS = env_list("DJANGO_TRUSTED_PROXY_IPS")
 
 # public pages design: "classic" (old homepage + React pages) or "carpaty" (new design)
 SITE_DESIGN = os.getenv("SITE_DESIGN", "classic").strip().lower() or "classic"
-# Seasonal decoration of the public site: auto (snow in Dec-Feb), winter (always snow), off.
+# Emergency switch for the seasonal snow: off = the script is not loaded. Look and timing: admin tab «Сніг».
 SITE_SEASON = os.getenv("SITE_SEASON", "auto").strip().lower() or "auto"
 
 REACT_SPA_DEV_SERVER_URL = os.getenv("REACT_SPA_DEV_SERVER_URL", "").rstrip("/")
@@ -147,6 +147,7 @@ INSTALLED_APPS = [
     "house",
     "crm",
     "channel",
+    "season",
     "dominium_backend",
     "phonenumber_field",
     "django.contrib.admin",
@@ -471,7 +472,7 @@ DEFAULT_CONTENT_SECURITY_POLICY = (
     "connect-src 'self' https://tiles.openfreemap.org https://s3.amazonaws.com https://photon.komoot.io; "
     "worker-src 'self' blob:; "
     "child-src 'self' blob:; "
-    "frame-src https://accounts.google.com; "
+    "frame-src 'self' https://accounts.google.com; "
     "object-src 'none'; "
     "base-uri 'self'; "
     "form-action 'self' https://accounts.google.com; "

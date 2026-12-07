@@ -130,7 +130,7 @@ export function knock(cap, share) {
 
 const shadow = 'rgba(4, 20, 24, 0.35)';
 
-export function drawCap(ctx, cap) {
+export function drawCap(ctx, cap, color = '#ffffff') {
   const { rect, n, h, base } = cap;
   let top = 0;
   for (let i = 0; i < n; i++) if (h[i] > top) top = h[i];
@@ -150,7 +150,7 @@ export function drawCap(ctx, cap) {
   ctx.fill(path);
   ctx.restore();
   const g = ctx.createLinearGradient(0, rect.top - top, 0, rect.top + 2);
-  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0, color);
   g.addColorStop(0.6, '#f1f6f8');
   g.addColorStop(1, '#c9d9df');
   ctx.fillStyle = g;

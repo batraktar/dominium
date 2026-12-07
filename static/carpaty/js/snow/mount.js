@@ -1,14 +1,25 @@
 // Winter snow over the whole site: flakes fall, settle on the top edges of the blocks, pile up,
 // slide off the corners and fall on to the blocks below. A hover or a tap shakes a block's snow
-// off, a hard scroll knocks some loose, the mouse stirs the wind. Switched on by the
-// SITE_SEASON setting; stays off for prefers-reduced-motion and pauses in a hidden tab.
+// off, a hard scroll knocks some loose, the mouse stirs the wind. How much, how fast and how it
+// looks comes from /api/site/snow/ (admin tab «Сніг»); in the admin preview (?snowpreview) the
+// admin posts new settings live. Off for prefers-reduced-motion, paused in a hidden tab.
 import { reduced } from '../core.js';
 import { COL, findBlocks, makeCap, shape, surfaceY, deposit, relax, knock, drawCap } from './caps.js';
 import { flake, clump, step, drawFlakes } from './flakes.js';
 
 const phone = () => innerWidth < 720;
+const PREVIEW = new URLSearchParams(location.search).has('snowpreview');
 
-function start() {
+// Admin percentages → multipliers the engine uses.
+function toCfg(s) {
+  const pct = (v, d = 100) => (Number.isFinite(+v) ? +v : d) / 100;
+  return { amount: pct(s.amount), speed: pct(s.speed), wind: pct(s.wind), size: pct(s.size),
+    opacity: pct(s.opacity), pile: pct(s.pile), look: s.look || 'dots', color: s.color || '#ffffff',
+    shake: s.shake !== false, near: s.near !== false };
+}
+
+function start(initial) {
+  let cfg = toCfg(initial);
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.className = 'snow-layer';
@@ -20,19 +31,19 @@ function start() {
   let w = 0, h = 0, dpr = 1, flakes = [], clumps = [], caps = new Map();
   let wind = 0, gust = 0, lastScroll = scrollY, last = performance.now(), running = true;
 
-  const target = () => Math.round(Math.min(phone() ? 90 : 220, Math.max(50, (w * h) / 6000)));
+  const target = () => Math.round(Math.min(phone() ? 90 : 220, Math.max(50, (w * h) / 6000)) * cfg.amount);
 
   function resize() {
     dpr = Math.min(2, devicePixelRatio || 1);
     w = innerWidth; h = innerHeight;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    while (flakes.length < target()) flakes.push(flake(w, h, true));
+    while (flakes.length < target()) flakes.push(flake(w, h, cfg, true));
     flakes.length = Math.min(flakes.length, target());
   }
 
   function scan() {
-    const maxH = phone() ? 9 : 14;
+    const maxH = (phone() ? 9 : 14) * cfg.pile;
     const found = findBlocks();
     const next = new Map();
     for (const b of found) {
@@ -49,7 +60,7 @@ function start() {
 
   function shake(el, share) {
     const cap = caps.get(el);
-    if (!cap || performance.now() - cap.knockedAt < 1500) return;
+    if (!cap || !cfg.shake || performance.now() - cap.knockedAt < 1500) return;
     cap.knockedAt = performance.now();
     drop(knock(cap, share), cap);
   }
@@ -60,6 +71,7 @@ function start() {
   }
 
   function land(f, live, floor) {
+    if (cfg.pile <= 0) return false;
     for (const cap of live) {
       if (cap === f.from) continue;
       const { left, right } = cap.rect;
@@ -82,7 +94,7 @@ function start() {
     last = now;
     const t = now / 1000;
     gust += (Math.sin(t * 0.13) * 14 + Math.sin(t * 0.41) * 6 - gust) * dt;
-    wind += (gust - wind) * dt * 0.8;
+    wind += (gust * cfg.wind - wind) * dt * 0.8;
 
     const floor = topbar ? topbar.getBoundingClientRect().bottom : 0;
     const live = [];
@@ -97,12 +109,12 @@ function start() {
 
     const scrolled = scrollY - lastScroll;
     lastScroll = scrollY;
-    if (Math.abs(scrolled) > 70) for (const cap of live) if (Math.random() < 0.3) drop(knock(cap, 0.12), cap);
+    if (cfg.shake && Math.abs(scrolled) > 70) for (const cap of live) if (Math.random() < 0.3) drop(knock(cap, 0.12), cap);
 
     for (const f of flakes) {
       step(f, dt, t, wind);
       const gone = f.y > h + 10 || f.x < -30 || f.x > w + 30;
-      if (gone || (f.kind === 'flake' && land(f, live, floor))) Object.assign(f, flake(w, h));
+      if (gone || (f.kind === 'flake' && land(f, live, floor))) Object.assign(f, flake(w, h, cfg));
     }
     clumps = clumps.filter((c) => {
       step(c, dt, t, wind);
@@ -122,10 +134,10 @@ function start() {
     ctx.beginPath();
     ctx.rect(0, floor, w, h - floor);
     ctx.clip();
-    for (const cap of live) drawCap(ctx, cap);
+    for (const cap of live) drawCap(ctx, cap, cfg.color);
     ctx.restore();
-    drawFlakes(ctx, flakes);
-    drawFlakes(ctx, clumps);
+    drawFlakes(ctx, flakes, cfg.color, t);
+    drawFlakes(ctx, clumps, cfg.color, t);
     requestAnimationFrame(frame);
   }
 
@@ -146,13 +158,31 @@ function start() {
     if (running) { last = performance.now(); requestAnimationFrame(frame); }
   });
 
+  // Live preview from the admin: same origin only.
+  addEventListener('message', (e) => {
+    if (!PREVIEW || e.origin !== location.origin || e.data?.type !== 'snow-config') return;
+    cfg = toCfg(e.data.settings || {});
+    flakes = [];
+    resize();
+    scan();
+  });
+
   if (location.search.includes('snowdebug')) window.__snow = { caps: () => caps, flakes: () => flakes, clumps: () => clumps };
   resize();
   scan();
   requestAnimationFrame(frame);
 }
 
-if (!reduced) {
-  if (document.readyState === 'complete') setTimeout(start, 300);
-  else addEventListener('load', () => setTimeout(start, 300), { once: true });
+async function boot() {
+  let settings = {};
+  try {
+    const res = await fetch('/api/site/snow/', { credentials: 'same-origin' });
+    settings = await res.json();
+  } catch { return; }
+  if (settings.active || PREVIEW) start(settings);
+}
+
+if (!reduced || PREVIEW) {
+  if (document.readyState === 'complete') setTimeout(boot, 300);
+  else addEventListener('load', () => setTimeout(boot, 300), { once: true });
 }

@@ -63,6 +63,6 @@
 <script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/consent.js' %}"></script>
 <script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/track.js' %}"></script>
 <script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/account.js' %}"></script>
-{% if site_season == 'winter' %}<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/snow/mount.js' %}"></script>{% endif %}
+{% if snow_allowed %}<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/snow/mount.js' %}"></script>{% endif %}
 </body>
 </html>

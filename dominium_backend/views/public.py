@@ -13,6 +13,7 @@ from django.views.decorators.cache import cache_page
 from django.views.decorators.vary import vary_on_cookie
 from django.views.decorators.http import require_GET, require_POST
 
+from season.frame import snow_preview_frame
 from house.models import HomepageHighlightSettings, JourneySession, Property
 from house.services.crm_import_policy import public_properties_queryset
 from house.utils.sanitization import sanitize_rich_text
@@ -301,6 +302,7 @@ def property_detail(request, slug):
 
 @cache_page(getattr(settings, "HOME_CACHE_SECONDS", 300))
 @vary_on_cookie
+@snow_preview_frame
 def base(request):
     settings_obj = HomepageHighlightSettings.objects.prefetch_related(
         "property_types"
