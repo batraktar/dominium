@@ -25,6 +25,7 @@ from dominium_backend.views import seo as seo_views
 from dominium_backend.views import legal as legal_views
 from dominium_backend.views import site_data as site_data_views
 from dominium_backend.views import spa as spa_views
+from channel import bot_views as channel_bot_views
 
 sitemaps = {
     "static": StaticViewSitemap(),
@@ -67,6 +68,7 @@ urlpatterns = [
     path("api/journey/events/", journey_views.journey_event, name="journey_event"),
     path("api/admin/leads/", include("crm.urls")),
     path("api/admin/channel/", include("channel.urls")),
+    path("api/telegram/webhook/", channel_bot_views.webhook, name="telegram_webhook"),
     path("api/admin/journey/analytics/", journey_views.journey_analytics, name="journey_analytics"),
     path("presentation/<slug:slug>/", journey_views.property_presentation, name="property_presentation"),
     path("presentation/<slug:slug>/download/", journey_views.property_presentation_pdf, name="property_presentation_pdf"),

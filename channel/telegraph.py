@@ -4,7 +4,7 @@ import re
 
 import requests
 
-from .compose import PHONE, site_url
+from .compose import PHONE, plain, site_url
 from .models import ChannelSettings
 from .telegram_api import ChannelError
 
@@ -52,15 +52,15 @@ def article_nodes(article, link: str) -> list:
     step = max(len(blocks) // (len(images) + 1), 1) if images else 0
     for n, block in enumerate(blocks, 1):
         tag = "h3" if _is_heading(block) else "p"
-        nodes.append({"tag": tag, "children": [block.replace("\n", " ")]})
+        nodes.append({"tag": tag, "children": [plain(block.replace("\n", " "))]})
         if images and step and n % step == 0:
             img = images.pop(0)
             fig = [{"tag": "img", "attrs": {"src": _abs(img.image.url)}}]
             if img.caption:
-                fig.append({"tag": "figcaption", "children": [img.caption]})
+                fig.append({"tag": "figcaption", "children": [plain(img.caption)]})
             nodes.append({"tag": "figure", "children": fig})
     nodes.append({"tag": "p", "children": [
-        "Об'єкти й ціни щодня: ", {"tag": "a", "attrs": {"href": link}, "children": ["dominium.com.ua"]},
+        "Об'єкти й ціни: ", {"tag": "a", "attrs": {"href": link}, "children": ["dominium.com.ua"]},
         f" · {PHONE}"]})
     return nodes
 
@@ -68,7 +68,7 @@ def article_nodes(article, link: str) -> list:
 def create_page(article, link: str) -> str:
     cfg = ChannelSettings.load()
     result = _call("createPage", {
-        "access_token": _token(cfg), "title": article.title[:256], "author_name": cfg.telegraph_author[:128],
+        "access_token": _token(cfg), "title": plain(article.title)[:256], "author_name": cfg.telegraph_author[:128],
         "author_url": site_url("/"), "content": article_nodes(article, link), "return_content": False,
     })
     return result["url"]

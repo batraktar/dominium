@@ -4,6 +4,7 @@ from django.core.management.base import BaseCommand
 
 from channel import telegram_api
 from channel.models import ChannelSettings
+from channel.news import fetch
 from channel.picker import queue
 from channel.publish import publish_item
 from channel.schedule import due_slot
@@ -20,6 +21,10 @@ class Command(BaseCommand):
         if not telegram_api.is_configured():
             self.stdout.write("Канал не підключено (TELEGRAM_CHANNEL_ID).")
             return
+        if cfg.post_news:
+            added = fetch(cfg)
+            if added:
+                self.stdout.write(f"Нових новин ринку: {added}.")
         slot = due_slot(cfg)
         if not slot:
             self.stdout.write("Зараз не час публікації.")

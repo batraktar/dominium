@@ -1,11 +1,12 @@
-// What the factory posts next, in order: objects and articles take turns.
+// What the factory posts next, in order: objects, market news and articles take turns.
+const KIND = { object: "Об'єкт", article: 'Стаття', news: 'Новина' }
 const DATE = new Intl.DateTimeFormat('uk-UA', { day: '2-digit', month: '2-digit' })
 
 function ChannelQueue({ items }) {
   return (
     <section className="ch-card ch-queue" aria-label="Черга">
       <h3>Далі в каналі</h3>
-      {!items.length ? <p className="ch-muted">Черга порожня: нових об'єктів і статей за обраний період немає.</p> : null}
+      {!items.length ? <p className="ch-muted">Черга порожня: нових об'єктів, статей і новин за обраний період немає.</p> : null}
       <ol>
         {items.map((item, n) => (
           <li key={`${item.kind}-${item.id}`}>
@@ -14,9 +15,9 @@ function ChannelQueue({ items }) {
             <div>
               <a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a>
               <small>
-                <span className={`ch-kind ch-kind--${item.kind}`}>{item.kind === 'object' ? "Об'єкт" : 'Стаття'}</span>
+                <span className={`ch-kind ch-kind--${item.kind}`}>{KIND[item.kind] || item.kind}</span>
                 {item.telegraph ? <span className="ch-kind ch-kind--tgph">Telegraph</span> : null}
-                {item.date ? DATE.format(new Date(item.date)) : ''}
+                {item.source ? `${item.source} · ` : ''}{item.date ? DATE.format(new Date(item.date)) : ''}
               </small>
             </div>
           </li>

@@ -43,6 +43,11 @@ function ChannelRules({ settings, busy, onSave }) {
               onClick={() => toggleDay(d)}>{label}</button>
           ))}
         </div>
+        <label className="ch-range">
+          <span>Випадкова хвилина: від часу слота до <b>+{form.random_minutes} хв</b></span>
+          <input type="range" min="0" max="55" step="5" value={form.random_minutes} onChange={(e) => set('random_minutes', Number(e.target.value))} />
+          <small>Щоб пости не виходили рівно о 9:00 щодня, як у робота.</small>
+        </label>
         <label className="ch-num">Не більше постів на день
           <input type="number" min="1" max="24" value={form.max_per_day} onChange={(e) => set('max_per_day', e.target.value)} />
         </label>
@@ -53,11 +58,18 @@ function ChannelRules({ settings, busy, onSave }) {
         <label className="ch-check"><input type="checkbox" checked={form.post_objects} onChange={(e) => set('post_objects', e.target.checked)} />
           Нові об'єкти, додані за <input type="number" min="1" max="60" value={form.object_days} onChange={(e) => set('object_days', e.target.value)} /> дн.</label>
         <label className="ch-check"><input type="checkbox" checked={form.post_articles} onChange={(e) => set('post_articles', e.target.checked)} />
-          Статті й новини, опубліковані за <input type="number" min="1" max="365" value={form.article_days} onChange={(e) => set('article_days', e.target.value)} /> дн.</label>
+          Наші статті з сайту, опубліковані за <input type="number" min="1" max="365" value={form.article_days} onChange={(e) => set('article_days', e.target.value)} /> дн.</label>
         <label className="ch-range">
           <span>Статей сторінкою Telegraph: <b>{form.telegraph_share}%</b></span>
           <input type="range" min="0" max="100" step="10" value={form.telegraph_share} onChange={(e) => set('telegraph_share', Number(e.target.value))} />
-          <small>Решта — посиланням на сайт. Telegraph відкривається прямо в Telegram, сайт приводить відвідувачів і заявки.</small>
+          <small>Решта посиланням на сайт. Telegraph відкривається прямо в Telegram, сайт приводить відвідувачів і заявки.</small>
+        </label>
+        <label className="ch-check"><input type="checkbox" checked={form.post_news} onChange={(e) => set('post_news', e.target.checked)} />
+          Новини ринку з інших видань за <input type="number" min="1" max="14" value={form.news_days} onChange={(e) => set('news_days', e.target.value)} /> дн.</label>
+        <label className="ch-sources">
+          <span>Джерела новин (RSS, по одному в рядку)</span>
+          <textarea rows="5" value={form.news_sources} onChange={(e) => set('news_sources', e.target.value)} spellCheck="false" />
+          <small>Беремо тільки заголовки про житло, ціни, оренду, іпотеку, новобудови; про Закарпаття першими. Новини про обстріли відсіюються. У канал іде заголовок, джерело і кнопка «Читати новину».</small>
         </label>
       </fieldset>
 

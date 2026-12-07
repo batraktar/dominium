@@ -11,9 +11,9 @@ function ChannelHistory({ posts }) {
           <li key={p.id} className={p.status === 'sent' ? 'is-ok' : 'is-bad'}>
             <span className="ch-h__dot" aria-hidden="true"></span>
             <div>
-              <b>{p.title || '—'}</b>
+              <b>{p.title || '-'}</b>
               <small>
-                {WHEN.format(new Date(p.at))} · {p.kind === 'object' ? "об'єкт" : 'стаття'} ·{' '}
+                {WHEN.format(new Date(p.at))} · {({ object: "об'єкт", article: 'стаття', news: 'новина' })[p.kind] || p.kind} ·{' '}
                 {p.auto ? `фабрика, слот ${p.slot}` : (p.author || 'вручну')}
                 {p.url ? <> · <a href={p.url} target="_blank" rel="noopener noreferrer">пост</a></> : null}
                 {p.telegraph_url ? <> · <a href={p.telegraph_url} target="_blank" rel="noopener noreferrer">Telegraph</a></> : null}

@@ -9,8 +9,9 @@ from house.models import Article, Property
 from house.services.crm_import_policy import is_public_property
 
 from . import telegram_api, telegraph
-from .compose import CAPTION_LIMIT, article_link, article_text, default_text, object_link
-from .models import ChannelPost
+from .compose import (CAPTION_LIMIT, article_link, article_text, default_text, lead_link, news_text, object_link,
+                      plain)
+from .models import ChannelPost, NewsItem
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +49,7 @@ def _send(post: ChannelPost, photo: bytes | None, buttons) -> ChannelPost:
 
 
 def _new(kind, text, author, auto, slot, **target) -> ChannelPost | None:
-    post = ChannelPost(kind=kind, text=text.strip()[:CAPTION_LIMIT], auto=auto, author=author, slot=slot,
+    post = ChannelPost(kind=kind, text=plain(text).strip()[:CAPTION_LIMIT], auto=auto, author=author, slot=slot,
                        channel=telegram_api.channel_id(), **target)
     if not telegram_api.is_configured():
         post.status, post.error = "failed", "Канал не підключено: немає TELEGRAM_CHANNEL_ID."
@@ -65,7 +66,7 @@ def publish(prop: Property, text: str | None = None, *, author=None, auto=False,
         post.save()
         return post
     url = object_link(prop, "autopost" if auto else "manual")
-    buttons = [("Дивитись на сайті", url), ("Залишити заявку", url + "#o-lead")]
+    buttons = [("Дивитись на сайті", url), ("Залишити заявку", lead_link(prop))]
     return _send(post, _jpeg(_main_photo(prop), f"об'єкт #{prop.pk}"), buttons)
 
 
@@ -89,8 +90,31 @@ def publish_article(article: Article, *, telegraph_page=False, text=None, author
     return _send(post, _jpeg(article.cover_image, f"стаття {article.pk}"), buttons)
 
 
+def _remote_photo(url: str) -> bytes | None:
+    if not url:
+        return None
+    try:
+        import requests
+
+        response = requests.get(url, timeout=15)
+        response.raise_for_status()
+        return response.content if response.headers.get("content-type", "").startswith("image/") else None
+    except Exception as exc:  # the news goes as text
+        logger.warning("Фото новини не завантажено: %s", exc.__class__.__name__)
+        return None
+
+
+def publish_news(item: NewsItem, *, author=None, auto=False, slot="") -> ChannelPost:
+    post = _new("news", news_text(item), author, auto, slot, news=item)
+    if post.pk:
+        return post
+    return _send(post, _remote_photo(item.image_url), [("Читати новину", item.url)])
+
+
 def publish_item(entry: dict, *, author=None, auto=False, slot="") -> ChannelPost:
     """One entry of picker.queue()."""
+    if entry["kind"] == "news":
+        return publish_news(entry["item"], author=author, auto=auto, slot=slot)
     if entry["kind"] == "article":
         return publish_article(entry["item"], telegraph_page=entry["telegraph"], author=author, auto=auto, slot=slot)
     return publish(entry["item"], author=author, auto=auto, slot=slot)

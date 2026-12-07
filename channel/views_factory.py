@@ -13,8 +13,9 @@ from .picker import queue
 from .publish import publish_item
 from .schedule import day_plan, parse_times
 
-BOOLS = ("autopost", "post_objects", "post_articles")
-NUMBERS = {"max_per_day": (1, 24), "object_days": (1, 60), "article_days": (1, 365), "telegraph_share": (0, 100)}
+BOOLS = ("autopost", "post_objects", "post_articles", "post_news")
+NUMBERS = {"max_per_day": (1, 24), "object_days": (1, 60), "article_days": (1, 365), "telegraph_share": (0, 100),
+           "random_minutes": (0, 59), "news_days": (1, 14)}
 
 
 def _staff(request):
@@ -22,13 +23,16 @@ def _staff(request):
 
 
 def _settings_json(cfg):
-    data = {f: getattr(cfg, f) for f in (*BOOLS, *NUMBERS, "times", "weekdays", "telegraph_author")}
+    data = {f: getattr(cfg, f) for f in (*BOOLS, *NUMBERS, "times", "weekdays", "telegraph_author", "news_sources")}
     data["telegraph_ready"] = bool(cfg.telegraph_token)
     return data
 
 
 def _item_json(entry):
     item = entry["item"]
+    if entry["kind"] == "news":
+        return {"kind": "news", "id": item.id, "title": item.title, "url": item.url, "image": item.image_url,
+                "date": item.published_at.isoformat(), "telegraph": False, "source": item.source}
     if entry["kind"] == "object":
         photo = next((i.image.url for i in item.images.all() if i.image), "")
         return {"kind": "object", "id": item.id, "title": item.title, "url": item.get_absolute_url(),
@@ -48,7 +52,7 @@ def post_json(post):
 
 def _state():
     cfg = ChannelSettings.load()
-    posts = ChannelPost.objects.select_related("property", "article", "author")[:30]
+    posts = ChannelPost.objects.select_related("property", "article", "news", "author")[:30]
     return {
         "configured": telegram_api.is_configured(), "channel": telegram_api.channel_id(),
         "settings": _settings_json(cfg), "today": day_plan(cfg),
@@ -92,6 +96,12 @@ def factory(request):
                 cfg.weekdays = days
             else:
                 errors["weekdays"] = "Оберіть хоча б один день."
+        if "news_sources" in data:
+            lines = [u.strip() for u in str(data["news_sources"]).splitlines() if u.strip()]
+            if any(not u.startswith(("http://", "https://")) for u in lines):
+                errors["news_sources"] = "Кожен рядок: адреса RSS, що починається з https://"
+            else:
+                cfg.news_sources = "\n".join(lines)
         if "telegraph_author" in data and str(data["telegraph_author"]).strip():
             cfg.telegraph_author = str(data["telegraph_author"]).strip()[:100]
         if errors:
@@ -106,7 +116,7 @@ def publish_next(request):
         return JsonResponse({"error": "forbidden"}, status=403)
     items = queue(ChannelSettings.load(), 1)
     if not items:
-        return JsonResponse({"message": "Черга порожня: нових об'єктів і статей немає."}, status=409)
+        return JsonResponse({"message": "Черга порожня: нових об'єктів, статей і новин немає."}, status=409)
     post = publish_item(items[0], author=request.user)
     if post.status != "sent":
         return JsonResponse({"message": f"Не вийшло: {post.error}", "post": post_json(post)}, status=502)

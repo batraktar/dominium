@@ -43,12 +43,20 @@ def _prop(n=1, **kw):
     return Property.objects.create(title=f"Будинок {n}", address="Хуст", price=Decimal("85000"), area=120, rooms=4, **kw)
 
 
+def _old_rules():
+    """The rules these tests were written for: 3 fixed slots, no random minute, no news (no network)."""
+    cfg = ChannelSettings.load()
+    cfg.times, cfg.max_per_day, cfg.random_minutes, cfg.post_news, cfg.object_days = "10:00,14:00,19:00", 3, 0, False, 3
+    cfg.save()
+    return cfg
+
+
 class ScheduleTest(TestCase):
     def test_parse_times(self):
         self.assertEqual(parse_times("19:00, 9.30;10:00 25:00 x"), ["09:30", "10:00", "19:00"])
 
     def test_due_window_and_once(self):
-        cfg = ChannelSettings.load()  # 10:00,14:00,19:00, every day, 3 a day
+        cfg = _old_rules()  # 10:00,14:00,19:00, every day, 3 a day
         self.assertIsNone(due_slot(cfg, _kyiv(9, 59)))
         self.assertEqual(due_slot(cfg, _kyiv(10, 5)), "10:00")
         self.assertIsNone(due_slot(cfg, _kyiv(12, 30)))  # 10:00 missed more than 2 h ago: skipped, not late
@@ -60,7 +68,7 @@ class ScheduleTest(TestCase):
             self.assertEqual(states["14:00"], "failed")
 
     def test_weekday_off_and_daily_cap(self):
-        cfg = ChannelSettings.load()
+        cfg = _old_rules()
         cfg.weekdays = "13"  # Monday, Wednesday
         self.assertIsNone(due_slot(cfg, _kyiv(10, 5)))  # Tuesday
         self.assertEqual(day_plan(cfg, _kyiv(10, 5))[0]["state"], "off")
@@ -68,7 +76,7 @@ class ScheduleTest(TestCase):
 
 class PickerTest(TestCase):
     def test_alternates_and_skips_sent_old_unpublished(self):
-        cfg = ChannelSettings.load()
+        cfg = _old_rules()
         p1, p2 = _prop(1), _prop(2)
         a1 = _article(1)
         _article(2, is_published=False)
@@ -81,7 +89,7 @@ class PickerTest(TestCase):
         self.assertEqual([e["kind"] for e in queue(cfg)], ["object"])
 
     def test_telegraph_share(self):
-        cfg = ChannelSettings.load()
+        cfg = _old_rules()
         cfg.telegraph_share = 30
         self.assertEqual(sum(telegraph_turns(cfg, 10)), 3)
         cfg.telegraph_share = 0
@@ -92,7 +100,7 @@ class PickerTest(TestCase):
 class FactoryRunTest(TestCase):
     def setUp(self):
         cache.clear()
-        cfg = ChannelSettings.load()
+        cfg = _old_rules()
         cfg.autopost, cfg.telegraph_share = True, 100
         cfg.save()
         self.article = _article(1)
@@ -121,7 +129,7 @@ class FactoryRunTest(TestCase):
 
     @patch(SEND)
     def test_off_does_nothing(self, send):
-        cfg = ChannelSettings.load()
+        cfg = _old_rules()
         cfg.autopost = False
         cfg.save()
         self.assertIn("вимкнено", self._run())

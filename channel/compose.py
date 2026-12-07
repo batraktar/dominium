@@ -10,6 +10,24 @@ CAPTION_LIMIT = 1024  # Telegram limit for a photo caption
 ICONS = {"Будинок": "🏡", "Квартира": "🏢", "Ділянка": "🌳", "Земельна ділянка": "🌳", "Комерційна": "🏬"}
 
 
+def plain(text: str) -> str:
+    """Only the short hyphen in posts: the owner does not want long dashes (07.12)."""
+    return re.sub(r"\s*[\u2014\u2013]\s*", " - ", text or "").replace("  ", " ")
+
+
+def _words(text: str) -> set[str]:
+    text = (text or "").lower().replace("\u2019", "'").replace("\u02bc", "'")
+    return {w for w in re.findall(r"[\w']+", text) if len(w) > 2}
+
+
+def lead_link(prop) -> str:
+    """The button «Залишити заявку»: opens the bot with the object, the bot takes the phone."""
+    bot = str(getattr(settings, "TELEGRAM_BOT_USERNAME", "") or "").lstrip("@")
+    if not bot:
+        return object_link(prop, "lead") + "#o-lead"
+    return f"https://t.me/{bot}?start=p{prop.pk}"
+
+
 def site_url(path: str = "") -> str:
     scheme = getattr(settings, "SEO_CANONICAL_SCHEME", "") or "https"
     host = getattr(settings, "SEO_CANONICAL_HOST", "") or "dominium.com.ua"
@@ -46,7 +64,10 @@ def default_text(prop) -> str:
     kind = prop.property_type.name if prop.property_type else "Об'єкт"
     deal = prop.deal_type.name if prop.deal_type else ""
     icon = ICONS.get(kind, "🏠")
-    head = f"{icon} {kind}" + (f" · {deal.lower()}" if deal else "") + f"\n{prop.title.strip()}"
+    head = f"{icon} {kind}" + (f" · {deal.lower()}" if deal else "")
+    known = _words(f"{kind} {deal} {prop.address} {getattr(prop, 'city', '') or ''}")
+    if not _words(prop.title) <= known:  # «Продаж, Будинок, Кам'яниця» only repeats the line above
+        head += f"\n{prop.title.strip()}"
     facts = [_price(prop)]
     if prop.area:
         facts.append(f"{_num(prop.area)} м²")
@@ -59,7 +80,7 @@ def default_text(prop) -> str:
     if sentence:
         parts.append(sentence)
     parts.append(f"📞 {PHONE}")
-    return "\n\n".join(parts)[:CAPTION_LIMIT]
+    return plain("\n\n".join(parts))[:CAPTION_LIMIT]
 
 
 def article_link(article, campaign: str) -> str:
@@ -71,4 +92,13 @@ def article_text(article) -> str:
     if article.summary:
         parts.append(article.summary.strip())
     parts.append(f"📞 {PHONE}")
-    return "\n\n".join(parts)[:CAPTION_LIMIT]
+    return plain("\n\n".join(parts))[:CAPTION_LIMIT]
+
+
+def news_text(item) -> str:
+    parts = [f"🗞 {item.title.strip()}"]
+    if item.summary:
+        parts.append(item.summary.strip())
+    if item.source:
+        parts.append(f"Джерело: {item.source}")
+    return plain("\n\n".join(parts))[:CAPTION_LIMIT]

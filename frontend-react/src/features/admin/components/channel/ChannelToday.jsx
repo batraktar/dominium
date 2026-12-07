@@ -27,7 +27,7 @@ function ChannelToday({ data, busy, onNext }) {
           return (
             <li key={slot.slot} className={`ch-slot ch-slot--${slot.state}`}>
               <i className={icon} aria-hidden="true"></i>
-              <b>{slot.slot}</b>
+              <b>{slot.at || slot.slot}</b>
               <span>{label}</span>
             </li>
           )
@@ -38,7 +38,7 @@ function ChannelToday({ data, busy, onNext }) {
           onClick={onNext}>
           <i className="ri-send-plane-line" aria-hidden="true"></i> Опублікувати наступний зараз
         </button>
-        <span className="ch-muted">Час — київський. Слот, пропущений більше ніж на 2 години, не публікується пізніше.</span>
+        <span className="ch-muted">Час київський, у кожному слоті своя випадкова хвилина. Слот, пропущений більше ніж на півтори години, пізніше не публікується.</span>
       </div>
     </section>
   )
