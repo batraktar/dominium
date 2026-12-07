@@ -19,6 +19,19 @@
         <li><b>03</b><div><h4>Нотаріус</h4><p>Юрист агенції поруч під час підписання угоди.</p></div></li>
       </ol>
     </article>
+    <article class="t-card t-cert">
+      <div class="t-cert-h">
+        <p class="t-k">Сертифіковано · Фонд держмайна України і СФНУ</p>
+        <h3 class="d">Угоди веде сертифікований фахівець з нерухомості</h3>
+        <p class="t-note">Сертифікат має директор агенції {{ cert.holder }}, голова Спілки в Хусті. Запис відкритий у реєстрі.</p>
+        <a class="btn sand" href="{{ cert.check_url }}" target="_blank" rel="noopener">Перевірити в реєстрі СФНУ</a>
+      </div>
+      <ul class="t-seals">
+        <li><b>№{{ cert.fdmu_no }}</b><span>кваліфікаційний сертифікат, дійсний до {{ cert.valid_to }}</span></li>
+        <li><b>№{{ cert.sfnu_no }}</b><span>свідоцтво члена Спілки фахівців з нерухомого майна України</span></li>
+        <li><b>1 з {{ cert.region_total }}</b><span>сертифікованих фахівців Закарпаття, єдиний у Хусті · <a href="{{ cert.register_url }}" target="_blank" rel="noopener">реєстр СФНУ</a>, {{ cert.checked }}</span></li>
+      </ul>
+    </article>
     <article class="t-card t-office">
       <p class="t-k">Мережа офісів · маршрут в один дотик</p>
       <h3 class="d">Три офіси на Закарпатті</h3>

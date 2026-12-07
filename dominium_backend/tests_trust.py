@@ -48,8 +48,13 @@ class TrustBandPageTests(TestCase):
         self.assertContains(r, "Купуєте з юристом, а не навмання")
         self.assertContains(r, "Корятовича, 10")
         self.assertNotContains(r, "+0 за 30 днів")
-        for claim in ("найбільш", "єдина мережа", "сертифікован"):
+        for claim in ("найбільш", "єдина мережа", "перша сертифікована"):
             self.assertNotIn(claim, r.content.decode().lower())
+        # certification is shown only with a link to the public register entry
+        self.assertContains(r, "Сертифіковано")
+        self.assertContains(r, 'href="https://sfnu.ua/?rieltor=3082"')
+        self.assertContains(r, "№2737")
+        self.assertContains(r, "1 з 24")
 
     def test_meta_description_is_about_zakarpattia(self):
         r = self.client.get(reverse("start_page"))

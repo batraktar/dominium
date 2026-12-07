@@ -179,6 +179,18 @@ def organization_schema(request) -> dict:
             }
             for o in OFFICES
         ],
+        "employee": {
+            "@type": "Person",
+            "name": "Андрій Кепіч",
+            "jobTitle": "Директор",
+            "hasCredential": {
+                "@type": "EducationalOccupationalCredential",
+                "credentialCategory": "Кваліфікаційний сертифікат фахівця з нерухомості №2737",
+                "recognizedBy": {"@type": "Organization", "name": "Спілка фахівців з нерухомого майна України", "url": "https://sfnu.ua/"},
+                "url": "https://sfnu.ua/?rieltor=3082",
+            },
+            "memberOf": {"@type": "Organization", "name": "Спілка фахівців з нерухомого майна України", "url": "https://sfnu.ua/"},
+        },
         "sameAs": [
             "https://t.me/dominium_realty_agency",
             "https://www.facebook.com/DOMINIUM.REALTY.AGENCY",
