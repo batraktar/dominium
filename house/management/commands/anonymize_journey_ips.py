@@ -17,6 +17,8 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--days", type=int, default=30)
+        parser.add_argument("--purge-days", type=int, default=365,
+                            help="Delete visits older than this (the privacy policy promises 12 months).")
 
     def handle(self, *args, **options):
         cutoff = timezone.now() - timezone.timedelta(days=max(1, options["days"]))
@@ -27,4 +29,6 @@ class Command(BaseCommand):
                 session.ip_address = masked
                 session.save(update_fields=["ip_address"])
                 updated += 1
-        self.stdout.write(self.style.SUCCESS(f"Anonymized {updated} journey IP addresses."))
+        purge_before = timezone.now() - timezone.timedelta(days=max(31, options["purge_days"]))
+        purged, _ = JourneySession.objects.filter(last_seen_at__lt=purge_before).delete()
+        self.stdout.write(self.style.SUCCESS(f"Anonymized {updated} journey IP addresses, deleted {purged} old rows."))

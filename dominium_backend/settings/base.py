@@ -613,3 +613,15 @@ LOGGING = {
         "level": os.getenv("DJANGO_LOG_LEVEL", "INFO"),
     },
 }
+
+# Who runs the site, for the privacy policy, cookie policy and terms (/privacy/, /cookies/, /terms/).
+# The legal name and code come from the environment; the page leaves a line out while it is empty.
+SITE_OPERATOR = {
+    "brand": "DOMINIUM",
+    "name": os.getenv("SITE_OPERATOR_NAME", ""),
+    "code": os.getenv("SITE_OPERATOR_CODE", ""),
+    "email": os.getenv("SITE_OPERATOR_EMAIL", ""),
+    "address": os.getenv("SITE_OPERATOR_ADDRESS", "м. Хуст, вул. Корятовича, 10, 2 поверх"),
+    "phone": os.getenv("SITE_OPERATOR_PHONE", "+38 077 003 21 21"),
+}
+LEGAL_UPDATED = os.getenv("LEGAL_UPDATED", "07.12.2026")

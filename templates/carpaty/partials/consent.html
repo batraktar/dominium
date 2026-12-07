@@ -1,0 +1,15 @@
+<footer class="legal-bar" aria-label="Правова інформація">
+  <span>&copy; {% now "Y" %} DOMINIUM</span>
+  <a href="{% url 'legal_privacy' %}">Політика конфіденційності</a>
+  <a href="{% url 'legal_cookies' %}">Кукі</a>
+  <a href="{% url 'legal_terms' %}">Умови користування</a>
+  <button type="button" data-cookie-settings>Налаштування кукі</button>
+</footer>
+<section class="cookie-card" id="cookie-card" role="dialog" aria-modal="false" aria-labelledby="cookie-title" hidden>
+  <h2 id="cookie-title">Кукі на сайті</h2>
+  <p>Необхідні кукі тримають вхід і обране. Аналітика допомагає нам зрозуміти, з яких сайтів до нас приходять і які об'єкти дивляться. Вона вмикається лише з вашого дозволу. <a href="{% url 'legal_cookies' %}">Докладніше</a></p>
+  <div class="cookie-actions">
+    <button type="button" class="btn ghost" data-consent="necessary">Лише необхідні</button>
+    <button type="button" class="btn sand" data-consent="all">Дозволити аналітику</button>
+  </div>
+</section>

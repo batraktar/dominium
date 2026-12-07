@@ -1,0 +1,7 @@
+<ul>
+  <li>Агенція нерухомості {{ operator.brand }}{% if operator.name %} ({{ operator.name }}{% if operator.code %}, код {{ operator.code }}{% endif %}){% endif %}</li>
+  <li>Адреса: {{ operator.address }}</li>
+  <li>Телефон: <a href="tel:+380770032121">{{ operator.phone }}</a></li>
+  {% if operator.email %}<li>Пошта: <a href="mailto:{{ operator.email }}">{{ operator.email }}</a></li>{% endif %}
+  <li>Telegram: <a href="https://t.me/dominium_realty_agency" target="_blank" rel="noopener">@dominium_realty_agency</a></li>
+</ul>

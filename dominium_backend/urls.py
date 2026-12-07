@@ -22,6 +22,7 @@ from dominium_backend.views import public as public_views
 from dominium_backend.views import journey as journey_views
 from dominium_backend.views import security as security_views
 from dominium_backend.views import seo as seo_views
+from dominium_backend.views import legal as legal_views
 from dominium_backend.views import site_data as site_data_views
 from dominium_backend.views import spa as spa_views
 
@@ -161,6 +162,9 @@ urlpatterns = [
     path("_csp/report/", security_views.csp_report_view, name="csp_report"),
     path("site-data/obj/<int:pk>.json", site_data_views.site_object, name="site_object"),
     path("site-data/<str:name>.json", site_data_views.site_payload, name="site_payload"),
+    path("privacy/", legal_views.privacy_view, name="legal_privacy"),
+    path("cookies/", legal_views.cookies_view, name="legal_cookies"),
+    path("terms/", legal_views.terms_view, name="legal_terms"),
     path("robots.txt", seo_views.robots_txt, name="robots_txt"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
     path("sitemap-images.xml", seo_views.image_sitemap, name="sitemap_images"),

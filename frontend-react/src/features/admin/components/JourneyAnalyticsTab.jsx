@@ -119,7 +119,7 @@ function JourneyAnalyticsTab() {
       <div className="journey-card"><h3>Воронка клієнта</h3><Funnel items={dashboard.funnel} /></div>
     </div>
     <div className="journey-grid">
-      <RankedRows items={state.data?.sources || []} label="Джерела трафіку" renderLabel={(source) => `${source.utm_source || 'direct'}${source.utm_medium ? ` / ${source.utm_medium}` : ''}`} />
+      <RankedRows items={state.data?.sources || []} label="Джерела трафіку" renderLabel={(source) => `${source.label || source.utm_source || 'direct'}${source.utm_medium ? ` / ${source.utm_medium}` : ''}${source.contacts ? ` · дзвінків і повідомлень: ${source.contacts}` : ''}`} />
       <RankedRows items={state.data?.top_properties || []} label="Популярні об’єкти (число — з окремих візитів)" value="visitors" renderLabel={(item) => <a href={`/property/${item.property__slug}/`} target="_blank" rel="noreferrer">{item.property__title}</a>} />
     </div>
     <div className="journey-grid"><PathRows visitors={visitors} /><GoogleSummary data={state.google} status={state.googleStatus} /></div>

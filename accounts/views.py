@@ -307,7 +307,10 @@ def login_view(request):
             return redirect(next_url or "/")
 
         request.session["login_next"] = next_url
-        invalid_message = "Невірний email / username / Telegram або пароль"
+        invalid_message = (
+            "Невірний email / username / Telegram або пароль. "
+            "Якщо раніше входили через Google: увійдіть через Google і задайте пароль у меню акаунта."
+        )
         if json_requested:
             return JsonResponse(
                 {"status": "error", "message": invalid_message},

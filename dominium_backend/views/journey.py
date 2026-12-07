@@ -13,6 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
+from dominium_backend.views.lead_source import source_breakdown
 from house.models import Article, JourneyEvent, JourneySession, Property
 from dominium_backend.views.common import get_client_ip
 from dominium_backend.services.property_presentation import build_property_presentation_pdf
@@ -27,6 +28,9 @@ ATTRIBUTION_FIELDS = {
     "utm_content": 150,
     "utm_term": 150,
 }
+
+
+CONTACT_CHANNELS = {"phone", "telegram", "viber", "whatsapp", "instagram", "facebook", "tiktok", "email"}
 
 
 def _local_path(value, *, required=False):
@@ -81,8 +85,13 @@ def journey_event(request):
         if field == "referrer_host" and value:
             value = (urlparse(value).hostname or value).lower()[:limit]
         session_defaults[field] = value
+    # No analytics consent: count the visit and its source, but keep no IP,
+    # browser string or cross-visit id (see /cookies/).
+    anonymous = payload.get("anonymous") is True
+    if anonymous:
+        session_defaults.update(ip_address=None, user_agent="", visitor_id=session_id)
     session, session_created = JourneySession.objects.get_or_create(session_id=session_id, defaults=session_defaults)
-    if not session_created:
+    if not session_created and not anonymous:
         context_updates = []
         if not session.visitor_id:
             session.visitor_id = visitor_id or session_id
@@ -115,6 +124,9 @@ def journey_event(request):
     safe_metadata = {}
     if event_type == "search":
         safe_metadata["query"] = str(metadata.get("query", "")).strip()[:120]
+    elif event_type == "contact_click":
+        channel = str(metadata.get("channel", "")).strip()
+        safe_metadata["channel"] = channel if channel in CONTACT_CHANNELS else "other"
     elif event_type in {"auth_start", "auth_success", "auth_failure"}:
         safe_metadata["provider"] = str(metadata.get("provider", "google")).strip()[:30]
         safe_metadata["reason"] = str(metadata.get("reason", "")).strip()[:80]
@@ -214,11 +226,7 @@ def journey_analytics(request):
     # days is three visitor-days, but still one unique visitor overall.
     visitor_days = sum(row["visitors"] for row in daily)
     visitors_today = daily[-1]["visitors"] if daily else 0
-    sources = list(
-        sessions.values("utm_source", "utm_medium")
-        .annotate(sessions=Count("id", distinct=True))
-        .order_by("-sessions")[:10]
-    )
+    sources, contact_channels = source_breakdown(sessions, events)
     top_properties = list(
         events.filter(property__isnull=False)
         .values("property_id", "property__title", "property__slug")
@@ -311,6 +319,7 @@ def journey_analytics(request):
         "funnel": funnel,
         "daily": daily,
         "sources": sources,
+        "contact_channels": contact_channels,
         "top_properties": top_properties,
         "journeys": journeys,
         "visitors": visitor_rows,

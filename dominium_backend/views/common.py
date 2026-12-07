@@ -159,12 +159,12 @@ def organization_schema(request) -> dict:
         "url": build_canonical_uri(request, "/"),
         "logo": logo_url,
         "image": logo_url,
-        "telephone": "+380730032121",
+        "telephone": "+380770032121",
         "address": {
             "@type": "PostalAddress",
             "addressCountry": "UA",
-            "addressLocality": "Київ",
-            "streetAddress": "DOMINIUM Realty",
+            "addressLocality": "Хуст",
+            "streetAddress": "вул. Корятовича, 10, 2 поверх",
         },
         "sameAs": [
             "https://t.me/dominium_realty_agency",

@@ -13,11 +13,11 @@
 .nav-out{display:inline-flex;align-items:center;gap:8px;margin:0}
 .nav-user{font-size:14px;color:var(--cream);opacity:.85;white-space:nowrap}
 .topbar:not(.dark) .nav-user{color:var(--ocean)}
-@media (max-width:1180px){.nav-user{display:none}} /* the name is in the title of the sign-out form */
+@media (max-width:1180px){.topbar nav .nav-user{display:none}} /* the name is in the title of the sign-out form */
 @media (max-width:1000px){.topbar nav .nav-admin span,.topbar nav .nav-fav span,.topbar nav .nav-home{display:none}.topbar nav .nav-admin{padding:8px 10px}}
 @media (max-width:720px){.nav-out span{display:none}.nav-out button{padding:8px 11px}}
 @media (max-width:600px){
-  .nav-in span,.nav-out span,.nav-user,.topbar nav .nav-home{display:none} /* the logo already leads home */
+  .nav-in span,.nav-out span,.topbar nav .nav-user,.topbar nav .nav-home{display:none} /* the logo already leads home */
   .nav-in,.nav-out button{padding:8px 11px}
   .topbar nav{gap:2px}
   .topbar nav .nav-fav,.topbar nav .nav-admin{padding:8px 9px}
@@ -91,3 +91,10 @@
 .likes-empty p{margin:0 auto 18px;max-width:46ch;color:var(--muted)}
 .likes-empty .btn{display:inline-flex}
 @media (max-width:380px){.topbar .logo img[src*="logo-white"]{height:26px}.topbar.staff .logo img[src*="logo-white"]{height:22px}}
+.pw-page{padding:48px 0 90px;min-height:70vh;display:grid;place-items:start center}
+.pw-card{width:min(460px,100%)}
+.pw-card h1{margin:0 0 14px;font-size:34px;color:var(--ocean)}
+.pw-login{margin:0 0 16px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.pw-login b{color:var(--ocean)}
+a.nav-user{text-decoration:none}
+a.nav-user:hover{text-decoration:underline}

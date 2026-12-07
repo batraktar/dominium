@@ -24,6 +24,7 @@ from dominium_backend.seo_regions import (
     build_region_links,
 )
 from dominium_backend.forms.consultation import ConsultationForm
+from dominium_backend.views.lead_source import journey_source_line
 
 from .common import (
     build_absolute_uri,
@@ -85,6 +86,7 @@ def consultation_view(request):
                 manager_name = external.crm_manager_name.strip()
 
     manager_line = f"\n🧑‍💼 *Менеджер:* {manager_name}" if manager_name else ""
+    source_line = journey_source_line(cleaned.get("journey_session_id") or "")
 
     text = (
         "📩 *Нова заявка на консультацію*\n"
@@ -94,6 +96,7 @@ def consultation_view(request):
         f"📝 *Повідомлення:* {cleaned['message']}\n"
         f"🔗 *Посилання на об'єкт:* {property_url}"
         f"{manager_line}"
+        f"{source_line}"
     )
 
     telegram_token = getattr(settings, "TELEGRAM_BOT_TOKEN", "")
