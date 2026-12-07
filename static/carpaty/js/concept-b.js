@@ -7,6 +7,7 @@ import { mountRealMap } from './realmap/mount.js';
 import { mountKinetic, riseHeadline } from './kinetic.js';
 import { footHTML } from './foot.js';
 import { mountTrust } from './trust.js';
+import { addOffices, readOffices } from './realmap/offices.js';
 
 const $ = (id) => document.getElementById(id);
 const gsap = gsapReady();
@@ -39,6 +40,7 @@ const near = (node, fn) => {
 near($('b-map'), async (n) => {
   const objects = await load('objects');
   const api = await mountRealMap(n, { objects, relief: innerWidth > 700, coop: true });
+  addOffices(api.map, readOffices());
   // deal filter above the map with real counts
   const bar = $('b-map-f');
   const count = (d) => objects.filter((o) => o.lat && (!d || o.d === d)).length;

@@ -54,3 +54,25 @@ class TrustBandPageTests(TestCase):
     def test_meta_description_is_about_zakarpattia(self):
         r = self.client.get(reverse("start_page"))
         self.assertContains(r, "агенція нерухомості Закарпаття")
+
+
+class OfficesTests(TestCase):
+    def test_every_office_has_three_routes(self):
+        from dominium_backend.offices import offices
+        offs = offices()
+        self.assertEqual([o["city"] for o in offs], ["Хуст", "Виноградів", "Ужгород"])
+        for o in offs:
+            self.assertTrue(o["routes"]["google"].startswith("https://www.google.com/maps/dir/?api=1&destination="))
+            self.assertIn("navigate=yes", o["routes"]["waze"])
+            self.assertTrue(o["routes"]["apple"].startswith("https://maps.apple.com/?daddr="))
+        self.assertIn("48.176197,23.294535", offs[0]["routes"]["waze"])  # Хуст goes to the confirmed pin
+
+    @override_settings(SITE_DESIGN="carpaty")
+    def test_home_lists_offices_and_pins_only_confirmed(self):
+        cache.clear()
+        r = self.client.get(reverse("start_page"))
+        for city in ("Хуст", "Виноградів", "Ужгород"):
+            self.assertContains(r, f"<h4>{city}</h4>", html=False)
+        pins = r.context["map_offices"]
+        self.assertEqual([p["city"] for p in pins], ["Хуст"])
+        self.assertContains(r, 'id="offices-data"')

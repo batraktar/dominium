@@ -148,6 +148,9 @@ def _normalize_ip(value: str | None) -> str:
         return ""
 
 
+from dominium_backend.offices import OFFICES  # noqa: E402
+
+
 def organization_schema(request) -> dict:
     logo_url = build_canonical_uri(
         request, static("base/assets/img/Logo_dominium.png")
@@ -164,8 +167,18 @@ def organization_schema(request) -> dict:
             "@type": "PostalAddress",
             "addressCountry": "UA",
             "addressLocality": "Хуст",
-            "streetAddress": "вул. Корятовича, 10, 2 поверх",
+            "streetAddress": "вул. Корятовича, 10",
         },
+        "department": [
+            {
+                "@type": "RealEstateAgent",
+                "name": f"DOMINIUM Realty, {o['city']}",
+                "telephone": "+380770032121",
+                "address": {"@type": "PostalAddress", "addressCountry": "UA", "addressRegion": "Закарпатська область",
+                            "addressLocality": o["city"], "streetAddress": f"{o['street']}, {o['room']}"},
+            }
+            for o in OFFICES
+        ],
         "sameAs": [
             "https://t.me/dominium_realty_agency",
             "https://www.facebook.com/DOMINIUM.REALTY.AGENCY",

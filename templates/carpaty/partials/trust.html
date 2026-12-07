@@ -20,10 +20,13 @@
       </ol>
     </article>
     <article class="t-card t-office">
-      <p class="t-k">Офіс агенції</p>
-      <h3 class="d">Хуст, вул. Корятовича, 10</h3>
-      <p class="t-note">2 поверх. Приходьте з документами або просто з питанням.</p>
+      <p class="t-k">Мережа офісів · маршрут в один дотик</p>
+      <h3 class="d">Три офіси на Закарпатті</h3>
+      <ol class="t-offices">{% for o in offices %}
+        <li><b aria-hidden="true">{{ forloop.counter }}</b><div><h4>{{ o.city }}</h4><p>{{ o.street }}<br>{{ o.room }}</p></div>{% include "carpaty/partials/routes.html" with r=o.routes city=o.city %}</li>{% endfor %}
+      </ol>
       <div class="t-acts"><a class="btn sand" href="tel:+380770032121">+38 077 003 21 21</a><a class="btn ghost" href="https://t.me/dominium_realty_agency" rel="noopener" target="_blank">Написати в Telegram</a></div>
     </article>
   </div>
 </section>
+{{ map_offices|json_script:"offices-data" }}
