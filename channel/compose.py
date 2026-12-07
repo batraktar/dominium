@@ -60,3 +60,15 @@ def default_text(prop) -> str:
         parts.append(sentence)
     parts.append(f"📞 {PHONE}")
     return "\n\n".join(parts)[:CAPTION_LIMIT]
+
+
+def article_link(article, campaign: str) -> str:
+    return site_url(f"{article.get_absolute_url()}?utm_source=telegram&utm_medium=channel&utm_campaign={campaign}")
+
+
+def article_text(article) -> str:
+    parts = [f"📰 {article.title.strip()}"]
+    if article.summary:
+        parts.append(article.summary.strip())
+    parts.append(f"📞 {PHONE}")
+    return "\n\n".join(parts)[:CAPTION_LIMIT]

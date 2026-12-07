@@ -1,71 +1,96 @@
-"""Publishing an object in the channel: by the admin's button or automatically.
+"""Publishing in the channel: an object or an article, by the admin's button or by the factory.
 
-Every attempt is written to ChannelPost, so the object page shows what went out and
-the automatic run never posts the same object twice."""
+Every attempt is written to ChannelPost, so the admin sees what went out and the factory
+never posts the same thing twice."""
 import io
 import logging
-from datetime import timedelta
 
-from django.conf import settings
-from django.utils import timezone
+from house.models import Article, Property
+from house.services.crm_import_policy import is_public_property
 
-from house.models import Property
-from house.services.crm_import_policy import is_public_property, public_properties_queryset
-
-from . import telegram_api
-from .compose import CAPTION_LIMIT, default_text, object_link
+from . import telegram_api, telegraph
+from .compose import CAPTION_LIMIT, article_link, article_text, default_text, object_link
 from .models import ChannelPost
 
 logger = logging.getLogger(__name__)
 
 
-def _main_photo_jpeg(prop) -> bytes | None:
-    image = sorted(prop.images.all(), key=lambda i: (not i.is_main, i.sort_order, i.id))
-    if not image or not image[0].image:
+def _jpeg(field_file, label) -> bytes | None:
+    if not field_file:
         return None
     try:
         from PIL import Image
 
-        with image[0].image.open("rb") as f, Image.open(f) as img:
+        with field_file.open("rb") as f, Image.open(f) as img:
             img = img.convert("RGB")
             img.thumbnail((1920, 1920))
             out = io.BytesIO()
             img.save(out, "JPEG", quality=88)
             return out.getvalue()
     except Exception as exc:  # missing file or unreadable picture: the post goes as text
-        logger.warning("Фото об'єкта #%s не прочитано: %s", prop.pk, exc)
+        logger.warning("Фото (%s) не прочитано: %s", label, exc)
         return None
 
 
-def publish(prop: Property, text: str | None = None, *, author=None, auto: bool = False) -> ChannelPost:
-    text = (text or default_text(prop)).strip()[:CAPTION_LIMIT]
-    post = ChannelPost(property=prop, text=text, auto=auto, author=author, channel=telegram_api.channel_id())
-    if not telegram_api.is_configured():
-        post.status, post.error = "failed", "Канал не підключено: немає TELEGRAM_CHANNEL_ID."
-    elif not is_public_property(prop):
-        post.status, post.error = "failed", "Об'єкт не показується на сайті (архів або без мітки «реклама»)."
-    else:
-        campaign = "autopost" if auto else "manual"
-        url = object_link(prop, campaign)
-        buttons = [("Дивитись на сайті", url), ("Залишити заявку", url + "#o-lead")]
-        try:
-            post.message_id = telegram_api.send_post(text, _main_photo_jpeg(prop), buttons)
-            post.status = "sent"
-        except telegram_api.ChannelError as exc:
-            post.status, post.error = "failed", str(exc)[:300]
+def _main_photo(prop):
+    images = sorted(prop.images.all(), key=lambda i: (not i.is_main, i.sort_order, i.id))
+    return images[0].image if images and images[0].image else None
+
+
+def _send(post: ChannelPost, photo: bytes | None, buttons) -> ChannelPost:
+    try:
+        post.message_id = telegram_api.send_post(post.text, photo, buttons)
+        post.status = "sent"
+    except telegram_api.ChannelError as exc:
+        post.status, post.error = "failed", str(exc)[:300]
     post.save()
     return post
 
 
-def autopost_candidates(limit: int):
-    """Public objects added in the last days that never went to the channel."""
-    days = int(getattr(settings, "CHANNEL_AUTOPOST_DAYS", 2) or 2)
-    since = timezone.now() - timedelta(days=days)
-    return (
-        public_properties_queryset()
-        .filter(created_at__gte=since)
-        .exclude(channel_posts__isnull=False)
-        .select_related("property_type", "deal_type")
-        .prefetch_related("images")
-        .order_by("created_at", "id")[:limit]
-    )
+def _new(kind, text, author, auto, slot, **target) -> ChannelPost | None:
+    post = ChannelPost(kind=kind, text=text.strip()[:CAPTION_LIMIT], auto=auto, author=author, slot=slot,
+                       channel=telegram_api.channel_id(), **target)
+    if not telegram_api.is_configured():
+        post.status, post.error = "failed", "Канал не підключено: немає TELEGRAM_CHANNEL_ID."
+        post.save()
+    return post
+
+
+def publish(prop: Property, text: str | None = None, *, author=None, auto=False, slot="") -> ChannelPost:
+    post = _new("object", text or default_text(prop), author, auto, slot, property=prop)
+    if post.pk:
+        return post
+    if not is_public_property(prop):
+        post.status, post.error = "failed", "Об'єкт не показується на сайті (архів або без мітки «реклама»)."
+        post.save()
+        return post
+    url = object_link(prop, "autopost" if auto else "manual")
+    buttons = [("Дивитись на сайті", url), ("Залишити заявку", url + "#o-lead")]
+    return _send(post, _jpeg(_main_photo(prop), f"об'єкт #{prop.pk}"), buttons)
+
+
+def publish_article(article: Article, *, telegraph_page=False, text=None, author=None, auto=False,
+                    slot="") -> ChannelPost:
+    post = _new("article", text or article_text(article), author, auto, slot, article=article)
+    if post.pk:
+        return post
+    if not article.is_published:
+        post.status, post.error = "failed", "Стаття не опублікована на сайті."
+        post.save()
+        return post
+    site = article_link(article, "autopost" if auto else "manual")
+    buttons = [("Читати на сайті", site)]
+    if telegraph_page:
+        try:
+            post.telegraph_url = telegraph.create_page(article, site)
+            buttons = [("Читати в Telegram", post.telegraph_url), ("На сайті", site)]
+        except telegram_api.ChannelError as exc:
+            logger.warning("Telegraph не створив сторінку (%s), шлю посиланням на сайт.", exc)
+    return _send(post, _jpeg(article.cover_image, f"стаття {article.pk}"), buttons)
+
+
+def publish_item(entry: dict, *, author=None, auto=False, slot="") -> ChannelPost:
+    """One entry of picker.queue()."""
+    if entry["kind"] == "article":
+        return publish_article(entry["item"], telegraph_page=entry["telegraph"], author=author, auto=auto, slot=slot)
+    return publish(entry["item"], author=author, auto=auto, slot=slot)

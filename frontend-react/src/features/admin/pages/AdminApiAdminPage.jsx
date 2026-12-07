@@ -7,6 +7,7 @@ import HighlightTab from '../components/HighlightTab.jsx'
 import SettingsTab from '../components/SettingsTab.jsx'
 import ClientsTab from '../components/ClientsTab.jsx'
 import LeadsTab from '../components/leads/LeadsTab.jsx'
+import ChannelTab from '../components/channel/ChannelTab.jsx'
 import ArticlesTab from '../components/ArticlesTab.jsx'
 import SearchConsoleTab from '../components/SearchConsoleTab.jsx'
 import JourneyAnalyticsTab from '../components/JourneyAnalyticsTab.jsx'
@@ -20,8 +21,19 @@ import './admin-shell.css'
 import './admin-carpaty.css'
 import './admin-carpaty-parts.css'
 
+const HEADINGS = {
+  leads: ['Заявки', 'Усі заявки з сайту й дзвінки: статус, менеджер, наступний крок і нагадування в Telegram.'],
+  telegram: ['Telegram-канал', 'Фабрика постів: коли й що публікувати, черга, історія. Об’єкти й статті, частина статей — сторінками Telegraph.'],
+  default: ['Керування об’єктами', 'Єдиний робочий простір для об’єктів, клієнтів, блоку «Топ 3» і CRM-налаштувань.'],
+}
+
 function AdminApiAdminPage({ userName = '' }) {
-  const [activeTab, setActiveTab] = useState('properties')
+  // The open section lives in the address (#telegram), so a reload or a link opens the same one.
+  const [activeTab, setActiveTabState] = useState(() => window.location.hash.slice(1) || 'properties')
+  const setActiveTab = (tab) => {
+    setActiveTabState(tab)
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${tab}`)
+  }
   const { stats, refreshStats } = useAdminDashboard()
   const [editingPropertyId, setEditingPropertyId] = useState(null)
   const [city, setCity] = useState('')
@@ -69,12 +81,8 @@ function AdminApiAdminPage({ userName = '' }) {
         <header className="admin-page__header">
           <div className="admin-page__title-block">
             <span className="admin-page__eyebrow">Адмінка DOMINIUM</span>
-            <h1>{activeTab === 'leads' ? 'Заявки' : 'Керування об’єктами'}</h1>
-            <p>
-              {activeTab === 'leads'
-                ? 'Усі заявки з сайту й дзвінки: статус, менеджер, наступний крок і нагадування в Telegram.'
-                : 'Єдиний робочий простір для об’єктів, клієнтів, блоку «Топ 3» і CRM-налаштувань.'}
-            </p>
+            <h1>{(HEADINGS[activeTab] || HEADINGS.default)[0]}</h1>
+            <p>{(HEADINGS[activeTab] || HEADINGS.default)[1]}</p>
           </div>
 
           <div className="admin-page__actions" aria-label="Швидкі дії">
@@ -105,7 +113,7 @@ function AdminApiAdminPage({ userName = '' }) {
           </div>
         ) : null}
 
-        {activeTab === 'leads' ? null : <StatusFunnel stats={stats} onOpen={openFunnel} />}
+        {['leads', 'telegram'].includes(activeTab) ? null : <StatusFunnel stats={stats} onOpen={openFunnel} />}
 
         <div className="admin-content">
           {activeTab === 'dashboard' && (
@@ -134,6 +142,8 @@ function AdminApiAdminPage({ userName = '' }) {
           )}
 
           {activeTab === 'leads' && <LeadsTab onChange={refreshStats} />}
+
+          {activeTab === 'telegram' && <ChannelTab />}
 
           {activeTab === 'clients' && <ClientsTab />}
 

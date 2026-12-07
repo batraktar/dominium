@@ -1,33 +1,35 @@
-"""Post new objects to the Telegram channel. Run by a timer; does nothing until
-CHANNEL_AUTOPOST=1 and TELEGRAM_CHANNEL_ID are set."""
-import time
-
-from django.conf import settings
+"""The post factory: run by a timer every 10 minutes. Posts one item when a slot of the
+schedule (admin tab «Telegram») is due; does nothing while the factory is off."""
 from django.core.management.base import BaseCommand
 
 from channel import telegram_api
-from channel.publish import autopost_candidates, publish
+from channel.models import ChannelSettings
+from channel.picker import queue
+from channel.publish import publish_item
+from channel.schedule import due_slot
 
 
 class Command(BaseCommand):
-    help = "Публікує нові об'єкти в Telegram-канал (не більше --limit за запуск)."
+    help = "Фабрика постів Telegram-каналу: один пост, коли настав слот розкладу."
 
-    def add_arguments(self, parser):
-        parser.add_argument("--limit", type=int, default=3)
-
-    def handle(self, *args, limit, **options):
-        if not getattr(settings, "CHANNEL_AUTOPOST", False):
-            self.stdout.write("Автопостинг вимкнено (CHANNEL_AUTOPOST).")
+    def handle(self, *args, **options):
+        cfg = ChannelSettings.load()
+        if not cfg.autopost:
+            self.stdout.write("Фабрику вимкнено в адмінці (Telegram → «Працює сама»).")
             return
         if not telegram_api.is_configured():
             self.stdout.write("Канал не підключено (TELEGRAM_CHANNEL_ID).")
             return
-        sent = 0
-        for n, prop in enumerate(autopost_candidates(limit)):
-            if n:
-                time.sleep(3)  # a gap between posts, so the channel is not flooded
-            post = publish(prop, auto=True)
-            sent += post.status == "sent"
-            if post.status != "sent":
-                self.stderr.write(f"#{prop.pk}: {post.error}")
-        self.stdout.write(f"Опубліковано в каналі: {sent}")
+        slot = due_slot(cfg)
+        if not slot:
+            self.stdout.write("Зараз не час публікації.")
+            return
+        items = queue(cfg, 1)
+        if not items:
+            self.stdout.write(f"Слот {slot}: черга порожня.")
+            return
+        post = publish_item(items[0], auto=True, slot=slot)
+        if post.status == "sent":
+            self.stdout.write(f"Слот {slot}: опубліковано ({post.kind}).")
+        else:
+            self.stderr.write(f"Слот {slot}: {post.error}")

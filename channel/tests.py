@@ -1,5 +1,4 @@
 import json
-from datetime import timedelta
 from decimal import Decimal
 from io import StringIO
 from unittest.mock import Mock, patch
@@ -9,7 +8,6 @@ from django.core.cache import cache
 from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
-from django.utils import timezone
 
 from house.models import DealType, Property, PropertyType
 
@@ -117,38 +115,6 @@ class ChannelPostTest(TestCase):
     def test_not_configured(self, post):
         self.assertFalse(self.admin.get(self.url).json()["configured"])
         self.admin.post(self.url, "{}", content_type="application/json")
-        post.assert_not_called()
-
-
-@override_settings(**ON, CHANNEL_AUTOPOST=True, CHANNEL_AUTOPOST_DAYS=2)
-class AutopostTest(TestCase):
-    def setUp(self):
-        cache.clear()
-        self.new = [_prop(title=f"Новий {n}") for n in range(4)]
-        old = _prop(title="Старий")
-        Property.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=5))
-        _prop(title="Архів", is_archived=True)
-
-    def _run(self):
-        with patch("channel.management.commands.channel_autopost.time.sleep"):
-            call_command("channel_autopost", "--limit", "3", stdout=StringIO(), stderr=StringIO())
-
-    @patch(SEND)
-    def test_posts_new_once_with_limit(self, post):
-        post.return_value = _tg_ok()
-        self._run()
-        self.assertEqual(post.call_count, 3)
-        self._run()
-        self.assertEqual(post.call_count, 4)
-        self._run()
-        self.assertEqual(post.call_count, 4)  # nothing new, old and archived objects never go out
-        self.assertEqual(set(ChannelPost.objects.values_list("property_id", flat=True)), {p.pk for p in self.new})
-        self.assertTrue(all(ChannelPost.objects.values_list("auto", flat=True)))
-
-    @override_settings(CHANNEL_AUTOPOST=False)
-    @patch(SEND)
-    def test_off_by_default(self, post):
-        self._run()
         post.assert_not_called()
 
 

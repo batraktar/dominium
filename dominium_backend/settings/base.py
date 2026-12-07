@@ -356,8 +356,6 @@ for item in raw_chat_ids:
 
 # Telegram channel of the agency: "@name" or "-100…"; the bot must be its admin.
 TELEGRAM_CHANNEL_ID = os.getenv("TELEGRAM_CHANNEL_ID", "").strip()
-CHANNEL_AUTOPOST = env_bool("CHANNEL_AUTOPOST", False)
-CHANNEL_AUTOPOST_DAYS = env_int("CHANNEL_AUTOPOST_DAYS", 2) or 2
 
 
 # Default timeout (seconds) for outbound HTTP requests made by the project.
