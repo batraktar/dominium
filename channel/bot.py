@@ -99,7 +99,12 @@ def take_phone(chat: BotChat, phone: str) -> None:
     team.rename(chat)
     say(chat.chat_id, f"Дякуємо! Заявку прийнято, менеджер зателефонує найближчим часом. "
                       f"Можна й далі писати сюди.\n\nЯкщо зручніше самим: 📞 {PHONE}", {"remove_keyboard": True})
-    say(chat.chat_id, "Поки чекаєте, можна подивитися інші об'єкти:", SITE)
+    if prop:
+        from .showing import offer_days  # showing imports team, which this module already loads
+
+        offer_days(chat)
+    else:
+        say(chat.chat_id, "Поки чекаєте, можна подивитися інші об'єкти:", SITE)
 
 
 def from_client(chat: BotChat, message: dict) -> None:

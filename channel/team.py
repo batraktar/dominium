@@ -73,9 +73,15 @@ def ensure_topic(chat: BotChat, reason: str) -> bool:
             return False
         chat.topic_id = topic["message_thread_id"]
         chat.save(update_fields=["topic_id", "updated_at"])
-        post(chat, f"{reason}\n\n{card(chat)}\n\n{HELP}")
+        post(chat, f"{reason}\n\n{card(chat)}\n\n{HELP}", _buttons())
         return True
-    return post(chat, f"{reason}\n\n{card(chat)}")
+    return post(chat, f"{reason}\n\n{card(chat)}", _buttons())
+
+
+def _buttons() -> dict:
+    from .team_buttons import KB  # team_buttons imports this module
+
+    return KB
 
 
 def rename(chat: BotChat) -> None:
