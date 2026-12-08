@@ -20,7 +20,9 @@ BUDGET = {"s": [(0, 30000, "до 30 000 $"), (30000, 60000, "30-60 тис. $"), 
           "r": [(0, 300, "до 300 $/міс"), (300, 500, "300-500 $/міс"), (500, 1000, "500-1000 $/міс"),
                 (1000, None, "від 1000 $/міс")]}
 ANY = "Будь-який"
-START = {"inline_keyboard": [[{"text": "🔎 Підібрати об'єкт", "callback_data": "pk:go"}]]}
+START = {"inline_keyboard": [[{"text": "🔎 Підібрати об'єкт", "callback_data": "pk:go"}],
+                             [{"text": "🗺 Карта і пошук", "web_app": {
+                                 "url": site_url("/search/?utm_source=telegram&utm_medium=miniapp&utm_campaign=start")}}]]}
 
 
 def _kb(rows) -> dict:

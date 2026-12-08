@@ -9,6 +9,9 @@ from channel.compose import site_url
 from channel.telegram_api import ChannelError
 
 
+MINI_APP = site_url("/search/?utm_source=telegram&utm_medium=miniapp&utm_campaign=menu")
+
+
 class Command(BaseCommand):
     help = "Вебхук клієнтського бота і команда /start."
 
@@ -18,8 +21,13 @@ class Command(BaseCommand):
             raise CommandError("Немає TELEGRAM_WEBHOOK_SECRET (мінімум 20 символів) у .env.")
         steps = [
             ("setWebhook", {"url": site_url("/api/telegram/webhook/"), "secret_token": secret,
-                            "allowed_updates": ["message", "my_chat_member"], "drop_pending_updates": True}),
-            ("setMyCommands", {"commands": [{"command": "start", "description": "Почати / залишити заявку"}]}),
+                            "allowed_updates": ["message", "my_chat_member", "callback_query"],
+                            "drop_pending_updates": True}),
+            ("setMyCommands", {"commands": [{"command": "start", "description": "Почати / залишити заявку"},
+                                            {"command": "pick", "description": "Підібрати об'єкт кнопками"},
+                                            {"command": "stop", "description": "Вимкнути сповіщення про нові"}]}),
+            ("setChatMenuButton", {"menu_button": {"type": "web_app", "text": "Пошук",
+                                                   "web_app": {"url": MINI_APP}}}),
         ]
         for method, data in steps:
             try:

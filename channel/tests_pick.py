@@ -98,3 +98,14 @@ class NewObjectsTest(TestCase):
         cache.clear()
         call_command("bot_new_objects", stdout=open("/dev/null", "w"))
         self.assertNotIn("Новий будинок", str(call.call_args_list))
+
+
+@override_settings(**ON)
+class SetupTest(TestCase):
+    @patch(CALL, return_value={"url": "https://dominium.com.ua/api/telegram/webhook/"})
+    def test_webhook_gets_buttons_and_menu_opens_search(self, call):
+        from django.core.management import call_command
+        call_command("channel_bot_setup", stdout=open("/dev/null", "w"))
+        sent = {c.args[0]: c.args[1] for c in call.call_args_list}
+        self.assertIn("callback_query", sent["setWebhook"]["allowed_updates"])
+        self.assertTrue(sent["setChatMenuButton"]["menu_button"]["web_app"]["url"].startswith("https://dominium.com.ua/search/"))
