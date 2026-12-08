@@ -71,3 +71,30 @@ class PickTest(TestCase):
         self.assertEqual(len(matches(rows, {"d": "r", "k": "f", "lo": 300, "hi": 500})), 1)
         self.assertEqual(len(matches(rows, {"d": "s"})), 0)
         self.assertEqual(len(matches(rows, {"d": "r", "k": "a", "rm": "a"})), 1)
+
+
+@override_settings(**ON, CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
+class NewObjectsTest(TestCase):
+    @patch(CALL, return_value={"message_id": 1})
+    def test_only_new_matching_objects_once(self, call):
+        from datetime import timedelta
+
+        from django.core.management import call_command
+        from django.utils import timezone
+        cache.clear()
+        sale, house = DealType.objects.create(name="Продаж"), PropertyType.objects.create(name="Будинок", slug="b")
+        old = Property.objects.create(title="Старий будинок", address="Хуст, Миру 1", price=Decimal("40000"), area=80,
+                                      rooms=3, deal_type=sale, property_type=house)
+        Property.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=3))
+        BotChat.objects.create(chat_id=555, pick={"d": "s", "k": "h", "subscribed": True,
+                                                  "at": (timezone.now() - timedelta(days=1)).isoformat()})
+        Property.objects.create(title="Новий будинок", address="Хуст, Миру 5", price=Decimal("50000"), area=90,
+                                rooms=3, deal_type=sale, property_type=house)
+        call_command("bot_new_objects", stdout=open("/dev/null", "w"))
+        text = str(call.call_args_list)
+        self.assertIn("Новий будинок", text)
+        self.assertNotIn("Старий будинок", text)
+        call.reset_mock()
+        cache.clear()
+        call_command("bot_new_objects", stdout=open("/dev/null", "w"))
+        self.assertNotIn("Новий будинок", str(call.call_args_list))
