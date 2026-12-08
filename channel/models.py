@@ -124,6 +124,7 @@ class BotChat(models.Model):
     lead = models.ForeignKey("crm.Lead", on_delete=models.SET_NULL, null=True, blank=True, related_name="bot_chats")
     topic_id = models.BigIntegerField(null=True, blank=True, help_text="Гілка клієнта в групі менеджерів.")
     asked_phone = models.BooleanField(default=False)
+    pick = models.JSONField(default=dict, blank=True, help_text="Відповіді підбору: угода, тип, місто, кімнати, бюджет, підписка.")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

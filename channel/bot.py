@@ -12,7 +12,7 @@ from crm.telegram import send_to_managers
 from house.models import Property
 from house.services.crm_import_policy import public_properties_queryset
 
-from . import client_api, team
+from . import client_api, pick, team
 from .compose import PHONE, _price, object_link, plain, site_url
 from .models import BotChat
 
@@ -64,6 +64,7 @@ def start(chat: BotChat, payload: str) -> None:
         text = ("Вітаємо! Це DOMINIUM, нерухомість Закарпаття.\n\nНапишіть, що шукаєте, або натисніть "
                 "«Надіслати номер»: менеджер зателефонує і підбере варіанти.")
     say(chat.chat_id, text, SHARE)
+    say(chat.chat_id, "Або підберіть варіанти самі: 4 питання кнопками, і бот покаже об'єкти з фото.", pick.START)
     team.ensure_topic(chat, "🆕 Клієнт відкрив бота" + (" з поста в каналі" if prop else ""))
 
 
@@ -120,6 +121,10 @@ def from_client(chat: BotChat, message: dict) -> None:
 
 
 def handle(update: dict) -> None:
+    if update.get("callback_query"):
+        from .bot_buttons import handle_callback
+        handle_callback(update["callback_query"])
+        return
     if update.get("my_chat_member"):
         team.seen_group(update)
         return
@@ -138,6 +143,13 @@ def handle(update: dict) -> None:
     contact = message.get("contact")
     if text.startswith("/start"):
         start(chat, text[6:].strip())
+    elif text.startswith("/pick"):
+        chat.save()
+        pick.ask_deal(chat, 0)
+    elif text.startswith("/stop"):
+        chat.pick = {**(chat.pick or {}), "subscribed": False}
+        chat.save()
+        say(chat.chat_id, "Підписку вимкнено. Увімкнути знову: /pick і кнопка «Повідомляти про нові».")
     elif contact and contact.get("phone_number"):
         take_phone(chat, _phone(contact["phone_number"]) or contact["phone_number"])
     elif _phone(text) and len(re.sub(r"\d", "", text)) <= 6:
