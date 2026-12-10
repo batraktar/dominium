@@ -363,6 +363,8 @@ for item in raw_chat_ids:
 TELEGRAM_CHANNEL_ID = os.getenv("TELEGRAM_CHANNEL_ID", "").strip()
 TELEGRAM_CLIENT_BOT_TOKEN = os.getenv("TELEGRAM_CLIENT_BOT_TOKEN", "").strip()
 TELEGRAM_CLIENT_BOT_USERNAME = os.getenv("TELEGRAM_CLIENT_BOT_USERNAME", "").strip()
+# IndexNow (Bing, Yandex, Seznam, Naver): the key is public by design, served at /<key>.txt.
+INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "").strip()
 TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
 
 

@@ -597,8 +597,16 @@ def property_detail_spa(request, slug):
             canonical_url=canonical_url,
             og_image=og_image,
         ),
-        carpaty=("carpaty/object.html", {"carpaty_obj": _carpaty_object(property_obj)}),
+        carpaty=(
+            "carpaty/object.html",
+            {"carpaty_obj": _carpaty_object(property_obj), "client_bot": _client_bot()},
+        ),
     )
+
+
+def _client_bot() -> str:
+    """The client bot username: the object card opens it with /start p<id>."""
+    return str(getattr(settings, "TELEGRAM_CLIENT_BOT_USERNAME", "") or "").strip().lstrip("@")
 
 
 def _carpaty_object(property_obj) -> dict:

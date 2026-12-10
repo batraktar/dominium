@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.shortcuts import render
 from django.templatetags.static import static as static_url
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.views.generic import RedirectView
 
 from dominium_backend.sitemaps import (
@@ -22,6 +22,7 @@ from dominium_backend.views import public as public_views
 from dominium_backend.views import journey as journey_views
 from dominium_backend.views import security as security_views
 from dominium_backend.views import seo as seo_views
+from dominium_backend.views import indexnow as indexnow_views
 from dominium_backend.views import legal as legal_views
 from dominium_backend.views import site_data as site_data_views
 from dominium_backend.views import spa as spa_views
@@ -176,6 +177,7 @@ urlpatterns = [
     path("cookies/", legal_views.cookies_view, name="legal_cookies"),
     path("terms/", legal_views.terms_view, name="legal_terms"),
     path("robots.txt", seo_views.robots_txt, name="robots_txt"),
+    re_path(r"^(?P<key>[a-f0-9]{32})\.txt$", indexnow_views.key_file, name="indexnow_key"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
     path("sitemap-images.xml", seo_views.image_sitemap, name="sitemap_images"),
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
