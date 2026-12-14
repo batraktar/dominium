@@ -12,7 +12,7 @@
 .r-labels button.off{opacity:0;pointer-events:none}
 .r-land{position:absolute;left:0;top:0;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(231,224,206,.42);white-space:nowrap;pointer-events:none;transition:opacity .3s}
 .r-land.off,.relief.focus .r-land{opacity:0}
-.relief[data-look=topo] .r-land,.relief[data-look=clay] .r-land{color:rgba(243,239,228,.55);text-shadow:0 1px 6px rgba(4,20,22,.6)}
+.relief[data-look=topo] .r-land{color:rgba(243,239,228,.55);text-shadow:0 1px 6px rgba(4,20,22,.6)}
 .relief.focus .r-labels button:not(.act){opacity:0;pointer-events:none}
 .b-over,.b-hero::after{transition:opacity .4s}
 .b-hero:has(.relief.focus) .b-over,.b-hero:has(.relief.focus)::after{opacity:0!important;pointer-events:none}
