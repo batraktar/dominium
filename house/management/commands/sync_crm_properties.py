@@ -43,6 +43,11 @@ REALTY_TYPE_MAP = {
     "1": "Квартира",
     "2": "Кімната",
     "3": "Будинок",
+    "4": "Квартира",  # апартаменти
+    "5": "Будинок",  # вілла, котедж
+    "6": "Квартира",  # пентхаус
+    "7": "Будинок",  # таунхаус
+    "8": "Будинок",  # дуплекс
     "10": "Офіс",
     "11": "Торгівельна площа",
     "12": "Складське приміщення",
@@ -50,14 +55,20 @@ REALTY_TYPE_MAP = {
     "14": "Об'єкт сфери харчування",
     "15": "Об'єкт сфери обслуговування",
     "16": "Інший об'єкт",
+    "17": "Інший об'єкт",  # база відпочинку
+    "18": "Комерційна нерухомість",  # магазин, приміщення під комерцію
     "19": "Комерційна нерухомість",
     "20": "Земля під інд. будівництво",
     "21": "Земля під сад, город",
     "22": "Земля сільгосппризначення",
     "23": "Земля комерційного призначення",
+    "30": "Об'єкт сфери обслуговування",  # СТО
+    "32": "Об'єкт сфери обслуговування",  # автомийка
+    "33": "Інший об'єкт",  # гараж
 }
 
-COMMERCIAL_REALTY_TYPE_IDS = {"10", "11", "12", "13", "14", "15", "16", "19", "23"}
+# the site shows sales and monthly rent; everything tagged in the CRM goes live (owner, 14.12)
+SUPPORTED_DEAL_IDS = {"1", "2"}
 
 CITY_NAME_MAP = KNOWN_CITY_NAMES
 
@@ -172,11 +183,7 @@ def _extract_crm_images(item: dict) -> list[str]:
 
 def _should_import(item: dict, required_tag: str | None = None) -> bool:
     deal_id = str(item.get("deal") or "")
-    realty_type_id = str(item.get("realty_type") or "")
-    supported = deal_id == "1" or (
-        deal_id == "2" and realty_type_id in COMMERCIAL_REALTY_TYPE_IDS
-    )
-    return supported and has_crm_import_tag(item, required_tag)
+    return deal_id in SUPPORTED_DEAL_IDS and has_crm_import_tag(item, required_tag)
 
 
 def _prepare_images(crm_id: int, image_urls: list[str]) -> list[ContentFile]:

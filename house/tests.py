@@ -711,11 +711,11 @@ class RealtsoftSyncTest(TestCase):
         media_settings.enable()
         self.addCleanup(media_settings.disable)
 
-    def test_imports_sales_and_only_commercial_rentals(self):
+    def test_imports_every_tagged_sale_and_monthly_rent(self):
         advertised = {"tags_cache": "Пульч Ярослава, реклама"}
         self.assertTrue(_should_import({"deal": 1, "realty_type": 1, **advertised}))
         self.assertTrue(_should_import({"deal": 2, "realty_type": 10, **advertised}))
-        self.assertFalse(_should_import({"deal": 2, "realty_type": 1, **advertised}))
+        self.assertTrue(_should_import({"deal": 2, "realty_type": 1, **advertised}))
         self.assertFalse(_should_import({"deal": 3, "realty_type": 10, **advertised}))
         self.assertFalse(_should_import({"deal": 1, "realty_type": 1, "tags_cache": "інше"}))
 

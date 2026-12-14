@@ -1,6 +1,7 @@
 """The site must show what the CRM shows: late tags, new prices and closed objects."""
 from datetime import datetime, timezone
 from io import StringIO
+from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
 from django.core.files.base import ContentFile
@@ -21,6 +22,11 @@ def item(i, tag="реклама", **extra):
 
 @override_settings(REALTSOFT_SYNC_ENABLED=True)
 class ReconcileTests(TestCase):
+    def setUp(self):
+        media = TemporaryDirectory()
+        self.addCleanup(media.cleanup)
+        self.enterContext(override_settings(MEDIA_ROOT=media.name))
+
     def sync(self, *passes, **options):
         """Each pass is one full reading of the CRM list, ten objects a page."""
         calls, state = list(passes), {"n": -1}
@@ -79,6 +85,12 @@ class ReconcileTests(TestCase):
         self.sync([item(i) for i in range(20, 2, -1)], max_pages=1)
         self.sync([item(i) for i in range(20, 2, -1)], new_only=True)
         self.assertEqual(len(self.public()), 20)
+
+    def test_housing_rent_and_rare_types_are_published(self):
+        self.sync([item(4, deal="2", realty_type="1"), item(3, deal="2", realty_type="7"), item(2, realty_type="33"), item(1, realty_type="6")])
+        self.assertEqual(self.public(), {1, 2, 3, 4})
+        kinds = dict(Property.objects.values_list("external_id", "property_type__name"))
+        self.assertEqual(kinds, {"4": "Квартира", "3": "Будинок", "2": "Інший об'єкт", "1": "Квартира"})
 
     def test_dry_run_changes_nothing(self):
         self.sync([item(i) for i in range(10, 0, -1)])
