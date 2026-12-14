@@ -4,6 +4,10 @@ Base Django settings shared across environments.
 
 from __future__ import annotations
 
+import atexit
+import shutil
+import sys
+import tempfile
 import os
 from pathlib import Path
 from typing import Iterable, List
@@ -263,6 +267,9 @@ STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+if sys.argv[1:2] == ["test"]:  # test uploads never land among real photos
+    MEDIA_ROOT = Path(tempfile.mkdtemp(prefix="dominium-test-media-"))
+    atexit.register(shutil.rmtree, MEDIA_ROOT, ignore_errors=True)
 
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
