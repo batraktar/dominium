@@ -5,7 +5,7 @@ export function mountGallery(node, imgs, alt) {
   node.innerHTML = imgs.slice(0, 5).map((src, i) => `<button class="g-i g-${i}" type="button" data-i="${i}" aria-label="Фото ${i + 1} з ${imgs.length}">
     <img src="${src}" alt="${i ? '' : alt}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async">
     ${i === 4 && more > 0 ? `<span class="g-more">+${more} фото</span>` : ''}</button>`).join('')
-    + `<button class="g-all" type="button" data-i="0">Усі ${imgs.length} фото</button>`;
+    + `<button class="g-all" type="button" data-i="0">${imgs.length > 1 ? `Усі ${imgs.length} фото` : "Відкрити фото"}</button>`;
   node.classList.add(`g-n${Math.min(5, imgs.length)}`);
 
   const box = document.createElement('div');
