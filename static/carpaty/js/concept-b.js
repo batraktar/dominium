@@ -41,9 +41,9 @@ near($('b-map'), async (n) => {
   const objects = await load('objects');
   const api = await mountRealMap(n, { objects, relief: innerWidth > 700, coop: true });
   addOffices(api.map, readOffices());
-  // deal filter above the map with real counts
+  // deal filter above the map; the counts are the same as in the search, also for the few objects without a map point
   const bar = $('b-map-f');
-  const count = (d) => objects.filter((o) => o.lat && (!d || o.d === d)).length;
+  const count = (d) => objects.filter((o) => !d || o.d === d).length;
   bar.innerHTML = [['', 'Усі'], ['Продаж', 'Продаж'], ['Оренда', 'Оренда']]
     .map(([d, t], i) => `<button class="chip" type="button" data-d="${d}" aria-pressed="${!i}">${t} · ${count(d)}</button>`).join('');
   bar.addEventListener('click', (e) => {

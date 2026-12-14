@@ -1,8 +1,9 @@
 // Filter panel: deal, settlement, type, rooms, and a price range drawn over a histogram of real prices.
+import { num } from '../core.js';
 import { KINDS, SORTS, baseMatch } from './state.js';
 
 const BINS = 24;
-const short = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)} млн $` : v >= 1e3 ? `${Math.round(v / 1e3)} тис. $` : `${Math.round(v)} $`);
+const digits = (v) => +String(v).replace(/\D/g, '') || 0;
 
 export function mountFilters(node, objects, s, onChange) {
   const cities = [...objects.reduce((m, o) => m.set(o.city, (m.get(o.city) || 0) + 1), new Map())]
@@ -12,8 +13,9 @@ export function mountFilters(node, objects, s, onChange) {
     <label class="s-f"><span>Населений пункт</span><select name="city"><option value="">Усе Закарпаття</option>
       ${cities.map(([c, n]) => `<option value="${c}">${c} · ${n}</option>`).join('')}</select></label>
     <div class="f-grp"><span class="f-l">Тип</span><div class="chips" data-g="kind">${KINDS.map(([v, t]) => `<button class="chip" data-v="${v}">${t}</button>`).join('')}</div></div>
-    <div class="f-grp"><span class="f-l">Кімнат від</span><div class="chips" data-g="rooms">${[0, 1, 2, 3, 4].map((v) => `<button class="chip" data-v="${v}">${v ? `${v}+` : 'Будь-скільки'}</button>`).join('')}</div></div>
-    <div class="f-grp f-price"><span class="f-l">Ціна <b class="f-pr"></b></span>
+    <div class="f-grp f-rooms"><span class="f-l">Кімнат від</span><div class="chips" data-g="rooms">${[0, 1, 2, 3, 4].map((v) => `<button class="chip" data-v="${v}">${v ? `${v}+` : 'Будь-скільки'}</button>`).join('')}</div></div>
+    <div class="f-grp f-price"><span class="f-l">Ціна, $</span>
+      <div class="f-sum"><label><span>від</span><input name="pmin" inputmode="numeric" autocomplete="off" placeholder="будь-яка"></label><label><span>до</span><input name="pmax" inputmode="numeric" autocomplete="off" placeholder="будь-яка"></label></div>
       <div class="f-hist" aria-hidden="true"></div>
       <div class="f-range"><input type="range" name="lo" min="0" max="${BINS}" step="1" aria-label="Мінімальна ціна">
         <input type="range" name="hi" min="0" max="${BINS}" step="1" aria-label="Максимальна ціна"></div></div>
@@ -27,11 +29,14 @@ export function mountFilters(node, objects, s, onChange) {
     const lo = Math.log(Math.max(1, Math.min(...ps))), hi = Math.log(Math.max(...ps));
     edges = Array.from({ length: BINS + 1 }, (_, i) => Math.exp(lo + ((hi - lo) * i) / BINS));
   };
-  const idx = (v, def) => (v ? edges.findIndex((e) => e >= v - 0.5) : def);
+  const idx = (v, def) => { if (!v) return def; const i = edges.findIndex((e) => e >= v - 0.5); return i < 0 ? BINS : i; };
+  const sum = { pmin: node.querySelector('[name=pmin]'), pmax: node.querySelector('[name=pmax]') };
   const lo = node.querySelector('[name=lo]'), hi = node.querySelector('[name=hi]');
 
   const paint = () => {
     node.querySelectorAll('.f-deal button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.deal === s.deal));
+    node.querySelector('.f-rooms').hidden = s.kind === 'land'; // land has no rooms
+    node.querySelector('[name=sort] [value=ppm]').textContent = s.kind === 'land' ? 'Найдешевша сотка' : 'Найдешевший м²';
     node.querySelector('[name=city]').value = s.city;
     node.querySelector('[name=sort]').value = s.sort;
     node.querySelectorAll('[data-g] .chip').forEach((b) => b.setAttribute('aria-pressed', String(s[b.parentNode.dataset.g] || (b.parentNode.dataset.g === 'rooms' ? 0 : '')) === b.dataset.v));
@@ -40,7 +45,7 @@ export function mountFilters(node, objects, s, onChange) {
     const counts = edges.slice(0, -1).map((e, i) => base.filter((p) => p >= e && (i === BINS - 1 ? p <= edges[BINS] + 1 : p < edges[i + 1])).length);
     const top = Math.max(1, ...counts);
     node.querySelector('.f-hist').innerHTML = counts.map((c, i) => `<i class="${i >= +lo.value && i < +hi.value ? 'in' : ''}" style="--h:${c ? Math.max(6, (c / top) * 100) : 0}%"></i>`).join('');
-    node.querySelector('.f-pr').textContent = `${short(edges[+lo.value])} — ${short(edges[+hi.value])}`;
+    for (const k of ['pmin', 'pmax']) sum[k].value = s[k] ? num(s[k]) : '';
   };
   const set = (patch) => { Object.assign(s, patch); paint(); onChange(); };
 
@@ -48,16 +53,30 @@ export function mountFilters(node, objects, s, onChange) {
     const deal = e.target.closest('[data-deal]');
     if (deal) { Object.assign(s, { deal: deal.dataset.deal, pmin: 0, pmax: 0 }); scale(); paint(); onChange(); return; }
     const chip = e.target.closest('[data-g] .chip');
-    if (chip) { const g = chip.parentNode.dataset.g; set({ [g]: g === 'rooms' ? +chip.dataset.v : chip.dataset.v }); return; }
+    if (chip) { const g = chip.parentNode.dataset.g, v = chip.dataset.v; set(g === 'rooms' ? { rooms: +v } : { [g]: v, ...(v === 'land' && { rooms: 0 }) }); return; }
     if (e.target.closest('.f-reset')) set({ city: '', kind: '', rooms: 0, pmin: 0, pmax: 0, sort: 'new' });
   });
   node.querySelector('[name=city]').addEventListener('change', (e) => set({ city: e.target.value }));
   node.querySelector('[name=sort]').addEventListener('change', (e) => set({ sort: e.target.value }));
-  const range = () => {
-    if (+lo.value >= +hi.value) { if (document.activeElement === lo) lo.value = +hi.value - 1; else hi.value = +lo.value + 1; }
-    set({ pmin: +lo.value ? Math.floor(edges[+lo.value]) : 0, pmax: +hi.value < BINS ? Math.ceil(edges[+hi.value]) : 0 });
+  // a dragged handle changes only its own bound, so an exact sum typed for the other one stays
+  lo.addEventListener('input', () => {
+    if (+lo.value >= +hi.value) lo.value = +hi.value - 1;
+    set({ pmin: +lo.value > 0 ? Math.floor(edges[+lo.value]) : 0 });
+  });
+  hi.addEventListener('input', () => {
+    if (+hi.value <= +lo.value) hi.value = +lo.value + 1;
+    set({ pmax: +hi.value < BINS ? Math.ceil(edges[+hi.value]) : 0 });
+  });
+  // a typed sum applies when the field is left or Enter is pressed, never in the middle of a number
+  const typed = () => {
+    let a = digits(sum.pmin.value), b = digits(sum.pmax.value);
+    if (a && b && a > b) [a, b] = [b, a];
+    if (a !== s.pmin || b !== s.pmax) set({ pmin: a, pmax: b }); else paint();
   };
-  lo.addEventListener('input', range); hi.addEventListener('input', range);
+  for (const i of Object.values(sum)) {
+    i.addEventListener('change', typed);
+    i.addEventListener('keydown', (e) => { if (e.key === 'Enter') i.blur(); });
+  }
   scale(); paint();
   return { paint };
 }

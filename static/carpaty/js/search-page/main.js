@@ -16,17 +16,21 @@ const update = (fit = true) => {
   writeState(s);
   const { list } = apply(objects, s);
   $('s-count').textContent = `${num(list.length)} ${objWord(list.length)}`;
+  $('s-apply').textContent = list.length ? `Показати ${num(list.length)} ${objWord(list.length)}` : 'Нічого не знайдено';
   const deal = s.deal === 'rent' ? 'оренда' : 'продаж';
   $('s-title').textContent = s.city ? `${s.city}: ${deal}` : `${deal[0].toUpperCase()}${deal.slice(1)} на Закарпатті`;
   results.set(list, '<button class="btn sand" type="button" data-reset>Скинути фільтри</button>');
   map?.setObjects(list, fit);
 };
 const filters = mountFilters($('s-filters'), objects, s, () => update());
-$('s-results').addEventListener('click', (e) => { if (e.target.closest('[data-reset]')) document.querySelector('.f-reset').click(); });
+document.addEventListener('click', (e) => { if (e.target.closest('[data-reset]')) document.querySelector('.f-reset').click(); });
 
 // phone: filters slide in from the bottom, the map is a toggle
+const closeFilters = () => document.body.classList.remove('f-open');
 $('s-open').addEventListener('click', () => document.body.classList.add('f-open'));
-$('s-close').addEventListener('click', () => document.body.classList.remove('f-open'));
+for (const k of ['s-close', 's-shade']) $(k).addEventListener('click', closeFilters);
+$('s-apply').addEventListener('click', () => { closeFilters(); scrollTo({ top: 0 }); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFilters(); });
 $('s-view').addEventListener('click', (e) => {
   const on = document.body.classList.toggle('map-view');
   e.currentTarget.textContent = on ? 'Список' : 'Мапа';

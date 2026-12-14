@@ -1,6 +1,7 @@
 // Real clustered map of DOMINIUM objects. Clusters zoom in on tap, an object opens a small card,
 // a settlement name opens the search for that settlement.
 import { usd, num } from '../core.js';
+import { areaText } from '../area.js';
 import { brandStyle } from './style.js';
 import { addOblast, OBLAST } from './oblast.js';
 import { searchUrl as routeSearch, objUrl, asset } from '../routes.js';
@@ -42,7 +43,7 @@ export function cardHTML(o) {
   return `<a class="rm-pop" href="${objectUrl(o)}"><img src="${o.img}" alt="" loading="lazy">
     <span class="rm-k">${o.d === 'Оренда' ? 'Оренда' : 'Продаж'} · ${o.k || "Об'єкт"}</span>
     <b>${usd(o.p)}${o.d === 'Оренда' ? ' / міс' : ''}</b>
-    <span class="rm-a">${o.a}${o.m ? ` · ${num(o.m)} м²` : ''}</span><span class="rm-go">Детальніше →</span></a>`;
+    <span class="rm-a">${o.a}${o.m ? ` · ${areaText(o)}` : ''}</span><span class="rm-go">Детальніше →</span></a>`;
 }
 
 // The home page does not block on maplibre (171 KB): it is fetched when the map is about to be seen.

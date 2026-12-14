@@ -1,13 +1,16 @@
 // Search state: read from and written to the URL, so a search can be shared and the back button works.
+import { pricePerM2 } from '../area.js';
+
 export const KINDS = [['', 'Будь-що'], ['house', 'Будинок'], ['flat', 'Квартира'], ['land', 'Земля'], ['biz', 'Комерція']];
 export const kindOf = (k) => (k === 'Будинок' ? 'house' : k === 'Квартира' ? 'flat' : (k || '').startsWith('Земля') ? 'land' : 'biz');
 export const SORTS = [['new', 'Спершу нові'], ['cheap', 'Спершу дешевші'], ['dear', 'Спершу дорожчі'], ['ppm', 'Найдешевший м²']];
 
 export function readState() {
   const q = new URLSearchParams(location.search);
+  const kind = q.get('kind') || '';
   return {
-    deal: q.get('deal') === 'rent' ? 'rent' : 'sale', city: q.get('city') || document.body.dataset.city || '', kind: q.get('kind') || '',
-    pmin: +q.get('pmin') || 0, pmax: +q.get('pmax') || 0, rooms: +q.get('rooms') || 0, sort: q.get('sort') || 'new',
+    deal: q.get('deal') === 'rent' ? 'rent' : 'sale', city: q.get('city') || document.body.dataset.city || '', kind,
+    pmin: +q.get('pmin') || 0, pmax: +q.get('pmax') || 0, rooms: kind === 'land' ? 0 : +q.get('rooms') || 0, sort: q.get('sort') || 'new',
   };
 }
 
@@ -29,8 +32,7 @@ export const baseMatch = (s) => (o) => (s.deal === 'rent' ? o.d === 'Оренд�
 export function apply(objects, s) {
   const base = objects.filter(baseMatch(s));
   const list = base.filter((o) => (!s.pmin || o.p >= s.pmin) && (!s.pmax || o.p <= s.pmax));
-  const ppm = (o) => (o.m ? o.p / o.m : Infinity);
-  const by = { new: (a, b) => (b.c > a.c ? 1 : -1), cheap: (a, b) => a.p - b.p, dear: (a, b) => b.p - a.p, ppm: (a, b) => ppm(a) - ppm(b) };
+  const by = { new: (a, b) => (b.c > a.c ? 1 : -1), cheap: (a, b) => a.p - b.p, dear: (a, b) => b.p - a.p, ppm: (a, b) => pricePerM2(a) - pricePerM2(b) };
   list.sort(by[s.sort] || by.new);
   return { base, list };
 }

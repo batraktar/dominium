@@ -5,9 +5,11 @@
 {% block nav_search %} aria-current="page"{% endblock %}
 {% block content %}
 <main class="s-wrap">
-  <aside class="s-side" aria-label="Фільтри">
+  <div class="s-shade" id="s-shade"></div>
+  <aside class="s-side" aria-label="Фільтри" data-snow="off">
     <div class="f-head"><h2 class="d">Фільтри</h2><button id="s-close" class="f-x" type="button" aria-label="Закрити фільтри">×</button></div>
     <div id="s-filters" class="s-filters"></div>
+    <div class="f-actions"><button class="btn ghost" type="button" data-reset>Скинути</button><button id="s-apply" class="btn sand" type="button">Показати</button></div>
   </aside>
   <section class="s-main" aria-live="polite">
     <div class="s-head">
