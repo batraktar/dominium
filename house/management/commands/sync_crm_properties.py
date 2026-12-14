@@ -27,6 +27,7 @@ from house.services.realtsoft_client import (
     is_realtsoft_sync_enabled,
 )
 from house.services.crm_import_policy import get_crm_import_tag, has_crm_import_tag
+from house.services.crm_reconcile import archive_missing, crm_created_at
 from house.services.crm_locality import (
     KNOWN_CITY_NAMES,
     clean_coordinates,
@@ -418,15 +419,15 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.HTTP_INFO("Починаю sync з Realtsoft CRM..."))
 
-        known_through_id = 0
+        known_through_id = (
+            ExternalProperty.objects.filter(source="realtsoft")
+            .order_by("-crm_property_id")
+            .values_list("crm_property_id", flat=True)
+            .first()
+            or 0
+        )
+        self._known_through_id = known_through_id
         if new_only:
-            known_through_id = (
-                ExternalProperty.objects.filter(source="realtsoft")
-                .order_by("-crm_property_id")
-                .values_list("crm_property_id", flat=True)
-                .first()
-                or 0
-            )
             if not known_through_id:
                 self.stdout.write(self.style.WARNING(
                     "--new-only пропущено: спочатку потрібен базовий повний імпорт."
@@ -440,6 +441,7 @@ class Command(BaseCommand):
         skipped_count = 0
         page = 1
         total_fetched = 0
+        full_list = not new_only  # False as soon as the list was not read to its end
         seen_crm_ids: set[int] = set()
         manager_cache: dict[int, str | None] = {}
         import_tag = get_crm_import_tag()
@@ -447,6 +449,7 @@ class Command(BaseCommand):
 
         while True:
             if max_pages and page > max_pages:
+                full_list = False
                 break
 
             try:
@@ -515,10 +518,17 @@ class Command(BaseCommand):
 
             page += 1
 
+        gone_count, gone_warning = (
+            archive_missing(client, seen_crm_ids, per_page=per_page, dry_run=dry_run) if full_list else (0, "")
+        )
+        if gone_warning:
+            self.stderr.write(self.style.ERROR(f"  {gone_warning}"))
+
         summary = (
             f"\nSync завершено: отримано {total_fetched}, "
             f"створено {created_count}, оновлено {updated_count}, "
             f"без змін {unchanged_count}, пропущено {skipped_count}, "
+            f"знято з сайту {gone_count}, "
             f"помилок {error_count}"
         )
 
@@ -631,6 +641,9 @@ class Command(BaseCommand):
                 client=client,
             )
             property_obj.save()
+            listed_at = crm_created_at(raw_item)
+            if listed_at and crm_id < getattr(self, "_known_through_id", 0) and listed_at < property_obj.created_at:
+                Property.objects.filter(pk=property_obj.pk).update(created_at=listed_at)
 
             ExternalProperty.objects.create(
                 crm_property_id=crm_id,
