@@ -95,10 +95,9 @@ def build_property_presentation_pdf(property_obj, *, description=""):
             story.extend([Spacer(1, 4 * mm), flowable, Spacer(1, 5 * mm)])
 
     price = f"{property_obj.price:,.0f} {property_obj.price_currency}".replace(",", " ")
-    facts = Table(
-        [[Paragraph(f"<b>{price}</b><br/>Ціна", fact), Paragraph(f"<b>{property_obj.area} м²</b><br/>Площа", fact), Paragraph(f"<b>{property_obj.rooms}</b><br/>Кімнат", fact)]],
-        colWidths=[59 * mm] * 3,
-    )
+    cells = [("Ціна", price), ("Площа", property_obj.area_label), ("Кімнат", property_obj.rooms_known)]
+    cells = [Paragraph(f"<b>{value}</b><br/>{label}", fact) for label, value in cells if value]
+    facts = Table([cells], colWidths=[177 * mm / len(cells)] * len(cells))
     facts.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#edf3f1")), ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#b9ccca")), ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#b9ccca")), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("TOPPADDING", (0, 0), (-1, -1), 10), ("BOTTOMPADDING", (0, 0), (-1, -1), 10)]))
     story.extend([facts, Spacer(1, 6 * mm)])
 

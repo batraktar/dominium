@@ -70,9 +70,9 @@ def default_text(prop) -> str:
         head += f"\n{prop.title.strip()}"
     facts = [_price(prop)]
     if prop.area:
-        facts.append(f"{_num(prop.area)} м²")
-    if prop.rooms:
-        facts.append(f"{prop.rooms} кімн.")
+        facts.append(prop.area_label)
+    if prop.rooms_known:
+        facts.append(f"{prop.rooms_known} кімн.")
     parts = [head, " · ".join(facts)]
     if prop.address:
         parts.append(f"📍 {prop.address.strip()}")

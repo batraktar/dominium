@@ -78,7 +78,7 @@ def _row(prop, known) -> dict:
         "lng": prop.longitude,
         "p": float(price) if price is not None else None,
         "m": prop.area or None,
-        "rm": prop.rooms or None,
+        "rm": prop.rooms_known or None,
         "d": _plain(prop.deal_type.name) if prop.deal_type else "",
         "k": _plain(prop.property_type.name) if prop.property_type else "",
         "img": photos[0] if photos else "",

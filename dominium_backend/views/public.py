@@ -15,6 +15,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from season.frame import snow_preview_frame
 from house.models import HomepageHighlightSettings, JourneySession, Property
+from house.services.area import area_m2
 from house.services.crm_import_policy import public_properties_queryset
 from house.utils.sanitization import sanitize_rich_text
 from dominium_backend.views.site_design import home_template, is_carpaty
@@ -230,11 +231,11 @@ def property_detail(request, slug):
             "addressCountry": "UA",
         },
         "offers": offers_data,
-        "numberOfRooms": property_obj.rooms,
+        **({"numberOfRooms": property_obj.rooms_known} if property_obj.rooms_known else {}),
         "datePosted": property_obj.created_at.date().isoformat(),
         "floorSize": {
             "@type": "QuantitativeValue",
-            "value": property_obj.area,
+            "value": area_m2(property_obj.area, property_obj.property_type.name if property_obj.property_type else ""),
             "unitCode": "SQM",
         },
         "category": (

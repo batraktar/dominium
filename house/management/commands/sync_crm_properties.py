@@ -26,6 +26,7 @@ from house.services.realtsoft_client import (
     get_realtsoft_client,
     is_realtsoft_sync_enabled,
 )
+from house.services.area import is_land
 from house.services.crm_import_policy import get_crm_import_tag, has_crm_import_tag
 from house.services.crm_reconcile import archive_missing, crm_created_at
 from house.services.crm_locality import (
@@ -278,8 +279,9 @@ def _map_crm_item_to_property(item: dict) -> dict:
         "description": description[:4569],
         "address": address[:255],
         "price": price,
-        "area": area or 1,
-        "rooms": rooms or 1,
+        # 0 = the CRM does not say; the site then shows nothing instead of a made-up «1»
+        "area": area,
+        "rooms": 0 if is_land(property_type_name) else rooms,
         "latitude": latitude,
         "longitude": longitude,
         "property_type_name": property_type_name,

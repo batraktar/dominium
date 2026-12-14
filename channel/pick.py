@@ -4,6 +4,7 @@ stays short. The answers live in BotChat.pick and later feed the subscription to
 from django.utils import timezone
 
 from dominium_backend.views.site_data import payloads
+from house.services.area import area_text
 
 from . import client_api
 from .compose import plain, site_url
@@ -108,7 +109,7 @@ def ask_budget(chat, mid):
 
 def _card(row) -> tuple[str, dict]:
     price = f"{int(row['p']):,} $".replace(",", " ") + (" / міс" if row["d"] == "Оренда" else "") if row["p"] else "Ціна за запитом"
-    facts = " · ".join(x for x in (row["k"], f"{row['m']} м²" if row["m"] else "", f"{row['rm']} кімн." if row["rm"] and row["k"] in LIVING else "") if x)
+    facts = " · ".join(x for x in (row["k"], area_text(row["m"], row["k"]), f"{row['rm']} кімн." if row["rm"] and row["k"] in LIVING else "") if x)
     text = plain(f"{row['t']}\n💰 {price}\n📍 {row['a']}\n{facts}")
     url = site_url(f"{row['u']}?utm_source=telegram&utm_medium=bot&utm_campaign=pick")
     return text, _kb([[{"text": "Детальніше", "url": url}, _btn("🙋 Хочу показ", f"pk:w:{row['id']}")]])

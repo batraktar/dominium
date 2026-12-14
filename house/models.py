@@ -125,6 +125,19 @@ class Property(models.Model):
 
     slug = models.SlugField(unique=True, blank=True)
 
+    @property
+    def rooms_known(self):
+        """Rooms to show: land has none, and 0 means the CRM does not say."""
+        from house.services.area import is_land
+
+        return 0 if is_land(self.property_type.name if self.property_type else "") else self.rooms
+
+    @property
+    def area_label(self):
+        from house.services.area import area_text
+
+        return area_text(self.area, self.property_type.name if self.property_type else "")
+
     def get_absolute_url(self):
         return reverse("property_detail", kwargs={"slug": self.slug})
 
@@ -134,7 +147,8 @@ class Property(models.Model):
     # Генерація slug, де замість ID використовується хеш (6 символів із UUID)
     def generate_semantic_slug(self):
         suffix = uuid.uuid4().hex[:6]
-        return slugify(f"{self.area}-{self.address}-{self.rooms}k-{suffix}")
+        parts = [self.area or "", self.address, f"{self.rooms}k" if self.rooms else "", suffix]
+        return slugify("-".join(str(p) for p in parts if p))
 
     def generate_data_driven_slug(self):
         suffix = uuid.uuid4().hex[:6]

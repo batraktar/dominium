@@ -7,7 +7,7 @@
 <div class="brand">DOMINIUM</div><h1>{{ property.title }}</h1><p>{{ property.address }}</p>
 {% if property.main_image %}<img class="hero" src="{{ property.main_image.image.url }}" alt="{{ property.title }}">{% endif %}
 <div class="price">{{ property.price|floatformat:0 }} {{ property.price_currency }}</div>
-<div class="facts"><div class="fact"><b>{{ property.area }} м²</b><br>Площа</div><div class="fact"><b>{{ property.rooms }}</b><br>Кімнат</div><div class="fact"><b>{{ property.deal_type|default:'—' }}</b><br>Тип угоди</div></div>
+<div class="facts"><div class="fact"><b>{{ property.area_label }}</b><br>Площа</div>{% if property.rooms_known %}<div class="fact"><b>{{ property.rooms_known }}</b><br>Кімнат</div>{% endif %}<div class="fact"><b>{{ property.deal_type|default:'—' }}</b><br>Тип угоди</div></div>
 <div class="description">{{ description_text }}</div>
 <section class="gallery">{% for image in property.images.all %}<img src="{{ image.image.url }}" alt="Фото {{ forloop.counter }} — {{ property.title }}">{% endfor %}</section>
 </main><script nonce="{{ request.csp_nonce }}">document.getElementById('print-presentation').addEventListener('click',function(){window.print()})</script></body></html>

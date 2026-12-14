@@ -122,8 +122,8 @@ class Command(BaseCommand):
             price = f"{property_obj.price:,.0f} {property_obj.price_currency}".replace(",", " ")
             details = [price]
             if property_obj.area:
-                details.append(f"{property_obj.area} м²")
-            if property_obj.rooms:
+                details.append(property_obj.area_label)
+            if property_obj.rooms_known:
                 details.append(f"{property_obj.rooms} кімн.")
             url = f"{SITE_URL}{property_obj.get_absolute_url()}"
             lines.extend(

@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils.html import strip_tags
 
 from house.models import Article, Property
+from house.services.area import area_m2
 from house.services.crm_import_policy import is_public_property
 from house.utils.sanitization import sanitize_rich_text
 from dominium_backend.seo_regions import (
@@ -246,10 +247,10 @@ def _build_property_structured_payload(
         "description": description_text[:500],
         "image": og_image,
         "datePosted": property_obj.created_at.isoformat() if property_obj.created_at else "",
-        "numberOfRooms": property_obj.rooms,
+        **({"numberOfRooms": property_obj.rooms_known} if property_obj.rooms_known else {}),
         "floorSize": {
             "@type": "QuantitativeValue",
-            "value": property_obj.area,
+            "value": area_m2(property_obj.area, property_obj.property_type.name if property_obj.property_type else ""),
             "unitCode": "MTK",
         },
         "address": {

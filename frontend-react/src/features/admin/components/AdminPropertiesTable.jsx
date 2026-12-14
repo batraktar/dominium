@@ -107,8 +107,8 @@ function PropertyRow({
   const dealName = property.deal_type?.name || '—'
   const typeName = property.property_type?.name || '—'
   const details = [
-    property.rooms ? `${property.rooms} кімн.` : null,
-    property.area ? `${property.area} м²` : null,
+    property.rooms && !typeName.startsWith('Земля') ? `${property.rooms} кімн.` : null,
+    property.area ? `${property.area} ${typeName.startsWith('Земля') ? 'сот.' : 'м²'}` : null,
     property.crm_manager_name ? `Менеджер: ${property.crm_manager_name}` : null,
     property.is_archived ? 'Архів' : null,
   ].filter(Boolean)

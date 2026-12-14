@@ -465,7 +465,7 @@ function PropertyEditModal({ propertyId, onClose, onSave }) {
                   </label>
 
                   <label className="admin-field">
-                    <span>Площа, м²</span>
+                    <span>Площа, м² (для землі сотки)</span>
                     <input
                       type="number"
                       min="0"
@@ -476,10 +476,10 @@ function PropertyEditModal({ propertyId, onClose, onSave }) {
                   </label>
 
                   <label className="admin-field">
-                    <span>Кімнат</span>
+                    <span>Кімнат (0, якщо немає)</span>
                     <input
                       type="number"
-                      min="1"
+                      min="0"
                       value={form.rooms}
                       onChange={(event) => updateForm({ rooms: event.target.value })}
                       className="admin-input"

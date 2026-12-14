@@ -92,15 +92,15 @@ class PropertyWriteSerializer(serializers.ModelSerializer):
         return value
 
     def validate_area(self, value: int) -> int:
-        if value <= 0:
-            raise serializers.ValidationError("Площа має бути більшою за 0.")
+        if value < 0:
+            raise serializers.ValidationError("Площа не може бути від'ємною.")
         if value > 100000:
             raise serializers.ValidationError("Площа виглядає некоректною.")
         return value
 
     def validate_rooms(self, value: int) -> int:
-        if value <= 0:
-            raise serializers.ValidationError("Кількість кімнат має бути більшою за 0.")
+        if value < 0:  # 0 = no rooms or unknown, e.g. land
+            raise serializers.ValidationError("Кількість кімнат не може бути від'ємною.")
         if value > 100:
             raise serializers.ValidationError("Кількість кімнат виглядає некоректною.")
         return value

@@ -1351,7 +1351,7 @@ def stats_view(request):
     total_clients = Client.objects.count()
 
     avg_price = Property.objects.filter(is_archived=False).aggregate(avg=Avg("price"))["avg"]
-    avg_area = Property.objects.filter(is_archived=False).aggregate(avg=Avg("area"))["avg"]
+    avg_area = Property.objects.filter(is_archived=False).exclude(property_type__name__startswith="Земля").aggregate(avg=Avg("area"))["avg"]
 
     monthly = (
         Property.objects

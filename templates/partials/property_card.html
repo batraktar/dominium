@@ -127,11 +127,11 @@
           <i class="ri-ruler-line mr-1"></i> {{ property.property_type.name }}
         </span>
         <span class="flex text-coolSage font-fixel items-center">
-          <i class="ri-ruler-line mr-1"></i> {{ property.area }} м²
+          <i class="ri-ruler-line mr-1"></i> {{ property.area_label }}
         </span>
-        {% if property.rooms %}
+        {% if property.rooms_known %}
           <span class="flex text-coolSage font-fixel items-center">
-            <i class="ri-home-line mr-1"></i> {{ property.rooms }} кімнати
+            <i class="ri-home-line mr-1"></i> {{ property.rooms_known }} кімнати
           </span>
         {% endif %}
       </div>

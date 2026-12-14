@@ -1,5 +1,6 @@
 // Object page: gallery, price and facts, description, price check against the town, map, similar objects.
 import { load, usd, num, safeMount } from '../core.js';
+import { areaText, unitOf, unitPrice } from '../area.js';
 import { mountGallery } from './gallery.js';
 import { mountCompare } from './compare.js';
 import { mountLeadForm } from './lead-form.js';
@@ -24,8 +25,8 @@ if (!o) {
   $('o-price').innerHTML = `${usd(o.p)}${rent ? '<small> / міс</small>' : ''}`;
   $('o-cur').textContent = o.cur.map((c) => `${num(c.value)} ${c.symbol}`).join(' · ');
   const facts = [
-    o.m && ['Площа', `${num(o.m)} м²`], o.rm && ['Кімнат', o.rm],
-    !rent && o.m && o.p > 1000 && ['Ціна за м²', usd(o.p / o.m)], ['Населений пункт', o.city], ['Номер', `#${o.id}`],
+    o.m && ['Площа', areaText(o)], o.rm && ['Кімнат', o.rm],
+    unitPrice(o) && [`Ціна за ${unitOf(o)}`, usd(o.p / o.m)], ['Населений пункт', o.city], ['Номер', `#${o.id}`],
   ].filter(Boolean);
   $('o-facts').innerHTML = facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   $('o-sticky-price').innerHTML = $('o-price').innerHTML;

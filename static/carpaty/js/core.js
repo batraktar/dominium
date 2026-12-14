@@ -1,5 +1,6 @@
 // Shared helpers: data loading, number format, motion preference.
 import { dataUrl } from './routes.js';
+import { areaText } from './area.js';
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const cache = {};
@@ -33,7 +34,7 @@ export function cardHTML(x) {
     <div class="ph"><img src="${x.img}" alt="${x.t}" loading="lazy" decoding="async"></div>
     <span class="tag">${deal} · ${x.city}</span>
     <div class="bd"><div class="pr">${usd(x.p)}</div>
-    <div class="meta">${x.m ? `${x.m} м²` : ''}${x.rm ? ` · ${x.rm} кімн.` : ''} · ${x.a}</div></div></a>`;
+    <div class="meta">${[areaText(x), x.rm && `${x.rm} кімн.`, x.a].filter(Boolean).join(' · ')}</div></div></a>`;
 }
 
 // GSAP comes from classic <script> tags; register plugins once.

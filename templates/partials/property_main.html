@@ -9,15 +9,15 @@
             {% endif %}
         </h2>
         <div class="flex flex-wrap font-fixel text-coolSage gap-4">
-            {% if property.rooms %}
+            {% if property.rooms_known %}
             <div class="flex items-center">
                 <i class="ri-hotel-bed-line text-coolSage mr-2"></i>
-                <span>{{ property.rooms }} кімнати</span>
+                <span>{{ property.rooms_known }} кімнати</span>
             </div>
             {% endif %}
             <div class="flex items-center">
                 <i class="ri-ruler-line text-coolSage mr-2"></i>
-                <span>{{ property.area }} м²</span>
+                <span>{{ property.area_label }}</span>
             </div>
             {% if property.property_type %}
             <div class="flex items-center">

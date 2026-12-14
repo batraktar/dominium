@@ -219,7 +219,7 @@ function AdminDashboard({ stats, onRefresh }) {
                 </div>
               </div>
               <p className="mt-3 text-sm text-gray-500">
-                {formatNumber(stats?.active)} активних із {formatNumber(stats?.total)} загалом
+                На сайті {formatNumber(stats?.active)}, в архіві {formatNumber(stats?.archived)}
               </p>
             </section>
           </div>
