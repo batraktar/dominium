@@ -88,8 +88,12 @@ def nearest_place(lat: float | None, lng: float | None, max_km: float = MAX_PLAC
     return best_name
 
 
-def consensus_place(city_id: str) -> str:
-    """Settlement most stored objects with this CRM ``city_id`` resolve to."""
+def consensus_place(city_id: str, own: str = "") -> str:
+    """Settlement most stored objects with this CRM ``city_id`` resolve to.
+
+    On a tie the object's own nearest settlement wins, so the address does not
+    switch between two villages from one sync to the next.
+    """
     if not city_id:
         return ""
     from house.models import ExternalProperty
@@ -99,7 +103,7 @@ def consensus_place(city_id: str) -> str:
         ExternalProperty.objects.filter(source="realtsoft")
         .exclude(raw_data={})
         .values_list("raw_data", flat=True)
-        .order_by("-last_synced")
+        .order_by("-crm_property_id")
     )
     for raw in payloads.iterator():
         if not isinstance(raw, dict) or str(raw.get("city_id") or "") != city_id:
@@ -109,7 +113,11 @@ def consensus_place(city_id: str) -> str:
             votes[name] += 1
         if sum(votes.values()) >= CONSENSUS_SAMPLE:
             break
-    return votes.most_common(1)[0][0] if votes else ""
+    if not votes:
+        return ""
+    top = max(votes.values())
+    leaders = sorted(name for name, count in votes.items() if count == top)
+    return own if own in leaders else leaders[0]
 
 
 _SETTLEMENT_IN_STREET = re.compile(
@@ -149,7 +157,7 @@ def resolve_locality(item: dict, use_consensus: bool = True) -> str:
     if typed:
         return typed
     if use_consensus:
-        agreed = consensus_place(city_id)
+        agreed = consensus_place(city_id, nearest_place(*clean_coordinates(item)))
         if agreed:
             return agreed
     return nearest_place(*clean_coordinates(item))

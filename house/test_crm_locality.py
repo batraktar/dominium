@@ -73,6 +73,15 @@ class LocalityTests(TestCase):
         self.assertEqual(resolve_locality(berehove), "Виноградів")
         self.assertEqual(resolve_locality(berehove, use_consensus=False), "Берегове")
 
+    def test_tie_keeps_each_object_in_its_own_settlement(self):
+        berehove = {"city_id": 777, "map_lat": 48.2050, "map_lng": 22.6440, "region_id": 2826}
+        vynohradiv = {"city_id": 777, **VYNOHRADIV}
+        for crm_id, raw in ((1, vynohradiv), (2, berehove)):
+            prop = Property.objects.create(title="t", address="a", price=1, area=1, rooms=1)
+            ExternalProperty.objects.create(crm_property_id=crm_id, property=prop, source="realtsoft", raw_data=raw)
+        self.assertEqual(resolve_locality(berehove), "Берегове")
+        self.assertEqual(resolve_locality(vynohradiv), "Виноградів")
+
     def test_public_address_has_no_flat_number(self):
         parts = _build_address_parts(
             {"city_id": 2943, "street_name": "Корзо", "house_num": "5", "apartment": "12"}

@@ -564,6 +564,7 @@ class Command(BaseCommand):
         )
         if not eligible:
             if existing_ext:
+                was_public = existing_ext.is_import_eligible or not existing_ext.property.is_archived
                 if not dry_run:
                     if not existing_ext.property.is_archived:
                         existing_ext.property.is_archived = True
@@ -573,7 +574,7 @@ class Command(BaseCommand):
                     existing_ext.save(
                         update_fields=["is_import_eligible", "raw_data", "last_synced"]
                     )
-                return "updated"
+                return "updated" if was_public else "skipped"
             return "skipped"
 
         mapped = _map_crm_item_to_property(item)
