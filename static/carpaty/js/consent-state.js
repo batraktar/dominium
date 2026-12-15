@@ -19,6 +19,13 @@ export function consentVersion() {
 }
 export const clarityAllowed = () => analyticsAllowed() && consentVersion() >= CONSENT_VERSION;
 
+// How Clarity runs: 'full' after «Дозволити аналітику» (current text), 'off' after «Лише необхідні»,
+// 'cookieless' while the visitor has not chosen yet — no cookies, every page view is anonymous.
+export function clarityMode() {
+  if (clarityAllowed()) return 'full';
+  return consentValue() === 'necessary' ? 'off' : 'cookieless';
+}
+
 export function saveConsent(value) {
   const secure = location.protocol === 'https:' ? '; Secure' : '';
   document.cookie = `${NAME}=${value}; Max-Age=${DAYS * 86400}; Path=/; SameSite=Lax${secure}`;
