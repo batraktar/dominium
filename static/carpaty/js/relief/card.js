@@ -32,6 +32,7 @@ export function createCard(host, points, onClose) {
       ${st.sale > 2 ? `<p class="r-sub">Скільки об'єктів у продажу за ціною, тис. $</p><ol class="r-hist">${bars}</ol>` : ''}
       <a class="r-go" href="${url}">Усі об'єкти: ${city.name} →</a>`;
     box.hidden = false;
+    window.clarity?.('event', 'map_city_open'); // the 3D map is a canvas: Clarity sees taps only as events
     requestAnimationFrame(() => box.classList.add('on'));
   };
   return { open, close, get isOpen() { return !box.hidden; } };

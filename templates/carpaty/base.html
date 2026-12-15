@@ -46,7 +46,7 @@
   {% if structured_data %}<script nonce="{{ request.csp_nonce }}" type="application/ld+json">{{ structured_data|json_ld }}</script>{% endif %}
   {% carpaty_importmap %}
 </head>
-<body class="cb {% block body_class %}{% endblock %}" data-auth="{% if user.is_authenticated %}1{% else %}0{% endif %}" {% block body_attrs %}{% endblock %}>
+<body class="cb {% block body_class %}{% endblock %}" data-auth="{% if user.is_authenticated %}1{% else %}0{% endif %}" {% if clarity_project %}data-clarity="{{ clarity_project }}" {% endif %}{% block body_attrs %}{% endblock %}>
 <input type="hidden" id="django-csrf-token" value="{{ csrf_token }}" />
 {{ carpaty_landings|json_script:"carpaty-landings" }}
 {{ liked_ids|json_script:"carpaty-liked" }}
@@ -62,6 +62,7 @@
 {% include 'carpaty/partials/login.html' %}
 <script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/consent.js' %}"></script>
 <script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/track.js' %}"></script>
+{% if clarity_project %}<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/clarity.js' %}"></script>{% endif %}
 <script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/account.js' %}"></script>
 {% if snow_allowed %}<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/snow/mount.js' %}"></script>{% endif %}
 </body>

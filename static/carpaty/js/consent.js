@@ -1,6 +1,6 @@
 // Cookie card: shown until the visitor picks «Лише необхідні» or «Дозволити аналітику»;
 // «Налаштування кукі» in the legal bar opens it again to change the choice.
-import { consentValue, saveConsent } from './consent-state.js';
+import { CONSENT_VERSION, consentValue, consentVersion, saveConsent } from './consent-state.js';
 
 const card = document.getElementById('cookie-card');
 
@@ -20,6 +20,7 @@ if (card) {
     saveConsent(b.dataset.consent);
     close();
   }));
-  if (!consentValue()) open();
+  // asked again when analytics was allowed under an older text
+  if (!consentValue() || (consentValue() === 'all' && consentVersion() < CONSENT_VERSION)) open();
 }
 document.querySelectorAll('[data-cookie-settings]').forEach((b) => b.addEventListener('click', open));

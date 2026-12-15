@@ -9,7 +9,7 @@
     <a class="btn login-google" data-google data-base="{% url 'google_popup_start' %}" href="{% url 'google_popup_start' %}">
       <img src="{% static 'base/assets/img/google-logo.svg' %}" alt="" width="20" height="20" />Увійти через Google</a>
     <p class="login-or"><span>або поштою</span></p>
-    <form method="post" action="{% url 'login' %}" class="login-form">
+    <form data-clarity-mask="true" method="post" action="{% url 'login' %}" class="login-form">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ lm.next|default:'' }}" />
       <label>Email, логін або Telegram<input type="text" name="email" autocomplete="username" required value="{{ lm.email|default:'' }}" placeholder="name@example.com" /></label>

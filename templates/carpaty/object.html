@@ -20,7 +20,7 @@
       <aside class="o-panel" aria-label="Ціна і контакти">
         <div class="o-price d" id="o-price">{% if carpaty_obj.p %}{{ carpaty_obj.p|floatformat:0 }} ${% endif %}</div>
         <p class="o-cur" id="o-cur"></p>
-        <form class="o-lead" id="o-lead" novalidate>
+        <form class="o-lead" id="o-lead" novalidate data-clarity-mask="true">
           <p class="o-lead__title">Записатися на перегляд</p>
           <label><span>Ім'я</span><input name="name" autocomplete="name" required maxlength="150" /></label>
           <label><span>Телефон</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+380" maxlength="20" /></label>

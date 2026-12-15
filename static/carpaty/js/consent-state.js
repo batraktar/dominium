@@ -10,9 +10,19 @@ export function consentValue() {
 
 export const analyticsAllowed = () => consentValue() === 'all';
 
+// Bumped when the consent text changes in substance (2: Microsoft Clarity was added), so a visitor
+// who agreed to the older text is asked again before the new tool starts.
+export const CONSENT_VERSION = 2;
+export function consentVersion() {
+  const m = document.cookie.match(/(?:^|;\s*)dm_consent_v=(\d+)/);
+  return m ? Number(m[1]) : 1;
+}
+export const clarityAllowed = () => analyticsAllowed() && consentVersion() >= CONSENT_VERSION;
+
 export function saveConsent(value) {
   const secure = location.protocol === 'https:' ? '; Secure' : '';
   document.cookie = `${NAME}=${value}; Max-Age=${DAYS * 86400}; Path=/; SameSite=Lax${secure}`;
+  document.cookie = `dm_consent_v=${CONSENT_VERSION}; Max-Age=${DAYS * 86400}; Path=/; SameSite=Lax${secure}`;
   if (value !== 'all') {
     // Withdrawing consent also forgets the long-lived visitor id.
     ['dominium_journey_visitor', 'dominium_journey_session', 'dominium_journey_last_activity', 'dominium_journey_attribution']

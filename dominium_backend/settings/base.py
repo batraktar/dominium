@@ -200,6 +200,7 @@ TEMPLATES = [
                 "accounts.context_processors.liked_properties",
                 "accounts.context_processors.auth_modal_state",
                 "dominium_backend.season.site_season",
+                "dominium_backend.clarity.clarity_project",
             ],
         },
     },
@@ -523,6 +524,20 @@ elif CSP_STRICT_REPORT_ONLY:
 else:
     CONTENT_SECURITY_POLICY_REPORT_ONLY = ""
 
+# Microsoft Clarity (heatmaps, session recordings). Empty id = the script is never loaded.
+CLARITY_PROJECT_ID = os.getenv("CLARITY_PROJECT_ID", "").strip()
+CLARITY_CSP = {
+    "script-src": ["https://www.clarity.ms", "https://*.clarity.ms", "https://c.bing.com"],
+    "connect-src": ["https://*.clarity.ms", "https://c.bing.com"],
+}
+if CLARITY_PROJECT_ID:
+    for _directive, _values in CLARITY_CSP.items():
+        CONTENT_SECURITY_POLICY = _append_csp_values(CONTENT_SECURITY_POLICY, _directive, _values)
+        if CONTENT_SECURITY_POLICY_REPORT_ONLY:
+            CONTENT_SECURITY_POLICY_REPORT_ONLY = _append_csp_values(
+                CONTENT_SECURITY_POLICY_REPORT_ONLY, _directive, _values
+            )
+
 react_dev_origin = _normalize_origin(REACT_SPA_DEV_SERVER_URL)
 if DEBUG and react_dev_origin:
     if react_dev_origin not in CSRF_TRUSTED_ORIGINS:
@@ -646,4 +661,4 @@ SITE_OPERATOR = {
     "address": os.getenv("SITE_OPERATOR_ADDRESS", "м. Хуст, вул. Корятовича, 10, 2 поверх"),
     "phone": os.getenv("SITE_OPERATOR_PHONE", "+38 077 003 21 21"),
 }
-LEGAL_UPDATED = os.getenv("LEGAL_UPDATED", "07.12.2026")
+LEGAL_UPDATED = os.getenv("LEGAL_UPDATED", "15.12.2026")
