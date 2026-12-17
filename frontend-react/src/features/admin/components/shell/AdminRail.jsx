@@ -5,6 +5,7 @@ const LOGO = '/static/carpaty/img/logo-white.webp'
 
 const ADMIN_SECTIONS = [
   { id: 'leads', label: 'Заявки', icon: 'ri-inbox-line', stat: 'new_leads', group: 'Робота' },
+  { id: 'deals', label: 'Угоди', icon: 'ri-shake-hands-line', group: 'Робота' },
   { id: 'properties', label: 'Об’єкти', icon: 'ri-home-4-line', stat: 'active', group: 'Робота' },
   { id: 'dashboard', label: 'Дашборд', icon: 'ri-dashboard-line', stat: 'total', group: 'Робота' },
   { id: 'clients', label: 'Клієнти', icon: 'ri-user-line', stat: 'total_clients', group: 'Робота' },

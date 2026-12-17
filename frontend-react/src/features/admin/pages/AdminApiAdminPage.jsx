@@ -7,6 +7,7 @@ import HighlightTab from '../components/HighlightTab.jsx'
 import SettingsTab from '../components/SettingsTab.jsx'
 import ClientsTab from '../components/ClientsTab.jsx'
 import LeadsTab from '../components/leads/LeadsTab.jsx'
+import DealsTab from '../components/deals/DealsTab.jsx'
 import ChannelTab from '../components/channel/ChannelTab.jsx'
 import SnowTab from '../components/snow/SnowTab.jsx'
 import CertsTab from '../components/certs/CertsTab.jsx'
@@ -117,7 +118,7 @@ function AdminApiAdminPage({ userName = '' }) {
           </div>
         ) : null}
 
-        {['leads', 'telegram', 'snow', 'certs'].includes(activeTab) ? null : <StatusFunnel stats={stats} onOpen={openFunnel} />}
+        {['leads', 'deals', 'telegram', 'snow', 'certs'].includes(activeTab) ? null : <StatusFunnel stats={stats} onOpen={openFunnel} />}
 
         <div className="admin-content">
           {activeTab === 'dashboard' && (
@@ -146,6 +147,7 @@ function AdminApiAdminPage({ userName = '' }) {
           )}
 
           {activeTab === 'leads' && <LeadsTab onChange={refreshStats} />}
+          {activeTab === 'deals' && <DealsTab />}
 
           {activeTab === 'telegram' && <ChannelTab />}
 

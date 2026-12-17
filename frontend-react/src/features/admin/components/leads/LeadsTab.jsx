@@ -78,7 +78,8 @@ function LeadsTab({ onChange }) {
           {data.results.map((lead) => (
             <LeadCard key={lead.id} lead={lead} managers={data.managers} statuses={data.statuses}
               onSave={(json) => send(apiEndpoints.adminLeadItem(lead.id), json)}
-              onNote={(text) => send(apiEndpoints.adminLeadNotes(lead.id), { text })} />
+              onNote={(text) => send(apiEndpoints.adminLeadNotes(lead.id), { text })}
+              onDeal={() => send(apiEndpoints.adminDeals, { lead_id: lead.id })} />
           ))}
         </ul>
       </div>

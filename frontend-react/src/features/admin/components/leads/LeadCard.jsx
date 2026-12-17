@@ -10,7 +10,7 @@ const toLocalInput = (iso) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-function LeadCard({ lead, managers, statuses, onSave, onNote }) {
+function LeadCard({ lead, managers, statuses, onSave, onNote, onDeal }) {
   const [open, setOpen] = useState(lead.status === 'new')
   const [step, setStep] = useState({ at: toLocalInput(lead.next_action_at), text: lead.next_action })
   const [note, setNote] = useState('')
@@ -34,6 +34,7 @@ function LeadCard({ lead, managers, statuses, onSave, onNote }) {
           <div className="lead__row">
             {lead.phone ? <a className="admin-button admin-button--primary" href={`tel:${lead.phone}`}><i className="ri-phone-line" aria-hidden="true"></i> Подзвонити</a> : null}
             {lead.property ? <a className="admin-button admin-button--secondary" href={lead.property.url} target="_blank" rel="noreferrer">Об'єкт на сайті</a> : null}
+            {onDeal ? <button type="button" className="admin-button admin-button--secondary" onClick={onDeal}><i className="ri-shake-hands-line" aria-hidden="true"></i> Створити угоду</button> : null}
             <label>Статус
               <select value={lead.status} onChange={(e) => onSave({ status: e.target.value })}>
                 {statuses.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
