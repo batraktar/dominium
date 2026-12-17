@@ -64,6 +64,7 @@ function DealsTab() {
         <DealAddForm onAdd={async (json) => { const made = await send(apiEndpoints.adminDeals, json); if (made?.id) setOpenId(made.id); return Boolean(made) }} />
         <select value={manager} aria-label="Менеджер" onChange={(e) => setManager(e.target.value)}>
           <option value="">Усі менеджери</option>
+          <option value="me">Мої угоди</option>
           {data.managers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>
         <input className="deals-search" type="search" value={query} placeholder="Клієнт, телефон, об'єкт"
@@ -75,7 +76,8 @@ function DealsTab() {
       ) : null}
       <div className="deals-board">
         {data.summary.map((stage) => (
-          <DealColumn key={stage.key} stage={stage} deals={data.results.filter((d) => d.stage === stage.key)} onOpen={setOpenId} />
+          <DealColumn key={stage.key} stage={stage} deals={data.results.filter((d) => d.stage === stage.key)} onOpen={setOpenId}
+            onMove={(id, key) => { const d = data.results.find((x) => x.id === id); if (d && d.stage !== key) send(apiEndpoints.adminDealItem(id), { stage: key }) }} />
         ))}
       </div>
       {open ? (

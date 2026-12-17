@@ -13,7 +13,7 @@ function resolvePageTitle({
 } = {}) {
   if (isMapTestRoute) return 'Інтерактивна карта обʼєктів (тест) - DOMINIUM'
   if (isApiDemoRoute) return 'API Demo - DOMINIUM'
-  if (isApiAdminRoute) return 'API Admin - DOMINIUM'
+  if (isApiAdminRoute) return window.location.pathname.startsWith('/crm') ? document.title : 'API Admin - DOMINIUM'
   if (isSignupRoute) return 'Реєстрація - DOMINIUM'
   if (isNotFoundRoute) return 'Сторінку не знайдено - DOMINIUM'
   if (isSearchRoute) return 'Пошук нерухомості - DOMINIUM'

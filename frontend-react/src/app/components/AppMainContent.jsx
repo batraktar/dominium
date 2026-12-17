@@ -1,5 +1,6 @@
 import PropertyApiDemoPage from '../../features/admin/pages/PropertyApiDemoPage.jsx'
 import AdminApiAdminPage from '../../features/admin/pages/AdminApiAdminPage.jsx'
+import CrmApp from '../../features/crm/CrmApp.jsx'
 import SignupRedirectPage from '../../features/auth/pages/SignupRedirectPage.jsx'
 import HomeLandingContent from '../../features/home/components/HomeLandingContent.jsx'
 import LikesPage from '../../features/likes/pages/LikesPage.jsx'
@@ -63,6 +64,10 @@ function AppMainContent({
 
   if (isApiDemoRoute) {
     return <PropertyApiDemoPage />
+  }
+
+  if (isApiAdminRoute && window.location.pathname.startsWith('/crm')) {
+    return <CrmApp userName={userDisplayName} />
   }
 
   if (isApiAdminRoute) {

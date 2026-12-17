@@ -4,7 +4,9 @@ export function getRouteFlags(pathname = '') {
   const isMapTestRoute =
     currentPathname === '/test/map/interactive' || currentPathname === '/test/map/interactive/'
   const isApiDemoRoute = currentPathname === '/api/demo' || currentPathname === '/api/demo/'
-  const isApiAdminRoute = currentPathname === '/api/admin' || currentPathname === '/api/admin/'
+  const isCrmRoute = currentPathname === '/crm' || currentPathname === '/crm/'
+  // CRM DOMINIUM is a full-screen app like the admin: no site header, footer or bottom bar.
+  const isApiAdminRoute = currentPathname === '/api/admin' || currentPathname === '/api/admin/' || isCrmRoute
   const isArticlesRoute = currentPathname === '/articles' || currentPathname === '/articles/'
   const isArticleDetailRoute = currentPathname.startsWith('/articles/') && !isArticlesRoute
   const isSearchRoute = currentPathname.startsWith('/search')
@@ -32,6 +34,7 @@ export function getRouteFlags(pathname = '') {
     isMapTestRoute,
     isApiDemoRoute,
     isApiAdminRoute,
+    isCrmRoute,
     isArticlesRoute,
     isArticleDetailRoute,
     isNotFoundRoute: !isKnownRoute,

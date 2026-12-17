@@ -37,11 +37,11 @@ class Command(BaseCommand):
         sent = 0
         for lead in due:
             step = lead.next_action or "наступний крок"
-            if _send(lead, f"⏰ Нагадування: {step}\n{_who(lead)}\nАдмінка → Заявки"):
+            if _send(lead, f"⏰ Нагадування: {step}\n{_who(lead)}\nCRM DOMINIUM → Заявки"):
                 Lead.objects.filter(pk=lead.pk).update(reminded_at=now)
                 sent += 1
         for lead in waiting:
-            if _send(lead, f"🔔 Заявка чекає відповіді понад {WAIT_HOURS} год\n{_who(lead)}\nАдмінка → Заявки"):
+            if _send(lead, f"🔔 Заявка чекає відповіді понад {WAIT_HOURS} год\n{_who(lead)}\nCRM DOMINIUM → Заявки"):
                 Lead.objects.filter(pk=lead.pk).update(nudged_at=now)
                 sent += 1
         sent += remind_deals(now)

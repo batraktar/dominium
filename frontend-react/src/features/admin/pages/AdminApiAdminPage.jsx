@@ -6,8 +6,6 @@ import PropertyEditModal from '../components/PropertyEditModal.jsx'
 import HighlightTab from '../components/HighlightTab.jsx'
 import SettingsTab from '../components/SettingsTab.jsx'
 import ClientsTab from '../components/ClientsTab.jsx'
-import LeadsTab from '../components/leads/LeadsTab.jsx'
-import DealsTab from '../components/deals/DealsTab.jsx'
 import ChannelTab from '../components/channel/ChannelTab.jsx'
 import SnowTab from '../components/snow/SnowTab.jsx'
 import CertsTab from '../components/certs/CertsTab.jsx'
@@ -25,7 +23,6 @@ import './admin-carpaty.css'
 import './admin-carpaty-parts.css'
 
 const HEADINGS = {
-  leads: ['Заявки', 'Усі заявки з сайту й дзвінки: статус, менеджер, наступний крок і нагадування в Telegram.'],
   telegram: ['Telegram-канал', 'Фабрика постів: коли й що публікувати, черга, історія. Об’єкти, новини ринку й статті; частина статей сторінками Telegraph.'],
   certs: ['Сертифікати', 'Члени Спілки фахівців з нерухомості в команді: введіть номер, решту підтягне реєстр СФНУ. Список і картка «Сертифіковано» на головній.'],
   snow: ['Сніг', 'Зимовий сніг на сайті: коли падає, скільки, як швидко, який вигляд і скільки збирається на блоках. Прев’ю поруч.'],
@@ -34,7 +31,12 @@ const HEADINGS = {
 
 function AdminApiAdminPage({ userName = '' }) {
   // The open section lives in the address (#telegram), so a reload or a link opens the same one.
-  const [activeTab, setActiveTabState] = useState(() => window.location.hash.slice(1) || 'properties')
+  // Leads and deals live in CRM DOMINIUM now; old links to #leads / #deals go there.
+  const [activeTab, setActiveTabState] = useState(() => {
+    const tab = window.location.hash.slice(1)
+    if (tab === 'leads' || tab === 'deals') window.location.replace(`/crm/#${tab}`)
+    return tab || 'properties'
+  })
   const setActiveTab = (tab) => {
     setActiveTabState(tab)
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${tab}`)
@@ -146,8 +148,6 @@ function AdminApiAdminPage({ userName = '' }) {
             </div>
           )}
 
-          {activeTab === 'leads' && <LeadsTab onChange={refreshStats} />}
-          {activeTab === 'deals' && <DealsTab />}
 
           {activeTab === 'telegram' && <ChannelTab />}
 

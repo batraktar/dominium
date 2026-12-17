@@ -4,8 +4,7 @@ const NUMBER = new Intl.NumberFormat('uk-UA')
 const LOGO = '/static/carpaty/img/logo-white.webp'
 
 const ADMIN_SECTIONS = [
-  { id: 'leads', label: 'Заявки', icon: 'ri-inbox-line', stat: 'new_leads', group: 'Робота' },
-  { id: 'deals', label: 'Угоди', icon: 'ri-shake-hands-line', group: 'Робота' },
+  { id: 'crm', label: 'CRM: заявки й угоди', icon: 'ri-shake-hands-line', stat: 'new_leads', group: 'Робота', href: '/crm/' },
   { id: 'properties', label: 'Об’єкти', icon: 'ri-home-4-line', stat: 'active', group: 'Робота' },
   { id: 'dashboard', label: 'Дашборд', icon: 'ri-dashboard-line', stat: 'total', group: 'Робота' },
   { id: 'clients', label: 'Клієнти', icon: 'ri-user-line', stat: 'total_clients', group: 'Робота' },
@@ -37,7 +36,7 @@ function AdminRail({ activeTab, onTabChange, stats, userName = '' }) {
               <button
                 type="button"
                 className={`admin-rail__item ${active ? 'is-active' : ''}`}
-                onClick={() => onTabChange(section.id)}
+                onClick={() => (section.href ? window.location.assign(section.href) : onTabChange(section.id))}
                 aria-current={active ? 'page' : undefined}
                 aria-label={count != null ? `${section.label} · ${NUMBER.format(count)}` : section.label}
               >

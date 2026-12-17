@@ -13,7 +13,7 @@ def remind_deals(now) -> int:
         what = deal.property.title if deal.property else deal.title
         text = (f"⏰ Угода: {deal.next_action or 'наступний крок'}\n"
                 f"{deal.client_name or 'Клієнт'} {deal.client_phone} · {deal.get_stage_display()} · {who}\n"
-                f"{what}\nАдмінка → Угоди").replace("\n\n", "\n")
+                f"{what}\nCRM DOMINIUM → Угоди").replace("\n\n", "\n")
         if send_to_managers(text):
             Deal.objects.filter(pk=deal.pk).update(reminded_at=now)
             sent += 1

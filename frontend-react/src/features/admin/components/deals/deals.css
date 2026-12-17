@@ -60,3 +60,6 @@
 }
 .deals-col, .deals-col ul, .deals-col li, .deal-card { min-width: 0; }
 .deal-card { overflow: hidden; }
+.deals-col.is-over { outline: 2px dashed var(--ocean); outline-offset: -4px; background: #fff8ec; }
+.deals-col__hint { margin: 0; padding: 14px 6px; text-align: center; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; }
+.deal-card[draggable="true"] { cursor: grab; }
