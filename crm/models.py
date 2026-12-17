@@ -103,6 +103,7 @@ class Deal(models.Model):
     expected_close = models.DateField(null=True, blank=True)
     next_action = models.CharField(max_length=200, blank=True)
     next_action_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    reminded_at = models.DateTimeField(null=True, blank=True)
     lost_reason = models.CharField(max_length=200, blank=True)
     closed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)

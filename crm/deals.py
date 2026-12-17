@@ -96,6 +96,7 @@ def update_deal(deal: Deal, data: dict, user) -> Deal:
     if "next_action_at" in data:
         when = parse_datetime(data["next_action_at"] or "")
         deal.next_action_at = timezone.make_aware(when) if when and timezone.is_naive(when) else when
+        deal.reminded_at = None
     for field, limit in (("title", 200), ("next_action", 200), ("lost_reason", 200), ("client_name", 150)):
         if field in data:
             setattr(deal, field, str(data[field])[:limit])

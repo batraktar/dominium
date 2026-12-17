@@ -61,3 +61,17 @@ class DealsApiTest(TestCase):
         deal = Deal.objects.create(client_name="Іван")
         body = self.post(f"/api/admin/deals/{deal.id}/notes/", {"text": "Показ у суботу"}).json()
         self.assertEqual(body["events"][-1]["text"], "Показ у суботу")
+
+
+class DealRemindersTest(TestCase):
+    def test_due_step_is_sent_once_and_closed_deals_are_skipped(self):
+        from unittest.mock import patch
+        from django.utils import timezone
+        from .deal_reminders import remind_deals
+        past = timezone.now() - timezone.timedelta(minutes=5)
+        Deal.objects.create(client_name="Іван", next_action="Показ", next_action_at=past)
+        Deal.objects.create(client_name="Закрита", next_action="—", next_action_at=past, stage="won")
+        with patch("crm.deal_reminders.send_to_managers", return_value=True) as send:
+            self.assertEqual(remind_deals(timezone.now()), 1)
+            self.assertEqual(remind_deals(timezone.now()), 0)
+        self.assertIn("Показ", send.call_args[0][0])

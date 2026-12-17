@@ -1,4 +1,4 @@
-"""Telegram reminders for managers: a planned next step is due, or a new lead waits too long.
+"""Telegram reminders for managers: a planned next step of a lead or a deal is due, or a new lead waits too long.
 
 Runs every 10 minutes from a systemd timer on the server.
 """
@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from crm.models import Lead
 from crm.services import manager_name
+from crm.deal_reminders import remind_deals
 from crm.telegram import send_to_managers
 
 WAIT_HOURS = 2
@@ -43,4 +44,5 @@ class Command(BaseCommand):
             if _send(lead, f"🔔 Заявка чекає відповіді понад {WAIT_HOURS} год\n{_who(lead)}\nАдмінка → Заявки"):
                 Lead.objects.filter(pk=lead.pk).update(nudged_at=now)
                 sent += 1
+        sent += remind_deals(now)
         self.stdout.write(f"Надіслано нагадувань: {sent}")
