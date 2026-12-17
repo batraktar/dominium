@@ -71,6 +71,8 @@ urlpatterns = [
     path("api/journey/events/", journey_views.journey_event, name="journey_event"),
     path("api/admin/leads/", include("crm.urls")),
     path("api/admin/deals/", include("crm.deal_urls")),
+    path("api/admin/crm/", include("crm.crm_urls")),
+    path("crm/", spa_views.crm_spa, name="crm_app"),
     path("api/admin/channel/", include("channel.urls")),
     path("api/admin/snow/", season_api.admin_settings, name="snow_admin"),
     path("api/site/snow/", season_api.public_config, name="snow_config"),

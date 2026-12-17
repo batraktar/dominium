@@ -75,3 +75,16 @@ class DealRemindersTest(TestCase):
             self.assertEqual(remind_deals(timezone.now()), 1)
             self.assertEqual(remind_deals(timezone.now()), 0)
         self.assertIn("Показ", send.call_args[0][0])
+
+
+class MyDealsTest(TestCase):
+    def test_my_deals_filter(self):
+        users = get_user_model()
+        me = users.objects.create_user(username="me", email="me@example.com", password="x-Test-12345", is_staff=True)
+        other = users.objects.create_user(username="o", email="o@example.com", password="x-Test-12345", is_staff=True)
+        Deal.objects.create(client_name="Моя", manager=me)
+        Deal.objects.create(client_name="Чужа", manager=other)
+        client = Client()
+        client.force_login(me)
+        names = [d["client_name"] for d in client.get("/api/admin/deals/?manager=me").json()["results"]]
+        self.assertEqual(names, ["Моя"])

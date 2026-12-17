@@ -645,6 +645,21 @@ def property_api_admin_spa(request):
     )
 
 
+
+def crm_spa(request):
+    """CRM DOMINIUM, the managers' own app: staff only, others are sent to sign in."""
+    if not request.user.is_authenticated:
+        from django.contrib.auth.views import redirect_to_login
+        return redirect_to_login(request.get_full_path())
+    if not request.user.is_staff:
+        return HttpResponseNotFound()
+    return _render_react_spa(
+        request,
+        meta_title="CRM DOMINIUM",
+        meta_description="Робоче місце менеджерів DOMINIUM: заявки, угоди, задачі на сьогодні.",
+        meta_robots="noindex, nofollow",
+    )
+
 def article_list_spa(request):
     return _render_react_spa(
         request,

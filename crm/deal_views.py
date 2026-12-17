@@ -35,8 +35,11 @@ def deals_collection(request):
         return JsonResponse(deal_json(create_deal(data, request.user)), status=201)
 
     deals = Deal.objects.select_related("property", "manager").prefetch_related("events__author")
-    if request.GET.get("manager", "").isdigit():
-        deals = deals.filter(manager_id=int(request.GET["manager"]))
+    who = request.GET.get("manager", "")
+    if who == "me":
+        deals = deals.filter(manager=request.user)
+    elif who.isdigit():
+        deals = deals.filter(manager_id=int(who))
     query = request.GET.get("q", "").strip()
     if query:
         deals = deals.filter(
