@@ -70,3 +70,62 @@ class LeadNote(models.Model):
 
     class Meta:
         ordering = ["created_at"]
+
+
+class Deal(models.Model):
+    """A sale or a rent a manager is working on, from first showing to the notary."""
+    STAGE_CHOICES = [
+        ("new", "Новий"),
+        ("showing", "Показ"),
+        ("negotiation", "Переговори"),
+        ("deposit", "Завдаток"),
+        ("notary", "Нотаріус"),
+        ("won", "Закрито"),
+        ("lost", "Зірвалась"),
+    ]
+    CLOSED = ("won", "lost")
+    KIND_CHOICES = [("sale", "Продаж"), ("rent", "Оренда")]
+    CURRENCY_CHOICES = [("USD", "$"), ("UAH", "грн"), ("EUR", "€")]
+
+    title = models.CharField(max_length=200, blank=True)
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, default="sale")
+    stage = models.CharField(max_length=20, choices=STAGE_CHOICES, default="new", db_index=True)
+    client_name = models.CharField(max_length=150, blank=True)
+    client_phone = models.CharField(max_length=30, blank=True, db_index=True)
+    property = models.ForeignKey("house.Property", null=True, blank=True, on_delete=models.SET_NULL, related_name="deals")
+    lead = models.ForeignKey(Lead, null=True, blank=True, on_delete=models.SET_NULL, related_name="deals")
+    manager = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="crm_deals"
+    )
+    amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    currency = models.CharField(max_length=3, choices=CURRENCY_CHOICES, default="USD")
+    commission = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    expected_close = models.DateField(null=True, blank=True)
+    next_action = models.CharField(max_length=200, blank=True)
+    next_action_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    lost_reason = models.CharField(max_length=200, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+        verbose_name = "Угода"
+        verbose_name_plural = "Угоди"
+
+    def __str__(self):
+        return f"{self.title or self.client_name or 'Угода'} · {self.get_stage_display()}"
+
+
+class DealEvent(models.Model):
+    """History of a deal: notes and every stage change, so the owner sees who moved what."""
+    KIND_CHOICES = [("note", "Нотатка"), ("stage", "Етап"), ("created", "Створено")]
+
+    deal = models.ForeignKey(Deal, related_name="events", on_delete=models.CASCADE)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, default="note")
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
