@@ -41,13 +41,14 @@
 .o-links>*:hover{box-shadow:inset 0 0 0 1px var(--sand);color:var(--sand)}
 .o-src{display:block;margin-top:16px;font-size:12px;color:rgba(231,224,206,.5);text-align:center}
 .cmp-lead{color:rgba(231,224,206,.8);max-width:60ch}.cmp-lead b{color:var(--cream)}
-.cmp{position:relative;height:110px;margin-top:22px;border-radius:16px;background:linear-gradient(90deg,rgba(117,143,142,.18),rgba(202,169,136,.18))}
-.cmp i{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:rgba(231,224,206,.35)}
-.cmp span{position:absolute;top:10px;bottom:10px;width:0;border-left:2px dashed rgba(231,224,206,.6)}
-.cmp span em{position:absolute;top:-2px;left:6px;white-space:nowrap;font-style:normal;font-size:12px;color:rgba(231,224,206,.75)}
-.cmp .cmp-me{border-left:3px solid var(--sand)}
-.cmp .cmp-me::after{content:"";position:absolute;left:-10px;top:50%;width:17px;height:17px;margin-top:-8.5px;border-radius:50%;background:var(--sand);box-shadow:0 0 0 5px rgba(202,169,136,.3),0 6px 14px -4px #000}
-.cmp .cmp-me em{top:auto;bottom:-2px;color:var(--sand);font-weight:600}
+.cmp2{position:relative;height:130px;margin-top:40px;padding:14px 14px 0;border-radius:16px;background:linear-gradient(180deg,rgba(231,224,206,.04),rgba(231,224,206,.1));box-shadow:inset 0 1px 0 rgba(231,224,206,.08),0 18px 30px -22px #000}
+.cmp2-bars{display:flex;align-items:flex-end;gap:5px;height:100%;margin:0 0 0;border-bottom:1px solid rgba(231,224,206,.25)}
+.cmp2-bars i{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(180deg,rgba(231,224,206,.32),rgba(231,224,206,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.cmp2-bars i.up{background:linear-gradient(180deg,#d9bb97,rgba(202,169,136,.55));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -8px rgba(202,169,136,.8)}
+.cmp2-me{position:absolute;top:-8px;bottom:0;width:0;border-left:2px dashed var(--cream)}
+.cmp2-me em{position:absolute;top:-14px;left:6px;white-space:nowrap;font-style:normal;font-size:12px;font-weight:600;color:var(--cream);text-shadow:0 1px 6px #000}
+.cmp2-me.flip em{left:auto;right:6px}
+.cmp2-key{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;color:rgba(231,224,206,.75)}.cmp2-key i{width:12px;height:12px;border-radius:3px;background:#d9bb97}
 .cmp-ax{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:rgba(231,224,206,.5)}
 .o-map.rm{height:380px}
 .o-pin{width:26px;height:26px;border-radius:50%;background:var(--sand);border:4px solid #0d2d31;box-shadow:0 0 0 8px rgba(202,169,136,.35)}
@@ -65,7 +66,7 @@
   .o-sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;justify-content:space-between;gap:12px;padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));
     background:rgba(13,45,49,.96);box-shadow:0 -20px 40px -20px #000}
   .o-sticky .d{font-size:24px;color:var(--cream)}.o-sticky .d small{font-family:var(--font-t);font-size:13px;color:rgba(231,224,206,.6)}
-  .cmp span em{font-size:11px}
+  .cmp2-me em{font-size:11px}
 }
 /* «Залишити заявку» in the price panel */
 .o-lead{display:grid;gap:10px;margin-top:6px;scroll-margin-top:100px}
