@@ -11,6 +11,13 @@ const QUICK = [
 ]
 const KINDS = [['', 'Будь-який тип'], ['house', 'Будинки'], ['flat', 'Квартири'], ['land', 'Ділянки'], ['biz', 'Комерція']]
 const PAGE = 60
+// search by number, title, address, owner's name or phone (any spacing) and the agent on it
+const digits = (v) => String(v || '').replace(/\D/g, '')
+const matches = (o, s) => {
+  if (`${o.id} ${o.title} ${o.address} ${o.owner || ''} ${o.manager || ''}`.toLowerCase().includes(s)) return true
+  const d = digits(s)
+  return d.length >= 5 && digits(o.owner_phone).includes(d.slice(-9))
+}
 
 function ObjectsView({ openId = null }) {
   const [items, setItems] = useState(null)
@@ -25,7 +32,12 @@ function ObjectsView({ openId = null }) {
   const shown = more.sig === sig ? more.n : PAGE
   const setShown = (n) => setMore({ sig, n })
   const [adding, setAdding] = useState(false)
-  const [open, setOpen] = useState(() => (openId ? { id: openId } : null)) // {id} or {draft}
+  const [open, setOpenRaw] = useState(() => (openId ? { id: openId } : null)) // {id} or {draft}
+  // the open object lives in the address (#objects/785): a reload or a shared link opens it again
+  const setOpen = useCallback((next) => {
+    setOpenRaw(next)
+    window.history.replaceState(null, '', `/crm/#objects${next?.id ? `/${next.id}` : ''}`)
+  }, [])
   const [pane, setPane] = useState('list')
   const box = useRef(null)
   const map = useRef(null)
@@ -37,7 +49,7 @@ function ObjectsView({ openId = null }) {
     if (!items) return []
     const s = q.trim().toLowerCase()
     return items.filter((o) => {
-      if (s && !`${o.id} ${o.title} ${o.address}`.toLowerCase().includes(s)) return false
+      if (s && !matches(o, s)) return false
       if (kind && kindOfType(o.type) !== kind) return false
       if (deal && o.deal !== deal) return false
       if (quick === 'live') return !o.archived
@@ -65,7 +77,7 @@ function ObjectsView({ openId = null }) {
       onAdd: (lat, lng) => { setAdding(false); setOpen({ draft: { latitude: lat, longitude: lng } }) },
     }).then((m) => { if (gone) m.destroy(); else map.current = m }).catch(() => setError('Карта не завантажилась.'))
     return () => { gone = true; map.current?.destroy() }
-  }, [])
+  }, [setOpen])
   useEffect(() => { map.current?.setItems(list) }, [list])
   useEffect(() => { map.current?.setAdding(adding) }, [adding])
   useEffect(() => { if (pane === 'map') window.setTimeout(() => map.current?.resize(), 30) }, [pane])
@@ -75,7 +87,7 @@ function ObjectsView({ openId = null }) {
     <div className={`crm-objects ${open ? 'has-editor' : ''} is-${pane}`}>
       <div className="crm-objects__bar">
         <label className="crm-search"><i className="ri-search-line" aria-hidden="true" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Пошук: назва, адреса або номер" aria-label="Пошук об’єктів" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Пошук: назва, адреса, номер, власник або телефон" aria-label="Пошук об’єктів" />
         </label>
         <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Тип">{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <select value={deal} onChange={(e) => setDeal(e.target.value)} aria-label="Угода">

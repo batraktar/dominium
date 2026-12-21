@@ -35,7 +35,7 @@ function FeedPanel({ feed, onNote }) {
                   <div>
                     <p className="crm-feed__meta"><b>{e.kind_label}</b> · {e.who} · {time(e.at)}</p>
                     <p className="crm-feed__text">{e.text}</p>
-                    {e.link ? <a href={`#${e.link.tab}`} className="crm-feed__link">Відкрити в «{e.link.tab === 'leads' ? 'Заявках' : 'Угодах'}»</a> : null}
+                    {e.link ? <a href={`#${e.link.tab}/${e.link.id}`} className="crm-feed__link">Відкрити в «{e.link.tab === 'leads' ? 'Заявках' : 'Угодах'}»</a> : null}
                   </div>
                 </div>
               </li>

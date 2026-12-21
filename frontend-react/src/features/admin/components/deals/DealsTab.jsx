@@ -11,11 +11,13 @@ import './deals.css'
 
 const EMPTY = { summary: [], stages: [], managers: [], results: [] }
 
-function DealsTab() {
+function DealsTab({ openId: startId = null, onChange }) {
   const [data, setData] = useState(EMPTY)
   const [manager, setManager] = useState('')
   const [query, setQuery] = useState('')
-  const [openId, setOpenId] = useState(null)
+  const [openId, setOpenRaw] = useState(startId)
+  // the open deal lives in the address (#deals/5), so a link or a reload opens the same deal
+  const setOpenId = (id) => { setOpenRaw(id); window.history.replaceState(null, '', `/crm/#deals${id ? `/${id}` : ''}`) }
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
@@ -41,6 +43,7 @@ function DealsTab() {
     try {
       const response = await apiClient.postJson(url, json)
       await load()
+      onChange?.()
       return response?.data || true
     } catch (sendError) {
       setError(sendError?.message || 'Не вдалося зберегти.')
@@ -72,8 +75,15 @@ function DealsTab() {
       </div>
       {error ? <p className="deals-error" role="alert">{error}</p> : null}
       {!loading && !data.results.length ? (
-        <p className="deals-empty">Угод ще немає. Створіть першу кнопкою вище або з картки заявки: «Створити угоду».</p>
+        <p className="deals-empty">{query.trim() || manager ? 'За цим пошуком або менеджером угод немає.' : 'Угод ще немає. Створіть першу кнопкою вище або з картки заявки: «Створити угоду».'}</p>
       ) : null}
+      <div className="deals-jump" role="group" aria-label="Перейти до етапу">
+        {data.summary.map((stage) => (
+          <button key={stage.key} type="button" onClick={() => document.getElementById(`deal-col-${stage.key}`)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' })}>
+            {stage.label}<b>{stage.count}</b>
+          </button>
+        ))}
+      </div>
       <div className="deals-board">
         {data.summary.map((stage) => (
           <DealColumn key={stage.key} stage={stage} deals={data.results.filter((d) => d.stage === stage.key)} onOpen={setOpenId}
@@ -81,7 +91,7 @@ function DealsTab() {
         ))}
       </div>
       {open ? (
-        <DealPanel deal={open} stages={data.stages} managers={data.managers} onClose={() => setOpenId(null)}
+        <DealPanel deal={open} error={error} stages={data.stages} managers={data.managers} onClose={() => setOpenId(null)}
           onSave={(json) => send(apiEndpoints.adminDealItem(open.id), json)}
           onNote={(text) => send(apiEndpoints.adminDealNotes(open.id), { text })} />
       ) : null}

@@ -10,9 +10,10 @@ import './leads.css'
 
 const EMPTY = { summary: null, managers: [], statuses: [], channels: [], results: [] }
 
-function LeadsTab({ onChange }) {
+function LeadsTab({ onChange, onOpen, openId = null }) {
   const [data, setData] = useState(EMPTY)
-  const [filter, setFilter] = useState('open')
+  // a link to one lead (#leads/12) shows every status, so a closed lead is not hidden by «Відкриті»
+  const [filter, setFilter] = useState(openId ? '' : 'open')
   const [query, setQuery] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -37,10 +38,10 @@ function LeadsTab({ onChange }) {
 
   const send = async (url, json) => {
     try {
-      await apiClient.postJson(url, json)
+      const response = await apiClient.postJson(url, json)
       await load()
       onChange?.()
-      return true
+      return response?.data || true
     } catch (sendError) {
       setError(sendError?.message || 'Не вдалося зберегти.')
       return false
@@ -72,14 +73,16 @@ function LeadsTab({ onChange }) {
         <LeadAddForm channels={data.channels} onAdd={(json) => send(apiEndpoints.adminLeads, json)} />
         {error ? <p className="leads-error" role="alert">{error}</p> : null}
         {!loading && !data.results.length ? (
-          <p className="leads-empty">Тут поки порожньо. Нові заявки з сайту з'являтимуться самі, дзвінки додавайте кнопкою вище.</p>
+          <p className="leads-empty">{query.trim() || filter
+            ? 'За цим фільтром або пошуком заявок немає. Спробуйте «Усі» або інший запит.'
+            : "Тут поки порожньо. Нові заявки з сайту з'являтимуться самі, дзвінки додавайте кнопкою вище."}</p>
         ) : null}
         <ul className="leads-list">
           {data.results.map((lead) => (
-            <LeadCard key={lead.id} lead={lead} managers={data.managers} statuses={data.statuses}
+            <LeadCard key={lead.id} lead={lead} managers={data.managers} statuses={data.statuses} focus={lead.id === openId}
               onSave={(json) => send(apiEndpoints.adminLeadItem(lead.id), json)}
               onNote={(text) => send(apiEndpoints.adminLeadNotes(lead.id), { text })}
-              onDeal={() => send(apiEndpoints.adminDeals, { lead_id: lead.id })} />
+              onDeal={async () => { const deal = await send(apiEndpoints.adminDeals, { lead_id: lead.id }); if (deal?.id) onOpen?.('deals', deal.id) }} />
           ))}
         </ul>
       </div>

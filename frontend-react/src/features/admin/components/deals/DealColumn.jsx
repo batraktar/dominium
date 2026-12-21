@@ -12,7 +12,7 @@ function DealColumn({ stage, deals, onOpen, onMove }) {
     if (id) onMove(id, stage.key)
   }
   return (
-    <section className={`deals-col deals-col--${stage.key} ${over ? 'is-over' : ''}`} aria-label={stage.label}
+    <section id={`deal-col-${stage.key}`} className={`deals-col deals-col--${stage.key} ${over ? 'is-over' : ''}`} aria-label={stage.label}
       onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={drop}>
       <header>
         <span>{stage.label}</span><b>{stage.count}</b>
@@ -37,7 +37,7 @@ function DealColumn({ stage, deals, onOpen, onMove }) {
           )
         })}
       </ul>
-      {!deals.length ? <p className="deals-col__hint">Перетягніть угоду сюди</p> : null}
+      {!deals.length ? <p className="deals-col__hint"><span className="is-mouse">Перетягніть угоду сюди</span><span className="is-touch">Угод на цьому етапі немає. Етап змінюють у картці угоди.</span></p> : null}
     </section>
   )
 }

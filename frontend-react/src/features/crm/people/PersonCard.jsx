@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createPerson, loadPerson, savePerson } from '../card/cardApi.js'
 import PersonChips from '../card/PersonChips.jsx'
+import ContactLinks from '../shared/ContactLinks.jsx'
 
 const FIELDS = [['name', 'Ім’я', 'Іван Петренко'], ['phone', 'Телефон', '067 123 45 67'], ['telegram', 'Telegram', '@nick'], ['email', 'Email', 'mail@…']]
 
@@ -49,7 +50,7 @@ function PersonCard({ id, onSaved, onClose }) {
       <label className="crm-f"><span>Замітка для своїх</span>
         <textarea rows={3} value={form.note || ''} onChange={(e) => setForm({ ...form, note: e.target.value })} onBlur={() => save('note')} placeholder="Хоче продати швидко, дзвонити після 18:00…" />
       </label>
-      {p.phone ? <a className="crm-person__tel crm-pcard__call" href={`tel:${p.phone}`}><i className="ri-phone-line" aria-hidden="true" /> Подзвонити {p.phone}</a> : null}
+      {p.phone ? <div className="crm-pcard__call"><ContactLinks phone={p.phone} /></div> : null}
       {id ? (
         <>
           <h3 className="crm-pcard__h">Об’єкти <small>{p.object_list?.length || 0}</small></h3>
@@ -58,8 +59,8 @@ function PersonCard({ id, onSaved, onClose }) {
             : <p className="crm-muted">Об’єктів немає.</p>}
           <h3 className="crm-pcard__h">Заявки й угоди <small>{(p.leads?.length || 0) + (p.deals?.length || 0)}</small></h3>
           {(p.leads?.length || p.deals?.length) ? <ul className="crm-pcard__list">
-            {p.leads.map((l) => <li key={`l${l.id}`}><a href="#leads"><b>{l.title || 'Заявка'}</b><small>Заявка · {l.status} · {l.date}</small></a></li>)}
-            {p.deals.map((d) => <li key={`d${d.id}`}><a href="#deals"><b>{d.title}</b><small>Угода · {d.stage} · {d.date}</small></a></li>)}
+            {p.leads.map((l) => <li key={`l${l.id}`}><a href={`#leads/${l.id}`}><b>{l.title || 'Заявка'}</b><small>Заявка · {l.status} · {l.date}</small></a></li>)}
+            {p.deals.map((d) => <li key={`d${d.id}`}><a href={`#deals/${d.id}`}><b>{d.title}</b><small>Угода · {d.stage} · {d.date}</small></a></li>)}
           </ul> : <p className="crm-muted">Як клієнт ще не звертався.</p>}
           {p.realtsoft_url ? <a className="crm-editor__site" href={p.realtsoft_url} target="_blank" rel="noreferrer">Відкрити в Realtsoft</a> : null}
         </>

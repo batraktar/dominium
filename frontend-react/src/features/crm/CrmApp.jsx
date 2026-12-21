@@ -18,6 +18,7 @@ import '../admin/pages/admin-shell.css'
 import '../admin/pages/admin-carpaty.css'
 import '../admin/pages/admin-carpaty-parts.css'
 import './crm.css'
+import './shared/shared.css'
 
 const HEADINGS = {
   today: ['Сьогодні', 'Що зробити зараз: прострочені й сьогоднішні кроки, заявки без відповіді, угоди без наступного кроку.'],
@@ -38,10 +39,11 @@ function CrmApp({ userName = '' }) {
   const [today, setToday] = useState(null)
   const [error, setError] = useState('')
 
-  const open = (next) => {
+  // open(tab) or open(tab, id): #leads/12 opens that lead, #deals/5 that deal
+  const open = (next, id = null) => {
     setTab(next)
-    setSub(null)
-    window.history.replaceState(null, '', `/crm/#${next}`)
+    setSub(id)
+    window.history.replaceState(null, '', `/crm/#${next}${id ? `/${id}` : ''}`)
   }
   const loadToday = useCallback(async () => {
     try {
@@ -90,8 +92,8 @@ function CrmApp({ userName = '' }) {
           {tab === 'today' && <TodayView data={today} onOpen={open} />}
           {tab === 'objects' && <ObjectsView key={`o${sub || ''}`} openId={sub} />}
           {tab === 'people' && <PeopleView key={`p${sub || ''}`} openId={sub} />}
-          {tab === 'leads' && <LeadsTab onChange={loadToday} />}
-          {tab === 'deals' && <DealsTab />}
+          {tab === 'leads' && <LeadsTab key={`l${sub || ''}`} openId={sub} onChange={loadToday} onOpen={open} />}
+          {tab === 'deals' && <DealsTab key={`d${sub || ''}`} openId={sub} onChange={loadToday} />}
           {tab === 'stats' && <StatsView />}
         </div>
       </div>

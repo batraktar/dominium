@@ -10,7 +10,7 @@
 .crm-plist__main small { color: #5b6b6d; }
 .crm-plist .crm-pchips { grid-column: 2; }
 .crm-f2--wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.crm-pcard__call { justify-self: start; padding: 10px 14px; border-radius: 12px; text-decoration: none; font-weight: 600; display: inline-flex; gap: 6px; }
+.crm-pcard__call { justify-self: start; }
 .crm-pcard__h { margin: 8px 0 0; font-size: 16px; color: var(--ocean); }
 .crm-pcard__h small { color: #5b6b6d; font-weight: 500; }
 .crm-pcard__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

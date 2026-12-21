@@ -12,6 +12,8 @@ export const addNote = (id, text) => send(`${base}/objects/${id}/notes/`, 'POST'
 
 export const findPeople = async (q = '', role = '') =>
   (await apiClient.get(`${base}/people/?q=${encodeURIComponent(q)}&role=${role}`)).data?.results || []
+export const findPeoplePage = async (q = '', role = '', limit = 60) =>
+  (await apiClient.get(`${base}/people/?q=${encodeURIComponent(q)}&role=${role}&limit=${limit}`)).data || { results: [], total: 0 }
 export const loadPerson = async (pid) => (await apiClient.get(`${base}/people/${pid}/`)).data
 export const createPerson = (body) => send(`${base}/people/`, 'POST', body)
 export const savePerson = (pid, body) => send(`${base}/people/${pid}/`, 'PATCH', body)

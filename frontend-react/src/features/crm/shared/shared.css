@@ -1,0 +1,38 @@
+/* Pieces added after the 22.12 walk-through: contact links, repeat-client chip, save notes,
+   live counters on the phone menu, deal board fixes for narrow cards and touch screens. */
+.crm-contact { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.crm-contact__a { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(19, 62, 68, .08); color: var(--ocean, #133e44); font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.crm-contact__a i { font-size: 16px; }
+.crm-contact__a.is-call { background: var(--ocean, #133e44); color: var(--cream, #e7e0ce); }
+.crm-contact__a:hover { filter: brightness(1.08); }
+.crm-contact__a:focus-visible { outline: 2px solid #CAA988; outline-offset: 2px; }
+.crm-contact.is-compact .crm-contact__a:not(.is-call) { width: 38px; padding: 0; justify-content: center; }
+
+.lead__again { flex: none; padding: 2px 8px; border-radius: 999px; background: rgba(202, 169, 136, .35); color: #6b4b2c; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.lead__saved { margin: 0; font-size: 12px; color: #2f6b4f; }
+.lead.is-focus { box-shadow: 0 0 0 2px #CAA988, 0 14px 30px -22px rgba(0, 0, 0, .5); }
+
+.deal-card__foot em { flex: none; }
+.deal-card__foot small { min-width: 0; }
+.deal-panel__grid label small { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deals-jump { display: none; }
+.deals-col__hint .is-touch { display: none; }
+@media (pointer: coarse) {
+  .deals-col__hint .is-mouse { display: none; }
+  .deals-col__hint .is-touch { display: inline; }
+}
+
+.crm-obj__img img[data-broken] { display: none; }
+.crm-obj__flags em.is-work { background: rgba(19, 62, 68, .1); color: var(--ocean, #133e44); }
+.crm-plist__more { justify-self: center; margin-top: 8px; }
+.crm-plist__total { margin: 0 0 6px; font-size: 13px; color: var(--cream, #e7e0ce); opacity: .75; }
+
+@media (max-width: 760px) {
+  /* the phone menu shows only icons: keep the live counters as small dots with a number */
+  .crm-app .admin-rail__item { position: relative; }
+  .crm-app .admin-rail__count { display: block; position: absolute; top: 2px; right: 0; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; text-align: center; background: #e07a55; color: #fff; }
+  .deals-jump { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .deals-jump button { flex: none; border: 1px solid rgba(231, 224, 206, .3); background: transparent; color: var(--cream, #e7e0ce); padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 13px; }
+  .deals-jump button b { margin-left: 4px; }
+  .deals-col { min-height: 120px; }
+}

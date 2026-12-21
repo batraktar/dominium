@@ -1,6 +1,7 @@
 // One lead: who, phone, where from, which object; status, manager, next step with a Telegram
 // reminder, and the notes history. Opens on click so the list stays short.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import ContactLinks from '../../../crm/shared/ContactLinks.jsx'
 
 const DATE = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 const pad = (n) => String(n).padStart(2, '0')
@@ -10,29 +11,37 @@ const toLocalInput = (iso) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-function LeadCard({ lead, managers, statuses, onSave, onNote, onDeal }) {
-  const [open, setOpen] = useState(lead.status === 'new')
+function LeadCard({ lead, managers, statuses, onSave, onNote, onDeal, focus = false }) {
+  const [open, setOpen] = useState(lead.status === 'new' || focus)
+  const [saved, setSaved] = useState('')
+  const box = useRef(null)
+  useEffect(() => { if (focus) box.current?.scrollIntoView({ block: 'center' }) }, [focus])
   const [step, setStep] = useState({ at: toLocalInput(lead.next_action_at), text: lead.next_action })
   const [note, setNote] = useState('')
   const overdue = lead.next_action_at && new Date(lead.next_action_at) < new Date() && !['deal', 'lost'].includes(lead.status)
 
-  const saveStep = () => onSave({ next_action_at: step.at ? new Date(step.at).toISOString() : '', next_action: step.text })
+  const saveStep = async () => {
+    const ok = await onSave({ next_action_at: step.at ? new Date(step.at).toISOString() : '', next_action: step.text })
+    setSaved(ok ? (step.at ? 'Крок збережено, нагадаю в Telegram' : 'Крок збережено') : '')
+  }
   const addNote = async () => { if (note.trim() && (await onNote(note.trim()))) setNote('') }
 
   return (
-    <li className={`lead lead--${lead.status} ${open ? 'is-open' : ''}`}>
+    <li ref={box} className={`lead lead--${lead.status} ${open ? 'is-open' : ''} ${focus ? 'is-focus' : ''}`}>
       <button type="button" className="lead__head" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="lead__dot" aria-hidden="true" />
         <span className="lead__who"><b>{lead.name || 'Без імені'}</b><small>{lead.phone || lead.email}</small></span>
         <span className="lead__src" title={lead.source}>{lead.source}</span>
         <span className="lead__obj" title={lead.property ? lead.property.title : lead.message}>{lead.property ? lead.property.title : lead.message}</span>
         <span className="lead__when">{DATE.format(new Date(lead.created_at))}</span>
+        {lead.times > 1 ? <span className="lead__again" title="Скільки разів цей номер уже звертався">звертається {lead.times}-й раз</span> : null}
         {overdue ? <span className="lead__warn">крок прострочено</span> : null}
       </button>
       {open ? (
         <div className="lead__body">
           <div className="lead__row">
-            {lead.phone ? <a className="admin-button admin-button--primary" href={`tel:${lead.phone}`}><i className="ri-phone-line" aria-hidden="true"></i> Подзвонити</a> : null}
+            {lead.phone ? <ContactLinks phone={lead.phone} /> : null}
+            {lead.email ? <a className="admin-button admin-button--secondary" href={`mailto:${lead.email}`}><i className="ri-mail-line" aria-hidden="true"></i> {lead.email}</a> : null}
             {lead.property ? <a className="admin-button admin-button--secondary" href={lead.property.url} target="_blank" rel="noreferrer">Об'єкт на сайті</a> : null}
             {onDeal ? <button type="button" className="admin-button admin-button--secondary" onClick={onDeal}><i className="ri-shake-hands-line" aria-hidden="true"></i> Створити угоду</button> : null}
             <label>Статус
@@ -60,6 +69,7 @@ function LeadCard({ lead, managers, statuses, onSave, onNote, onDeal }) {
             <input type="datetime-local" value={step.at} aria-label="Коли нагадати" onChange={(e) => setStep({ ...step, at: e.target.value })} />
             <button type="button" className="admin-button admin-button--secondary" onClick={saveStep}>Нагадати в Telegram</button>
           </div>
+          {saved ? <p className="lead__saved" role="status">{saved}</p> : null}
           {lead.status === 'lost' ? (
             <input className="lead__lost" defaultValue={lead.lost_reason} placeholder="Чому відмова: ціна, вже купив, не відповідає…"
               aria-label="Причина відмови" onBlur={(e) => e.target.value !== lead.lost_reason && onSave({ lost_reason: e.target.value })} />

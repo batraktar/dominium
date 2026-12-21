@@ -1,8 +1,9 @@
 // One deal opened on the right: stage steps, money, manager, next step with a reminder, history.
 import { useEffect, useState } from 'react'
 import { DATE, money, toLocalInput } from './format.js'
+import ContactLinks from '../../../crm/shared/ContactLinks.jsx'
 
-function DealPanel({ deal, stages, managers, onClose, onSave, onNote }) {
+function DealPanel({ deal, error = '', stages, managers, onClose, onSave, onNote }) {
   const [step, setStep] = useState({ at: toLocalInput(deal.next_action_at), text: deal.next_action })
   const [note, setNote] = useState('')
   useEffect(() => {
@@ -23,6 +24,7 @@ function DealPanel({ deal, stages, managers, onClose, onSave, onNote }) {
           <h3>{deal.client_name || deal.client_phone || 'Клієнт не вказаний'}</h3></div>
         <button type="button" className="deal-panel__x" onClick={onClose} aria-label="Закрити">×</button>
       </header>
+      {error ? <p className="deals-error" role="alert">{error}</p> : null}
       <ol className="deal-steps" aria-label="Етап угоди">
         {stages.map((s, i) => (
           <li key={s.key}>
@@ -32,8 +34,10 @@ function DealPanel({ deal, stages, managers, onClose, onSave, onNote }) {
         ))}
       </ol>
       <div className="deal-panel__row">
-        {deal.client_phone ? <a className="admin-button admin-button--primary" href={`tel:${deal.client_phone}`}><i className="ri-phone-line" aria-hidden="true"></i> Подзвонити</a> : null}
-        {deal.property ? <a className="admin-button admin-button--secondary" href={deal.property.url} target="_blank" rel="noreferrer">Об'єкт на сайті</a> : null}
+        {deal.client_phone ? <ContactLinks phone={deal.client_phone} compact /> : null}
+        {deal.property ? <a className="admin-button admin-button--secondary" href={`#objects/${deal.property.id}`}>Об'єкт #{deal.property.id} у CRM</a> : null}
+        {deal.property ? <a className="admin-button admin-button--secondary" href={deal.property.url} target="_blank" rel="noreferrer">На сайті</a> : null}
+        {deal.lead_id ? <a className="admin-button admin-button--secondary" href={`#leads/${deal.lead_id}`}>Заявка</a> : null}
       </div>
       <div className="deal-panel__grid">
         <label>Клієнт<input defaultValue={deal.client_name} key={`n${deal.id}`} onBlur={blurSave('client_name')} /></label>
@@ -46,6 +50,11 @@ function DealPanel({ deal, stages, managers, onClose, onSave, onNote }) {
         </label>
         <label>Комісія агенції<input defaultValue={deal.commission ?? ''} key={`c${deal.id}${deal.commission}`} inputMode="decimal" onBlur={blurSave('commission')} /></label>
         <label>Плануємо закрити<input type="date" defaultValue={deal.expected_close || ''} key={`d${deal.id}`} onBlur={blurSave('expected_close')} /></label>
+        <label className="deal-panel__wide">Об'єкт: номер з розділу «Об'єкти»
+          <input defaultValue={deal.property?.id ?? ''} key={`o${deal.id}${deal.property?.id ?? ''}`} inputMode="numeric" placeholder="Напр. 785, порожньо — без об'єкта"
+            onBlur={(e) => { const v = e.target.value.replace(/\D/g, ''); if (v !== String(deal.property?.id ?? '')) onSave({ property_id: v }) }} />
+          {deal.property ? <small>{deal.property.title}</small> : null}
+        </label>
         <label className="deal-panel__wide">Менеджер
           <select value={deal.manager_id || ''} onChange={(e) => onSave({ manager_id: e.target.value ? Number(e.target.value) : null })}>
             <option value="">— не призначено —</option>

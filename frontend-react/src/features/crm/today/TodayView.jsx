@@ -1,17 +1,19 @@
 // «Сьогодні»: three counters on top, then one list of what to do in time order, then two
 // checklists — leads nobody answered and deals with no next step. Each row opens its section.
+import { intlPhone } from '../shared/phone.js'
+
 const TIME = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 function Row({ item, onOpen }) {
   return (
     <li className={`crm-row ${item.overdue ? 'is-overdue' : ''}`}>
       <span className={`crm-row__kind crm-row__kind--${item.kind}`}>{item.kind === 'deal' ? 'Угода' : 'Заявка'}</span>
-      <button type="button" className="crm-row__main" onClick={() => onOpen(item.kind === 'deal' ? 'deals' : 'leads')}>
+      <button type="button" className="crm-row__main" onClick={() => onOpen(item.kind === 'deal' ? 'deals' : 'leads', item.id)}>
         <b>{item.what}</b>
         <span>{item.who} · {item.stage}{item.manager ? ` · ${item.manager}` : ''}</span>
       </button>
       <span className="crm-row__when">{item.at ? TIME.format(new Date(item.at)) : ''}{item.overdue ? <em>прострочено</em> : null}</span>
-      {item.phone ? <a className="crm-row__call" href={`tel:${item.phone}`} aria-label={`Подзвонити ${item.who}`}><i className="ri-phone-line" aria-hidden="true"></i></a> : <span />}
+      {item.phone ? <a className="crm-row__call" href={`tel:${intlPhone(item.phone)}`} aria-label={`Подзвонити ${item.who}`}><i className="ri-phone-line" aria-hidden="true"></i></a> : <span />}
     </li>
   )
 }
