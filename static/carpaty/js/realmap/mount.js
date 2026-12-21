@@ -40,7 +40,7 @@ function disc(size, fill) {
 }
 
 export function cardHTML(o) {
-  return `<a class="rm-pop" href="${objectUrl(o)}"><img src="${o.img}" alt="" loading="lazy">
+  return `<a class="rm-pop" href="${objectUrl(o)}"><img src="${o.th || o.img}" alt="" loading="lazy">
     <span class="rm-k">${o.d === 'Оренда' ? 'Оренда' : 'Продаж'} · ${o.k || "Об'єкт"}</span>
     <b>${usd(o.p)}${o.d === 'Оренда' ? ' / міс' : ''}</b>
     <span class="rm-a">${o.a}${o.m ? ` · ${areaText(o)}` : ''}</span><span class="rm-go">Детальніше →</span></a>`;

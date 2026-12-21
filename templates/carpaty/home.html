@@ -13,6 +13,7 @@
   </div>
 </section>
 <div class="wrap b-search-sec"><div id="b-search"></div></div>
+<section class="wrap b-recent" id="b-recent" hidden aria-label="Ви переглядали"></section>
 
 {% include 'carpaty/partials/trust.html' %}
 
@@ -51,4 +52,5 @@
 <script nonce="{{ request.csp_nonce }}" defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
 <script nonce="{{ request.csp_nonce }}" defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
 <script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/concept-b.js' %}"></script>
+<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/recent-home.js' %}"></script>
 {% endblock %}

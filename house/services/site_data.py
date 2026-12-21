@@ -26,6 +26,7 @@ from house.services.crm_import_policy import public_properties_queryset
 from house.services.crm_locality import load_places
 from house.services.property_locations import _known_names, _settlement_of
 from house.services import site_design
+from house.services.card_thumbs import card_url
 from house.services.search import apply_currency_display
 from house.utils.currency import get_exchange_rates
 
@@ -51,9 +52,12 @@ def _paragraphs(description: str) -> list[str]:
     return out
 
 
+def _images(prop) -> list:
+    return [i for i in sorted(prop.images.all(), key=lambda i: (not i.is_main, i.sort_order, i.id)) if i.image]
+
+
 def _photos(prop) -> list[str]:
-    images = sorted(prop.images.all(), key=lambda i: (not i.is_main, i.sort_order, i.id))
-    return [i.image.url for i in images if i.image]
+    return [i.image.url for i in _images(prop)]
 
 
 def _queryset():
@@ -65,8 +69,13 @@ def _queryset():
     )
 
 
+def _thumb(image) -> str:
+    url = card_url(image)
+    return "" if url == image.url else url
+
+
 def _row(prop, known) -> dict:
-    photos = _photos(prop)
+    images = _images(prop)
     price = getattr(prop, "price_usd_display", None)
     return {
         "id": prop.id,
@@ -81,8 +90,10 @@ def _row(prop, known) -> dict:
         "rm": prop.rooms_known or None,
         "d": _plain(prop.deal_type.name) if prop.deal_type else "",
         "k": _plain(prop.property_type.name) if prop.property_type else "",
-        "img": photos[0] if photos else "",
-        "n": len(photos),
+        "img": images[0].image.url if images else "",
+        # small copy for cards when it is ready (card_thumbs); the channel bot keeps the full "img"
+        "th": _thumb(images[0].image) if images else "",
+        "n": len(images),
         "c": timezone.localtime(prop.created_at).date().isoformat() if prop.created_at else "",
         "u": prop.get_absolute_url(),
     }
@@ -157,6 +168,6 @@ def build_points3d(rows: list[dict]) -> list:
 
 
 def build_listings(rows: list[dict]) -> list[dict]:
-    keys = ("id", "img", "city", "a", "p", "m", "rm", "k", "u", "t")
+    keys = ("id", "img", "th", "city", "a", "p", "m", "rm", "k", "u", "t")
     fresh = [r for r in rows if _is_sale(r) and r["img"] and r["p"]]
     return [{k: r[k] for k in keys} for r in fresh[:LISTINGS]]

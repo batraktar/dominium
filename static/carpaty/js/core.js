@@ -31,7 +31,7 @@ export function svg(tag, attrs = {}) {
 export function cardHTML(x) {
   const deal = x.k === 'Квартира' ? 'Квартира' : x.k;
   return `<a class="card" href="${x.u}" target="_blank" rel="noopener">
-    <div class="ph"><img src="${x.img}" alt="${x.t}" loading="lazy" decoding="async"></div>
+    <div class="ph"><img src="${x.th || x.img}" alt="${x.t}" loading="lazy" decoding="async"></div>
     <span class="tag">${deal} · ${x.city}</span>
     <div class="bd"><div class="pr">${usd(x.p)}</div>
     <div class="meta">${[areaText(x), x.rm && `${x.rm} кімн.`, x.a].filter(Boolean).join(' · ')}</div></div></a>`;

@@ -9,9 +9,10 @@ export function mountFilters(node, objects, s, onChange) {
   const cities = [...objects.reduce((m, o) => m.set(o.city, (m.get(o.city) || 0) + 1), new Map())]
     .filter(([c]) => c).sort((a, b) => b[1] - a[1]);
   node.innerHTML = `
+    <label class="s-f s-q"><span>Адреса або номер об'єкта</span><input name="q" type="search" enterkeyhint="search" autocomplete="off" maxlength="80" placeholder="Вулиця, село або #1118"></label>
     <div class="f-deal s-deal" role="group" aria-label="Угода"><button data-deal="sale">Купити</button><button data-deal="rent">Орендувати</button></div>
     <label class="s-f"><span>Населений пункт</span><select name="city"><option value="">Усе Закарпаття</option>
-      ${cities.map(([c, n]) => `<option value="${c}">${c} · ${n}</option>`).join('')}</select></label>
+      ${cities.map(([c, n]) => `<option value="${c.replace(/"/g, '&quot;')}">${c} · ${n}</option>`).join('')}</select></label>
     <div class="f-grp"><span class="f-l">Тип</span><div class="chips" data-g="kind">${KINDS.map(([v, t]) => `<button class="chip" data-v="${v}">${t}</button>`).join('')}</div></div>
     <div class="f-grp f-rooms"><span class="f-l">Кімнат від</span><div class="chips" data-g="rooms">${[0, 1, 2, 3, 4].map((v) => `<button class="chip" data-v="${v}">${v ? `${v}+` : 'Будь-скільки'}</button>`).join('')}</div></div>
     <div class="f-grp f-price"><span class="f-l">Ціна, $</span>
@@ -32,6 +33,7 @@ export function mountFilters(node, objects, s, onChange) {
   const idx = (v, def) => { if (!v) return def; const i = edges.findIndex((e) => e >= v - 0.5); return i < 0 ? BINS : i; };
   const sum = { pmin: node.querySelector('[name=pmin]'), pmax: node.querySelector('[name=pmax]') };
   const lo = node.querySelector('[name=lo]'), hi = node.querySelector('[name=hi]');
+  const qIn = node.querySelector('[name=q]');
 
   const paint = () => {
     node.querySelectorAll('.f-deal button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.deal === s.deal));
@@ -39,6 +41,7 @@ export function mountFilters(node, objects, s, onChange) {
     node.querySelector('[name=sort] [value=ppm]').textContent = s.kind === 'land' ? 'Найдешевша сотка' : 'Найдешевший м²';
     node.querySelector('[name=city]').value = s.city;
     node.querySelector('[name=sort]').value = s.sort;
+    if (document.activeElement !== qIn) qIn.value = s.q || '';
     node.querySelectorAll('[data-g] .chip').forEach((b) => b.setAttribute('aria-pressed', String(s[b.parentNode.dataset.g] || (b.parentNode.dataset.g === 'rooms' ? 0 : '')) === b.dataset.v));
     lo.value = idx(s.pmin, 0); hi.value = idx(s.pmax, BINS);
     const base = objects.filter(baseMatch(s)).map((o) => o.p);
@@ -54,7 +57,7 @@ export function mountFilters(node, objects, s, onChange) {
     if (deal) { Object.assign(s, { deal: deal.dataset.deal, pmin: 0, pmax: 0 }); scale(); paint(); onChange(); return; }
     const chip = e.target.closest('[data-g] .chip');
     if (chip) { const g = chip.parentNode.dataset.g, v = chip.dataset.v; set(g === 'rooms' ? { rooms: +v } : { [g]: v, ...(v === 'land' && { rooms: 0 }) }); return; }
-    if (e.target.closest('.f-reset')) set({ city: '', kind: '', rooms: 0, pmin: 0, pmax: 0, sort: 'new' });
+    if (e.target.closest('.f-reset')) set({ city: '', kind: '', rooms: 0, pmin: 0, pmax: 0, sort: 'new', q: '' });
   });
   node.querySelector('[name=city]').addEventListener('change', (e) => set({ city: e.target.value }));
   node.querySelector('[name=sort]').addEventListener('change', (e) => set({ sort: e.target.value }));
@@ -77,6 +80,10 @@ export function mountFilters(node, objects, s, onChange) {
     i.addEventListener('change', typed);
     i.addEventListener('keydown', (e) => { if (e.key === 'Enter') i.blur(); });
   }
+  // the address search filters while typing, after a short pause
+  let qt = 0;
+  qIn.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => set({ q: qIn.value.trim().slice(0, 80) }), 250); });
+  qIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(qt); set({ q: qIn.value.trim().slice(0, 80) }); qIn.blur(); } });
   scale(); paint();
   return { paint };
 }

@@ -61,6 +61,16 @@ class CarpatyPagesTests(TestCase):
         self.assertContains(response, f'data-object-id="{self.prop.id}"')
         self.assertNotContains(response, "<script>x</script>")
 
+    def test_conveniences_are_wired(self):
+        search = self.client.get(reverse("property_search"))
+        self.assertContains(search, 'id="s-recent"')
+        self.assertContains(search, 'class="skip" href="#content"')
+        self.assertContains(search, 'carpaty/css/ux.css')
+        self.assertContains(search, 'aria-label="Подзвонити: +38 077 003 21 21"')
+        home = self.client.get(reverse("start_page"))
+        self.assertContains(home, 'id="b-recent"')
+        self.assertContains(home, 'carpaty/js/recent-home.js')
+
     def test_only_zakarpattia_landings_use_carpaty(self):
         self.assertTemplateUsed(self.client.get(reverse("city_landing", args=["khust"])), "carpaty/search.html")
         self.assertTemplateUsed(self.client.get(reverse("region_landing", args=["zakarpattia"])), "carpaty/search.html")

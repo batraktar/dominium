@@ -8,7 +8,7 @@ import { searchUrl as routeSearch, objUrl, asset } from './routes.js';
 import { heart } from './favorites.js';
 
 const card = (x) => `<div class="arc"><a class="card tilt" href="${objUrl(x)}">
-  <div class="ph"><img src="${x.img}" alt="${x.t}" loading="lazy" decoding="async"></div>
+  <div class="ph"><img src="${x.th || x.img}" alt="${x.t}" loading="lazy" decoding="async"></div>
   <span class="tag">${x.k} · ${x.city}</span><i class="glare"></i>
   <div class="bd"><div class="pr">${usd(x.p)}</div>
   <div class="meta">${[areaText(x), x.rm && `${x.rm} кімн.`, x.a].filter(Boolean).join(' · ')}</div></div></a>${x.id ? heart(x.id) : ''}</div>`;

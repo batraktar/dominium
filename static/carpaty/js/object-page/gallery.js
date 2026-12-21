@@ -11,6 +11,9 @@ export function mountGallery(node, imgs, alt) {
   const box = document.createElement('div');
   box.className = 'lb';
   box.hidden = true;
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Фото об\'єкта');
   box.innerHTML = `<button class="lb-x" type="button" aria-label="Закрити">×</button>
     <button class="lb-p" type="button" aria-label="Попереднє фото">‹</button><img alt=""><button class="lb-n" type="button" aria-label="Наступне фото">›</button>
     <span class="lb-c"></span>`;
@@ -20,11 +23,14 @@ export function mountGallery(node, imgs, alt) {
   const show = (i) => {
     at = (i + imgs.length) % imgs.length;
     img.src = imgs[at];
+    img.alt = `${alt} — фото ${at + 1} з ${imgs.length}`;
     box.querySelector('.lb-c').textContent = `${at + 1} / ${imgs.length}`;
     new Image().src = imgs[(at + 1) % imgs.length];
   };
-  const open = (i) => { show(i); box.hidden = false; document.body.style.overflow = 'hidden'; box.querySelector('.lb-x').focus(); };
-  const close = () => { box.hidden = true; document.body.style.overflow = ''; };
+  let opener = null;
+  const open = (i) => { opener = document.activeElement; show(i); box.hidden = false; document.body.style.overflow = 'hidden'; box.querySelector('.lb-x').focus(); };
+  // focus goes back to the photo that opened the viewer
+  const close = () => { box.hidden = true; document.body.style.overflow = ''; opener?.focus?.(); };
   node.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) open(+b.dataset.i); });
   box.addEventListener('click', (e) => {
     if (e.target.closest('.lb-x') || e.target === box) close();
@@ -36,6 +42,12 @@ export function mountGallery(node, imgs, alt) {
     if (e.key === 'Escape') close();
     if (e.key === 'ArrowLeft') show(at - 1);
     if (e.key === 'ArrowRight') show(at + 1);
+    if (e.key === 'Tab') { // keep Tab inside the viewer
+      const els = [...box.querySelectorAll('button')];
+      const i = els.indexOf(document.activeElement);
+      e.preventDefault();
+      els[(i + (e.shiftKey ? -1 : 1) + els.length) % els.length].focus();
+    }
   });
   let x0 = null;
   box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });

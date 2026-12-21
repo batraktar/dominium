@@ -14,8 +14,9 @@
   <section class="s-main" aria-live="polite">
     <div class="s-head">
       <div><p class="eyebrow" id="s-count">…</p><h1 class="d" id="s-title">{{ carpaty_h1|default:'Пошук' }}</h1></div>
-      <div class="s-tools"><button id="s-open" class="chip" type="button">Фільтри</button><button id="s-view" class="chip" type="button">Мапа</button></div>
+      <div class="s-tools"><button id="s-open" class="chip" type="button" aria-controls="s-filters">Фільтри</button><button id="s-view" class="chip" type="button">Мапа</button></div>
     </div>
+    <section id="s-recent" hidden aria-label="Ви переглядали"></section>
     <div id="s-results"></div>
   </section>
   <div class="s-mapbox"><div id="s-map"></div></div>

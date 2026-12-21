@@ -4,6 +4,8 @@ import { areaText, unitOf, unitPrice } from '../area.js';
 import { mountGallery } from './gallery.js';
 import { mountCompare } from './compare.js';
 import { mountLeadForm } from './lead-form.js';
+import { mountMortgage } from './mortgage.js';
+import { mountExtras } from './extras.js';
 import { mountRealMap, searchUrl } from '../realmap/mount.js';
 import { card } from '../search-page/results.js';
 import { kindOf } from '../search-page/state.js';
@@ -45,6 +47,8 @@ if (!o) {
     .sort((a, b) => (a.city === o.city ? 0 : 1) - (b.city === o.city ? 0 : 1) || Math.abs(Math.log(a.p / o.p)) - Math.abs(Math.log(b.p / o.p)))
     .slice(0, 4);
   $('o-similar').innerHTML = similar.map(card).join('');
+  mountMortgage($('o-compare'), o);
+  mountExtras(o, objects);
 
   safeMount($('o-map'), async (n) => {
     if (!o.lat) { n.closest('section').hidden = true; return; }
