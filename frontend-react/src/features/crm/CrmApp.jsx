@@ -1,5 +1,5 @@
 // CRM DOMINIUM — the managers' own app at /crm/: today's work, leads, deals, analytics.
-// Shares the database and sign-in with the site; the site admin stays for objects and the site itself.
+// Shares the database and sign-in with the site: objects (list, map, photos, «Скрипт фото»), leads, deals, analytics.
 import { useCallback, useEffect, useState } from 'react'
 import apiClient from '../../shared/api/client.js'
 import { apiEndpoints } from '../../shared/api/endpoints.js'
@@ -8,6 +8,9 @@ import DealsTab from '../admin/components/deals/DealsTab.jsx'
 import CrmRail, { CRM_SECTIONS } from './CrmRail.jsx'
 import TodayView from './today/TodayView.jsx'
 import StatsView from './stats/StatsView.jsx'
+import ObjectsView from './objects/ObjectsView.jsx'
+import './objects/objects.css'
+import './objects/shot.css'
 import '../admin/pages/admin-api-admin.css'
 import '../admin/pages/admin-shell.css'
 import '../admin/pages/admin-carpaty.css'
@@ -16,6 +19,7 @@ import './crm.css'
 
 const HEADINGS = {
   today: ['Сьогодні', 'Що зробити зараз: прострочені й сьогоднішні кроки, заявки без відповіді, угоди без наступного кроку.'],
+  objects: ['Об’єкти', 'Усі об’єкти списком і на карті. Додайте новий кліком на карті, киньте фото або зніміть їх за «Скриптом фото».'],
   leads: ['Заявки', 'Усі звернення з сайту, дзвінків і порталів. Відповісти, призначити менеджера, запланувати крок, перевести в угоду.'],
   deals: ['Угоди', 'Від першого показу до нотаріуса. Перетягніть картку, щоб змінити етап; клік відкриває угоду.'],
   stats: ['Аналітика', 'Звідки приходять клієнти, скільки доходить до угоди і що закриває кожен менеджер.'],
@@ -77,6 +81,7 @@ function CrmApp({ userName = '' }) {
         {error ? <div className="admin-alert admin-alert--error" role="status">{error}</div> : null}
         <div className="admin-content">
           {tab === 'today' && <TodayView data={today} onOpen={open} />}
+          {tab === 'objects' && <ObjectsView />}
           {tab === 'leads' && <LeadsTab onChange={loadToday} />}
           {tab === 'deals' && <DealsTab />}
           {tab === 'stats' && <StatsView />}

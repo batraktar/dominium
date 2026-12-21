@@ -52,6 +52,7 @@ export const apiEndpoints = {
   adminLeads: '/api/admin/leads/',
   adminDeals: '/api/admin/deals/',
   crmToday: '/api/admin/crm/today/',
+  crmObjects: '/api/admin/crm/objects/',
   crmStats: '/api/admin/crm/stats/',
   adminDealItem: (dealId) => `/api/admin/deals/${encodeURIComponent(dealId)}/`,
   adminDealNotes: (dealId) => `/api/admin/deals/${encodeURIComponent(dealId)}/notes/`,

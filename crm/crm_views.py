@@ -2,6 +2,7 @@
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 
+from .objects import objects_payload
 from .stats import stats_payload
 from .today import today_payload
 from .views import _forbidden
@@ -25,3 +26,11 @@ def crm_stats(request):
     except ValueError:
         days = 30
     return JsonResponse(stats_payload(days))
+
+
+@require_GET
+def crm_objects(request):
+    denied = _forbidden(request)
+    if denied:
+        return denied
+    return JsonResponse(objects_payload())

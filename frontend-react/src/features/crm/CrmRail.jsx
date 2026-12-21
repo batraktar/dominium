@@ -3,6 +3,7 @@ const LOGO = '/static/carpaty/img/logo-white.webp'
 
 export const CRM_SECTIONS = [
   { id: 'today', label: 'Сьогодні', icon: 'ri-sun-line', badge: 'todo' },
+  { id: 'objects', label: 'Об’єкти', icon: 'ri-home-4-line' },
   { id: 'leads', label: 'Заявки', icon: 'ri-inbox-line', badge: 'waiting' },
   { id: 'deals', label: 'Угоди', icon: 'ri-shake-hands-line' },
   { id: 'stats', label: 'Аналітика', icon: 'ri-bar-chart-2-line' },
@@ -30,7 +31,6 @@ function CrmRail({ active, onOpen, badges, userName = '' }) {
           )
         })}
         <span className="admin-rail__group">Інше</span>
-        <a className="admin-rail__item" href="/api/admin/#properties"><i className="ri-home-4-line" aria-hidden="true"></i><span className="admin-rail__label">Об’єкти</span></a>
         <a className="admin-rail__item" href="/api/admin/"><i className="ri-settings-3-line" aria-hidden="true"></i><span className="admin-rail__label">Адмінка сайту</span></a>
       </nav>
       <div className="admin-rail__me">

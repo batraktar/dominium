@@ -1,0 +1,41 @@
+/* «Скрипт фото»: full-screen camera, grid + outline guide, the line «що знімати», shutter bar. */
+.crm-shot { position: fixed; inset: 0; z-index: 90; background: #000; color: #fff; overflow: hidden; font-family: var(--font-t, system-ui); }
+.crm-shot__video, .crm-shot__proof { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.crm-shot__guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.crm-shot__guide line, .crm-shot__guide path, .crm-shot__guide rect, .crm-shot__guide ellipse, .crm-shot__guide circle { fill: none; vector-effect: non-scaling-stroke; }
+.crm-shot__guide .grid line { stroke: rgba(255, 255, 255, .38); stroke-width: 1; }
+.crm-shot__guide .shape * { stroke: rgba(255, 228, 190, .9); stroke-width: 3; stroke-dasharray: 10 7; fill: rgba(255, 228, 190, .08); }
+.crm-shot__guide .shape .soft { stroke-width: 2; opacity: .55; fill: none; }
+.crm-shot__guide .shape .ground { stroke: rgba(160, 230, 190, .95); stroke-dasharray: none; }
+.crm-shot__top { position: absolute; top: 0; left: 0; right: 0; display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: start; padding: max(12px, env(safe-area-inset-top)) 14px 22px; background: linear-gradient(180deg, rgba(0, 0, 0, .78), transparent); }
+.crm-shot__x { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .5); color: #fff; font-size: 22px; cursor: pointer; }
+.crm-shot__say { display: grid; gap: 3px; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+.crm-shot__say small { font-size: 12px; color: #CAA988; letter-spacing: .04em; text-transform: uppercase; }
+.crm-shot__say b { font-size: clamp(20px, 4.5vw, 30px); line-height: 1.1; }
+.crm-shot__say span { font-size: clamp(14px, 2.6vw, 17px); line-height: 1.35; max-width: 62ch; }
+.crm-shot__kind { height: 36px; border-radius: 10px; border: 0; background: rgba(0, 0, 0, .55); color: #fff; font: inherit; padding: 0 8px; }
+.crm-shot__kind option { color: #000; }
+.crm-shot__turn { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; padding: 10px 16px; border-radius: 12px; background: rgba(0, 0, 0, .65); font-weight: 600; text-align: center; }
+@media (orientation: portrait) and (max-width: 900px) { .crm-shot:not(.crm-shot--done) .crm-shot__turn { display: block; } }
+.crm-shot__err { position: absolute; left: 14px; right: 14px; bottom: 120px; margin: 0; padding: 10px 14px; border-radius: 12px; background: rgba(150, 40, 20, .85); text-align: center; }
+.crm-shot__level { position: absolute; left: 50%; top: 50%; width: 120px; height: 0; transform: translate(-50%, -50%) rotate(var(--tilt)); border-top: 3px solid #ffb38a; pointer-events: none; transition: transform .1s linear; }
+.crm-shot__level.is-ok { border-color: #8ef0b5; }
+.crm-shot__level i { position: absolute; left: 50%; top: -9px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: currentColor; color: inherit; }
+.crm-shot__bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center; gap: 14px; padding: 26px 14px max(16px, env(safe-area-inset-bottom)); background: linear-gradient(0deg, rgba(0, 0, 0, .8), transparent); }
+.crm-shot__shutter { width: 74px; height: 74px; border-radius: 50%; border: 5px solid #fff; background: rgba(255, 255, 255, .25); box-shadow: 0 0 0 3px rgba(0, 0, 0, .35); cursor: pointer; }
+.crm-shot__shutter:active { background: #fff; }
+.crm-shot__btn { min-width: 108px; height: 46px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #fff; font: inherit; font-size: 15px; cursor: pointer; }
+.crm-shot__btn--go { background: #CAA988; color: #0d2d31; font-weight: 700; }
+.crm-shot__ring { position: absolute; left: 14px; bottom: max(18px, env(safe-area-inset-bottom)); width: 56px; height: 56px; border: 0; border-radius: 50%; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .7) 78%, transparent 80% 100%), conic-gradient(#8ef0b5 calc(var(--p) * 360deg), rgba(255, 255, 255, .25) 0); }
+.crm-shot__list { position: absolute; left: 14px; bottom: 96px; width: min(340px, calc(100vw - 28px)); max-height: 60vh; overflow-y: auto; margin: 0; padding: 8px; list-style: none; border-radius: 16px; background: rgba(10, 20, 22, .92); }
+.crm-shot__list button { display: flex; gap: 8px; width: 100%; padding: 9px 10px; border: 0; border-radius: 10px; background: none; color: #fff; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.crm-shot__list button.is-now { background: rgba(202, 169, 136, .25); }
+.crm-shot__list button.is-done i { color: #8ef0b5; }
+.crm-shot__list small { opacity: .6; }
+.crm-shot--done { display: grid; place-items: center; background: #0d2d31; }
+.crm-shot__end { display: grid; gap: 10px; justify-items: center; padding: 24px; text-align: center; max-width: 520px; }
+.crm-shot__end b { font-family: var(--font-d, serif); font-size: 54px; color: #CAA988; }
+.crm-shot__end h2 { margin: 0; color: #E7E0CE; }
+.crm-shot__end p { margin: 0; color: rgba(231, 224, 206, .8); }
+.crm-shot__endbtns { display: flex; gap: 10px; margin-top: 8px; }

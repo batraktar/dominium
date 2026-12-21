@@ -65,3 +65,4 @@
   .crm-row { grid-template-columns: minmax(0, 1fr) 38px; }
   .crm-row__kind, .crm-row__when { display: none; }
 }
+@media (max-width: 900px) { .crm-rail .crm-rail__brand { display: none; } }

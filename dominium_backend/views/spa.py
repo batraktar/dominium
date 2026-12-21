@@ -653,12 +653,17 @@ def crm_spa(request):
         return redirect_to_login(request.get_full_path())
     if not request.user.is_staff:
         return HttpResponseNotFound()
-    return _render_react_spa(
+    response = _render_react_spa(
         request,
         meta_title="CRM DOMINIUM",
-        meta_description="Робоче місце менеджерів DOMINIUM: заявки, угоди, задачі на сьогодні.",
+        meta_description="Робоче місце менеджерів DOMINIUM: об'єкти, заявки, угоди, задачі на сьогодні.",
         meta_robots="noindex, nofollow",
     )
+    # «Скрипт фото» shoots objects with the phone camera and puts the pin where the agent stands:
+    # only this staff page may ask for the camera and location, the public site keeps both closed.
+    policy = str(getattr(settings, "PERMISSIONS_POLICY", "") or "")
+    response["Permissions-Policy"] = policy.replace("camera=()", "camera=(self)").replace("geolocation=()", "geolocation=(self)")
+    return response
 
 def article_list_spa(request):
     return _render_react_spa(

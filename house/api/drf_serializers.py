@@ -40,6 +40,7 @@ class PropertyWriteSerializer(serializers.ModelSerializer):
             "longitude",
             "featured_homepage",
             "is_archived",
+            "price_currency",
             "property_type_id",
             "deal_type_id",
             "feature_ids",
@@ -50,6 +51,7 @@ class PropertyWriteSerializer(serializers.ModelSerializer):
             "longitude": {"required": False, "allow_null": True},
             "featured_homepage": {"required": False},
             "is_archived": {"required": False},
+            "price_currency": {"required": False},
         }
 
     def validate_title(self, value: str) -> str:
