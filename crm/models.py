@@ -130,3 +130,6 @@ class DealEvent(models.Model):
 
     class Meta:
         ordering = ["created_at"]
+
+
+from .models_work import ObjectContact, ObjectEvent, ObjectWork  # noqa: E402,F401

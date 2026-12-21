@@ -6,18 +6,20 @@ import { kindOfType } from './shotScript.js'
 import PhotosPanel from './PhotosPanel.jsx'
 import { PHOTO_EDIT } from './shotScript.js'
 import PinMap from './PinMap.jsx'
+import ObjectCrm from '../card/ObjectCrm.jsx'
+import { htmlToText, textToHtml } from './htmlText.js'
 
 const empty = { title: '', address: '', price: '', price_currency: 'USD', area: '', rooms: '', description: '',
   property_type_id: '', deal_type_id: '', latitude: '', longitude: '', is_archived: true }
 const fromObject = (o) => ({
   ...empty, title: o.title || '', address: o.address || '', price: o.price?.amount ?? o.price ?? '',
   price_currency: o.price_currency || o.price?.currency || 'USD', area: o.area ?? '', rooms: o.rooms ?? '',
-  description: o.description || '', property_type_id: o.property_type?.id ?? '', deal_type_id: o.deal_type?.id ?? '',
+  description: htmlToText(o.description || ''), property_type_id: o.property_type?.id ?? '', deal_type_id: o.deal_type?.id ?? '',
   latitude: o.latitude ?? '', longitude: o.longitude ?? '', is_archived: Boolean(o.is_archived),
 })
 const num = (v) => { const n = Number(String(v).replace(/\s/g, '').replace(',', '.')); return Number.isFinite(n) ? n : null }
-const payloadOf = (f) => ({
-  title: f.title.trim(), address: f.address.trim(), description: f.description, price: num(f.price),
+const payloadOf = (f, withText) => ({
+  ...(withText ? { description: textToHtml(f.description) } : {}), title: f.title.trim(), address: f.address.trim(), price: num(f.price),
   price_currency: f.price_currency, area: Math.round(num(f.area) || 0), rooms: Math.round(num(f.rooms) || 0),
   property_type_id: f.property_type_id ? Number(f.property_type_id) : null, deal_type_id: f.deal_type_id ? Number(f.deal_type_id) : null,
   latitude: num(f.latitude), longitude: num(f.longitude), is_archived: f.is_archived,
@@ -33,6 +35,10 @@ function ObjectEditor({ id: startId, draft, types, deals, onSaved, onClose }) {
   const [status, setStatus] = useState({ kind: 'idle', text: '' })
   const [photos, setPhotos] = useState(0)
   const dirty = useRef(false)
+  const textEdited = useRef(false)
+  const [tab, setTab] = useState('object')
+  const [stamp, setStamp] = useState(0)
+  const [counts, setCounts] = useState({ people: 0, feed: 0 })
   const timer = useRef(0)
   const saving = useRef(false)
 
@@ -62,10 +68,12 @@ function ObjectEditor({ id: startId, draft, types, deals, onSaved, onClose }) {
       saving.current = true
       setStatus({ kind: 'busy', text: 'Зберігаю…' })
       try {
-        const r = id ? await saveObject(id, payloadOf(form)) : await createObject(payloadOf(form))
+        const r = id ? await saveObject(id, payloadOf(form, textEdited.current)) : await createObject(payloadOf(form, true))
         const saved = r
         if (!id && saved?.id) setId(saved.id)
         dirty.current = false
+        textEdited.current = false
+        setStamp((n) => n + 1)
         setStatus({ kind: 'ok', text: `Збережено о ${new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}` })
         onSaved?.()
       } catch (e) {
@@ -91,7 +99,16 @@ function ObjectEditor({ id: startId, draft, types, deals, onSaved, onClose }) {
         <button type="button" className="crm-editor__x" onClick={onClose} aria-label="Закрити"><i className="ri-close-line" /></button>
       </header>
       <p className={`crm-editor__status is-${status.kind}`} role="status">{status.text || (id ? 'Зміни зберігаються самі' : 'Заповніть тип, назву, адресу і ціну, далі збережеться само')}</p>
-      {meta?.external_source === 'realtsoft' ? <p className="crm-editor__warn">Цей об’єкт приходить з Realtsoft: нічна синхронізація може повернути там свої дані.</p> : null}
+      {id ? (
+        <nav className="crm-etabs" aria-label="Розділи об’єкта">
+          {[['object', 'Об’єкт'], ['work', 'Робота'], ['people', `Люди${counts.people ? ` · ${counts.people}` : ''}`], ['feed', 'Стрічка']].map(([k, l]) => (
+            <button key={k} type="button" className={tab === k ? 'is-on' : ''} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>
+          ))}
+        </nav>
+      ) : null}
+      {id && tab !== 'object' ? <ObjectCrm id={id} tab={tab} stamp={stamp} onCounts={setCounts} /> : null}
+      <div hidden={Boolean(id) && tab !== 'object'} className="crm-editor__object">
+      {meta?.external_source === 'realtsoft' ? <p className="crm-editor__warn">Назву, ціну, адресу, точку й опис цього об’єкта щоночі оновлює Realtsoft. «Робота», «Люди» і «Стрічка» — тільки наші, їх синхронізація не чіпає.</p> : null}
 
       <div className="crm-chips" role="group" aria-label="Тип угоди">
         {deals.map((d) => (
@@ -120,10 +137,11 @@ function ObjectEditor({ id: startId, draft, types, deals, onSaved, onClose }) {
       </div>
       {field('address', 'Адреса', { placeholder: 'Мукачево, вул. Миру 12' })}
       {startId && !meta ? <div className="crm-pin__wait">Завантажую карту…</div> : <PinMap lat={num(form.latitude)} lng={num(form.longitude)} onMove={(lat, lng, address) => set({ latitude: lat, longitude: lng, ...(address && !form.address.trim() ? { address } : {}) })} />}
-      <label className="crm-f"><span>Опис</span><textarea rows={5} value={form.description} onChange={(e) => set({ description: e.target.value })} /></label>
+      <label className="crm-f"><span>Опис</span><textarea rows={5} value={form.description} onChange={(e) => { textEdited.current = true; set({ description: e.target.value }) }} /></label>
 
       {id ? <PhotosPanel objectId={id} kind={kind} onCount={setPhotos} /> : (PHOTO_EDIT ? <p className="crm-muted crm-editor__later">Фото і «Скрипт фото» з’являться, щойно об’єкт збережеться.</p> : null)}
       {id && meta?.slug && !form.is_archived ? <a className="crm-editor__site" href={`/property/${meta.slug}/`} target="_blank" rel="noreferrer">Відкрити на сайті · {photos} фото</a> : null}
+      </div>
     </aside>
   )
 }

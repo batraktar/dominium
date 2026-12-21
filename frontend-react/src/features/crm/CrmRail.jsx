@@ -4,6 +4,7 @@ const LOGO = '/static/carpaty/img/logo-white.webp'
 export const CRM_SECTIONS = [
   { id: 'today', label: 'Сьогодні', icon: 'ri-sun-line', badge: 'todo' },
   { id: 'objects', label: 'Об’єкти', icon: 'ri-home-4-line' },
+  { id: 'people', label: 'Люди', icon: 'ri-contacts-book-2-line' },
   { id: 'leads', label: 'Заявки', icon: 'ri-inbox-line', badge: 'waiting' },
   { id: 'deals', label: 'Угоди', icon: 'ri-shake-hands-line' },
   { id: 'stats', label: 'Аналітика', icon: 'ri-bar-chart-2-line' },

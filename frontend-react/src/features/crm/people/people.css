@@ -1,0 +1,21 @@
+/* «Люди» section: list on the dark page, person card in the cream drawer (shares .crm-editor). */
+.crm-peoplev { display: grid; gap: 12px; }
+.crm-plist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.crm-plist button { width: 100%; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; align-items: center; text-align: left; border: 0; border-radius: 16px; padding: 10px 12px; background: var(--cream-2); color: var(--ink); font: inherit; cursor: pointer; box-shadow: 0 14px 26px -20px #000, inset 0 1px 0 #fff; transition: transform .15s ease; }
+.crm-plist button:hover { transform: translateY(-2px); }
+.crm-plist button.is-on { box-shadow: inset 0 0 0 2px var(--sand), 0 20px 30px -20px #000; }
+.crm-plist__ava { grid-row: span 2; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--ocean); color: var(--cream); font-weight: 700; }
+.crm-plist__main { display: grid; min-width: 0; }
+.crm-plist__main b { color: var(--ocean); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crm-plist__main small { color: #5b6b6d; }
+.crm-plist .crm-pchips { grid-column: 2; }
+.crm-f2--wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.crm-pcard__call { justify-self: start; padding: 10px 14px; border-radius: 12px; text-decoration: none; font-weight: 600; display: inline-flex; gap: 6px; }
+.crm-pcard__h { margin: 8px 0 0; font-size: 16px; color: var(--ocean); }
+.crm-pcard__h small { color: #5b6b6d; font-weight: 500; }
+.crm-pcard__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.crm-pcard__list a { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #fff; color: var(--ink); text-decoration: none; box-shadow: 0 10px 20px -18px rgba(5, 20, 22, .9); }
+.crm-pcard__list b { color: var(--ocean); font-size: 14px; }
+.crm-pcard__list small { color: #5b6b6d; font-size: 12px; }
+.crm-pcard .crm-muted { color: #5b6b6d; opacity: 1; margin: 0; }
+@media (max-width: 520px) { .crm-f2--wrap { grid-template-columns: 1fr; } }

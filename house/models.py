@@ -49,17 +49,21 @@ class Feature(models.Model):
 
 
 class Client(models.Model):
-    crm_id = models.PositiveIntegerField(unique=True, help_text="ID клієнта в CRM")
+    crm_id = models.PositiveIntegerField(
+        unique=True, null=True, blank=True, help_text="ID клієнта в Realtsoft; порожньо — людину додали в нашій CRM"
+    )
     name = models.CharField(max_length=255, blank=True, default="")
-    phone = models.CharField(max_length=50, blank=True, default="")
+    phone = models.CharField(max_length=50, blank=True, default="", db_index=True)
     email = models.CharField(max_length=255, blank=True, default="")
+    telegram = models.CharField(max_length=100, blank=True, default="")
+    note = models.TextField(blank=True, default="", help_text="Замітка для своїх")
     crm_url = models.URLField(blank=True, default="")
     raw_data = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return self.name or f"Client #{self.crm_id}"
+        return self.name or self.phone or f"Людина #{self.pk}"
 
     class Meta:
         ordering = ["-created_at"]

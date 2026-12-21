@@ -1,5 +1,5 @@
 // CRM DOMINIUM — the managers' own app at /crm/: today's work, leads, deals, analytics.
-// Shares the database and sign-in with the site: objects (list, map, photos, «Скрипт фото»), leads, deals, analytics.
+// Shares the database and sign-in with the site: objects (list, map, work, people, feed), people, leads, deals, analytics.
 import { useCallback, useEffect, useState } from 'react'
 import apiClient from '../../shared/api/client.js'
 import { apiEndpoints } from '../../shared/api/endpoints.js'
@@ -9,6 +9,8 @@ import CrmRail, { CRM_SECTIONS } from './CrmRail.jsx'
 import TodayView from './today/TodayView.jsx'
 import StatsView from './stats/StatsView.jsx'
 import ObjectsView from './objects/ObjectsView.jsx'
+import PeopleView from './people/PeopleView.jsx'
+import './people/people.css'
 import './objects/objects.css'
 import './objects/shot.css'
 import '../admin/pages/admin-api-admin.css'
@@ -20,20 +22,25 @@ import './crm.css'
 const HEADINGS = {
   today: ['Сьогодні', 'Що зробити зараз: прострочені й сьогоднішні кроки, заявки без відповіді, угоди без наступного кроку.'],
   objects: ['Об’єкти', 'Усі об’єкти списком і на карті. Додайте новий кліком на карті або кнопкою «Новий об’єкт».'],
+  people: ['Люди', 'Власники й клієнти в одній базі: одна людина може і продавати, і купувати. Ролі видно з її об’єктів, заявок і угод.'],
   leads: ['Заявки', 'Усі звернення з сайту, дзвінків і порталів. Відповісти, призначити менеджера, запланувати крок, перевести в угоду.'],
   deals: ['Угоди', 'Від першого показу до нотаріуса. Перетягніть картку, щоб змінити етап; клік відкриває угоду.'],
   stats: ['Аналітика', 'Звідки приходять клієнти, скільки доходить до угоди і що закриває кожен менеджер.'],
 }
 const known = (tab) => CRM_SECTIONS.some((s) => s.id === tab)
+// #people/12 opens a person, #objects/34 an object
+const fromHash = () => { const [t, n] = window.location.hash.slice(1).split('/'); return { t: known(t) ? t : '', n: Number(n) || null } }
 
 function CrmApp({ userName = '' }) {
-  const [tab, setTab] = useState(() => (known(window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'today'))
+  const [tab, setTab] = useState(() => fromHash().t || 'today')
+  const [sub, setSub] = useState(() => fromHash().n)
   const [mine, setMine] = useState(() => window.localStorage.getItem('crm-mine') === '1')
   const [today, setToday] = useState(null)
   const [error, setError] = useState('')
 
   const open = (next) => {
     setTab(next)
+    setSub(null)
     window.history.replaceState(null, '', `/crm/#${next}`)
   }
   const loadToday = useCallback(async () => {
@@ -51,7 +58,7 @@ function CrmApp({ userName = '' }) {
     return () => window.clearInterval(timer)
   }, [loadToday, tab])
   useEffect(() => {
-    const follow = () => { const next = window.location.hash.slice(1); if (known(next)) setTab(next) }
+    const follow = () => { const h = fromHash(); if (h.t) { setTab(h.t); setSub(h.n) } }
     window.addEventListener('hashchange', follow)
     return () => window.removeEventListener('hashchange', follow)
   }, [])
@@ -81,7 +88,8 @@ function CrmApp({ userName = '' }) {
         {error ? <div className="admin-alert admin-alert--error" role="status">{error}</div> : null}
         <div className="admin-content">
           {tab === 'today' && <TodayView data={today} onOpen={open} />}
-          {tab === 'objects' && <ObjectsView />}
+          {tab === 'objects' && <ObjectsView key={`o${sub || ''}`} openId={sub} />}
+          {tab === 'people' && <PeopleView key={`p${sub || ''}`} openId={sub} />}
           {tab === 'leads' && <LeadsTab onChange={loadToday} />}
           {tab === 'deals' && <DealsTab />}
           {tab === 'stats' && <StatsView />}

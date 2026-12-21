@@ -12,7 +12,7 @@ const QUICK = [
 const KINDS = [['', 'Будь-який тип'], ['house', 'Будинки'], ['flat', 'Квартири'], ['land', 'Ділянки'], ['biz', 'Комерція']]
 const PAGE = 60
 
-function ObjectsView() {
+function ObjectsView({ openId = null }) {
   const [items, setItems] = useState(null)
   const [dict, setDict] = useState({ types: [], deals: [] })
   const [error, setError] = useState('')
@@ -25,7 +25,7 @@ function ObjectsView() {
   const shown = more.sig === sig ? more.n : PAGE
   const setShown = (n) => setMore({ sig, n })
   const [adding, setAdding] = useState(false)
-  const [open, setOpen] = useState(null) // {id} or {draft}
+  const [open, setOpen] = useState(() => (openId ? { id: openId } : null)) // {id} or {draft}
   const [pane, setPane] = useState('list')
   const box = useRef(null)
   const map = useRef(null)
