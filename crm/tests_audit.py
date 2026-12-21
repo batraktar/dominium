@@ -44,6 +44,19 @@ class CrmAuditTests(TestCase):
         by_object = self.client.get("/api/admin/leads/", {"status": "", "q": "Мукачеві"}).json()["results"]
         self.assertEqual([x["name"] for x in by_object], ["Б"])
 
+    def test_lead_knows_its_deal(self):
+        lead = Lead.objects.create(name="К", phone="+380671119999")
+        deal = self._post("/api/admin/deals/", {"lead_id": lead.id}).json()
+        row = self.client.get("/api/admin/leads/", {"status": ""}).json()["results"][0]
+        self.assertEqual(row["deal_id"], deal["id"])
+
+    def test_only_my_leads(self):
+        other = get_user_model().objects.create_user(username="o", email="o@example.com", password="x-Test-12345", is_staff=True)
+        Lead.objects.create(name="Моя", phone="+380671110001", manager=self.staff)
+        Lead.objects.create(name="Чужа", phone="+380671110002", manager=other)
+        rows = self.client.get("/api/admin/leads/", {"status": "", "manager": "me"}).json()["results"]
+        self.assertEqual([x["name"] for x in rows], ["Моя"])
+
     def test_source_label_matches_summary(self):
         lead = Lead.objects.create(name="С", phone="+380671112200", channel="site_form")
         data = self.client.get("/api/admin/leads/", {"status": ""}).json()

@@ -86,6 +86,8 @@ def leads_collection(request):
         filtered = leads.exclude(status__in=["deal", "lost"])
     else:
         filtered = leads
+    if request.GET.get("manager") == "me":
+        filtered = filtered.filter(manager=request.user)
     query = request.GET.get("q", "").strip()
     if query:
         cond = (Q(name__icontains=query) | Q(phone__icontains=query) | Q(message__icontains=query)

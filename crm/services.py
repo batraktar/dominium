@@ -83,6 +83,8 @@ def lead_json(lead: Lead) -> dict:
         "next_action_at": lead.next_action_at.isoformat() if lead.next_action_at else None,
         "next_action": lead.next_action,
         "lost_reason": lead.lost_reason,
+        # the deal already made from this lead: the card opens it instead of making a twin
+        "deal_id": lead.deals.order_by("-id").values_list("id", flat=True).first(),
         "created_at": lead.created_at.isoformat(),
         "notes": [
             {"id": n.id, "text": n.text, "author": manager_name(n.author), "created_at": n.created_at.isoformat()}

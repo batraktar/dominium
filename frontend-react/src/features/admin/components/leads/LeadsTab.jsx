@@ -15,13 +15,14 @@ function LeadsTab({ onChange, onOpen, openId = null }) {
   // a link to one lead (#leads/12) shows every status, so a closed lead is not hidden by «Відкриті»
   const [filter, setFilter] = useState(openId ? '' : 'open')
   const [query, setQuery] = useState('')
+  const [mine, setMine] = useState(() => window.localStorage.getItem('crm-leads-mine') === '1')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const response = await apiClient.get(apiEndpoints.adminLeads, { query: { status: filter, q: query.trim() } })
+      const response = await apiClient.get(apiEndpoints.adminLeads, { query: { status: filter, q: query.trim(), manager: mine ? 'me' : '' } })
       setData({ ...EMPTY, ...(response.data || {}) })
       setError('')
     } catch (loadError) {
@@ -29,7 +30,7 @@ function LeadsTab({ onChange, onOpen, openId = null }) {
     } finally {
       setLoading(false)
     }
-  }, [filter, query])
+  }, [filter, query, mine])
 
   useEffect(() => {
     const timer = window.setTimeout(load, 250)
@@ -67,13 +68,17 @@ function LeadsTab({ onChange, onOpen, openId = null }) {
               </button>
             ))}
           </div>
+          <button type="button" className={`leads-chip ${mine ? 'is-on' : ''}`} aria-pressed={mine}
+            onClick={() => { window.localStorage.setItem('crm-leads-mine', mine ? '0' : '1'); setMine(!mine) }}>
+            <i className="ri-user-line" aria-hidden="true"></i> {mine ? 'Тільки мої' : 'Усіх менеджерів'}
+          </button>
           <input className="leads-search" type="search" value={query} placeholder="Ім'я, телефон або текст"
             aria-label="Пошук заявок" onChange={(event) => setQuery(event.target.value)} />
         </div>
         <LeadAddForm channels={data.channels} onAdd={(json) => send(apiEndpoints.adminLeads, json)} />
         {error ? <p className="leads-error" role="alert">{error}</p> : null}
         {!loading && !data.results.length ? (
-          <p className="leads-empty">{query.trim() || filter
+          <p className="leads-empty">{query.trim() || filter || mine
             ? 'За цим фільтром або пошуком заявок немає. Спробуйте «Усі» або інший запит.'
             : "Тут поки порожньо. Нові заявки з сайту з'являтимуться самі, дзвінки додавайте кнопкою вище."}</p>
         ) : null}

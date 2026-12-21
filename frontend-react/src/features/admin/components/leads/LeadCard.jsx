@@ -5,6 +5,13 @@ import ContactLinks from '../../../crm/shared/ContactLinks.jsx'
 
 const DATE = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 const pad = (n) => String(n).padStart(2, '0')
+// one tap for the usual «when»: in an hour, tomorrow morning, in three days
+const soon = (kind) => {
+  const d = new Date()
+  if (kind === 'hour') d.setHours(d.getHours() + 1, 0, 0, 0)
+  else { d.setDate(d.getDate() + (kind === 'tomorrow' ? 1 : 3)); d.setHours(10, 0, 0, 0) }
+  return d.toISOString()
+}
 const toLocalInput = (iso) => {
   if (!iso) return ''
   const d = new Date(iso)
@@ -43,7 +50,8 @@ function LeadCard({ lead, managers, statuses, onSave, onNote, onDeal, focus = fa
             {lead.phone ? <ContactLinks phone={lead.phone} /> : null}
             {lead.email ? <a className="admin-button admin-button--secondary" href={`mailto:${lead.email}`}><i className="ri-mail-line" aria-hidden="true"></i> {lead.email}</a> : null}
             {lead.property ? <a className="admin-button admin-button--secondary" href={lead.property.url} target="_blank" rel="noreferrer">Об'єкт на сайті</a> : null}
-            {onDeal ? <button type="button" className="admin-button admin-button--secondary" onClick={onDeal}><i className="ri-shake-hands-line" aria-hidden="true"></i> Створити угоду</button> : null}
+            {lead.deal_id ? <a className="admin-button admin-button--secondary" href={`#deals/${lead.deal_id}`}><i className="ri-shake-hands-line" aria-hidden="true"></i> Відкрити угоду</a>
+              : onDeal ? <button type="button" className="admin-button admin-button--secondary" onClick={onDeal}><i className="ri-shake-hands-line" aria-hidden="true"></i> Створити угоду</button> : null}
             <label>Статус
               <select value={lead.status} onChange={(e) => onSave({ status: e.target.value })}>
                 {statuses.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
@@ -68,6 +76,11 @@ function LeadCard({ lead, managers, statuses, onSave, onNote, onDeal, focus = fa
               onChange={(e) => setStep({ ...step, text: e.target.value })} />
             <input type="datetime-local" value={step.at} aria-label="Коли нагадати" onChange={(e) => setStep({ ...step, at: e.target.value })} />
             <button type="button" className="admin-button admin-button--secondary" onClick={saveStep}>Нагадати в Telegram</button>
+          </div>
+          <div className="lead__soon" role="group" aria-label="Швидко обрати час">
+            {[['hour', 'За годину'], ['tomorrow', 'Завтра 10:00'], ['three', 'Через 3 дні']].map(([k, l]) => (
+              <button key={k} type="button" onClick={() => setStep({ ...step, at: toLocalInput(soon(k)) })}>{l}</button>
+            ))}
           </div>
           {saved ? <p className="lead__saved" role="status">{saved}</p> : null}
           {lead.status === 'lost' ? (

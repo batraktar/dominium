@@ -36,3 +36,6 @@
   .deals-jump button b { margin-left: 4px; }
   .deals-col { min-height: 120px; }
 }
+.lead__soon { display: flex; flex-wrap: wrap; gap: 6px; }
+.lead__soon button { border: 1px solid var(--line, rgba(19, 62, 68, .18)); background: transparent; color: var(--ocean, #133e44); padding: 4px 10px; border-radius: 999px; font: inherit; font-size: 12px; cursor: pointer; }
+.leads-toolbar .leads-chip i { margin-right: 4px; }
