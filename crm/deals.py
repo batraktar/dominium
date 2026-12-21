@@ -89,17 +89,25 @@ def create_deal(data: dict, user) -> Deal:
 
 def _attach_object(deal: Deal, property_id, user) -> None:
     """Tie the deal to an object by its number (or untie with an empty value), with a line in the history."""
-    prop = Property.objects.filter(pk=property_id).first() if str(property_id or "").isdigit() else None
+    wanted = str(property_id or "").strip().lstrip("#")
+    prop = Property.objects.filter(pk=int(wanted)).first() if wanted.isdigit() else None
+    if wanted and prop is None:
+        raise ValueError(f"Об'єкт #{wanted} не знайдено.")
     if (prop.id if prop else None) == deal.property_id:
         return
     deal.property = prop
     if prop and not deal.title:
         deal.title = prop.title[:200]
+    if prop and deal.amount is None and prop.price is not None:  # the asking price is the first guess of the sum
+        deal.amount = prop.price
+        deal.currency = prop.price_currency if prop.price_currency in dict(Deal.CURRENCY_CHOICES) else deal.currency
     DealEvent.objects.create(deal=deal, author=user, kind="note",
                              text=f"Об'єкт: #{prop.id} {prop.title}" if prop else "Об'єкт відв'язано")
 
 
 def update_deal(deal: Deal, data: dict, user) -> Deal:
+    if "property_id" in data:  # first: an unknown number stops the save before anything is written
+        _attach_object(deal, data["property_id"], user)
     stage = data.get("stage")
     if stage in STAGES and stage != deal.stage:
         DealEvent.objects.create(
@@ -125,7 +133,5 @@ def update_deal(deal: Deal, data: dict, user) -> Deal:
             setattr(deal, field, str(data[field])[:limit])
     if "client_phone" in data:
         deal.client_phone = _normalize_phone(data["client_phone"])
-    if "property_id" in data:
-        _attach_object(deal, data["property_id"], user)
     deal.save()
     return deal

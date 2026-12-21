@@ -68,7 +68,10 @@ def deal_update(request, deal_id):
     deal = Deal.objects.filter(pk=deal_id).first()
     if deal is None:
         return JsonResponse({"error": "not_found"}, status=404)
-    return JsonResponse(deal_json(update_deal(deal, _body(request), request.user)))
+    try:
+        return JsonResponse(deal_json(update_deal(deal, _body(request), request.user)))
+    except ValueError as error:
+        return JsonResponse({"error": str(error)}, status=400)
 
 
 @require_POST

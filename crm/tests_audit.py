@@ -79,7 +79,10 @@ class CrmAuditTests(TestCase):
         r = self._post(f"/api/admin/deals/{deal.id}/", {"property_id": self.prop.id})
         self.assertEqual(r.json()["property"]["id"], self.prop.id)
         self.assertEqual(r.json()["title"], self.prop.title)
+        self.assertEqual((r.json()["amount"], r.json()["currency"]), (2500000.0, "UAH"))
         self.assertTrue(DealEvent.objects.filter(deal=deal, text__contains=f"#{self.prop.id}").exists())
+        r = self._post(f"/api/admin/deals/{deal.id}/", {"property_id": "999999"})
+        self.assertEqual(r.status_code, 400)
         r = self._post(f"/api/admin/deals/{deal.id}/", {"property_id": ""})
         self.assertIsNone(r.json()["property"])
 
