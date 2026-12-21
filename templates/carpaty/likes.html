@@ -21,6 +21,8 @@
   {% if carpaty_likes_hidden %}<p class="muted likes-gone">Знято з продажу або оренди з вашого списку: {{ carpaty_likes_hidden }}.</p>{% endif %}
   {{ carpaty_likes|json_script:"carpaty-likes" }}
   {% endif %}
+  <section class="o-sec" id="likes-recent" hidden aria-label="Ви переглядали"></section>
 </main>
 {% endblock %}
-{% block scripts %}<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/likes-page.js' %}"></script>{% endblock %}
+{% block scripts %}<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/likes-page.js' %}"></script>
+<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/recent-home.js' %}"></script>{% endblock %}

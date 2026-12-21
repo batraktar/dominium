@@ -37,7 +37,7 @@
 .rc-tx b small{font-family:var(--font-t);font-size:12px;font-weight:400;color:rgba(231,224,206,.6)}
 .rc-tx span{font-size:12.5px;color:rgba(231,224,206,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b-recent{padding-top:clamp(28px,4vw,44px)}
-.b-recent[hidden],#s-recent[hidden],#o-recent[hidden]{display:none}
+.b-recent[hidden],#s-recent[hidden],#o-recent[hidden],#likes-recent[hidden]{display:none}
 
 /* object page: back link, bigger crumbs, «Усі схожі», Telegram in the phone bar */
 .o-crumbs a,.o-crumbs span{display:inline-flex;align-items:center;min-height:32px}
@@ -88,3 +88,11 @@
   .topbar nav .tel .tel-i{display:block}
   .topbar nav .tel span{display:none}
 }
+
+/* 404 in the «Карпати» design */
+.nf{padding-top:clamp(36px,7vw,90px);padding-bottom:60px}
+.nf-box{display:grid;gap:14px;max-width:720px}
+.nf-box h1{font-size:clamp(32px,4.4vw,56px);color:var(--cream)}
+.nf-box p{color:rgba(231,224,206,.78);font-size:17px;max-width:60ch}
+.nf-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+#nf-new[hidden]{display:none}

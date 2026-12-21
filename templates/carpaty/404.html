@@ -1,0 +1,20 @@
+{% extends 'carpaty/base.html' %}{% load static %}{% load carpaty_assets %}
+{% block css %}<link rel="stylesheet" href="{% vstatic 'carpaty/css/object.css' %}" />{% endblock %}
+{% block maplibre %}{% endblock %}
+{% block maplibre_css %}{% endblock %}
+{% block content %}
+<main class="wrap nf">
+  <section class="nf-box">
+    <p class="eyebrow">Помилка 404</p>
+    {% if gone_object %}<h1 class="d">Цей об'єкт уже зняли з сайту</h1>
+    <p>Найчастіше це означає, що його продали або здали. Подивіться схожі в пошуку або напишіть нам: підберемо подібний, зокрема з тих, яких ще немає на сайті.</p>
+    {% else %}<h1 class="d">Такої сторінки немає</h1>
+    <p>Можливо, посилання застаріло або в адресі помилка. Почніть із пошуку або зателефонуйте нам.</p>{% endif %}
+    <div class="nf-row"><a class="btn sand" href="{% url 'property_search' %}">До пошуку</a><a class="btn ghost-l" href="tel:+380770032121">+38 077 003 21 21</a><a class="btn ghost-l" href="https://t.me/dominium_realty_agency" target="_blank" rel="noopener">Telegram</a></div>
+  </section>
+  <section class="o-sec" id="nf-new" hidden><h2 class="d">Нові об'єкти</h2><div class="o-grid" id="nf-grid"></div></section>
+  <section class="o-sec" id="likes-recent" hidden aria-label="Ви переглядали"></section>
+</main>
+{% endblock %}
+{% block scripts %}<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/not-found.js' %}"></script>
+<script nonce="{{ request.csp_nonce }}" type="module" src="{% vstatic 'carpaty/js/recent-home.js' %}"></script>{% endblock %}

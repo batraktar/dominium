@@ -80,6 +80,14 @@ class CarpatyPagesTests(TestCase):
         self.assertEqual(self.client.get(reverse("property_detail", kwargs={"slug": "arkhiv"})).status_code, 404)
         self.assertEqual(self.client.get(f"/site-data/obj/{self.hidden.id}.json").status_code, 404)
 
+    def test_dead_links_get_the_carpaty_404(self):
+        gone = self.client.get(reverse("property_detail", kwargs={"slug": "no-such-object"}))
+        self.assertTemplateUsed(gone, "carpaty/404.html")
+        self.assertContains(gone, "уже зняли з сайту", status_code=404)
+        other = self.client.get("/no-such-page/")
+        self.assertContains(other, "Такої сторінки немає", status_code=404)
+        self.assertEqual(other["X-Robots-Tag"], "noindex, nofollow")
+
     def test_site_data_lists_only_public_and_is_safe(self):
         rows = self.client.get("/site-data/objects.json").json()
         self.assertEqual([r["id"] for r in rows], [self.prop.id])

@@ -20,6 +20,8 @@ export function mountFilters(node, objects, s, onChange) {
       <div class="f-hist" aria-hidden="true"></div>
       <div class="f-range"><input type="range" name="lo" min="0" max="${BINS}" step="1" aria-label="Мінімальна ціна">
         <input type="range" name="hi" min="0" max="${BINS}" step="1" aria-label="Максимальна ціна"></div></div>
+    <div class="f-grp f-area"><span class="f-l">Площа, <b data-unit>м²</b></span>
+      <div class="f-sum"><label><span>від</span><input name="amin" inputmode="numeric" autocomplete="off" placeholder="будь-яка"></label><label><span>до</span><input name="amax" inputmode="numeric" autocomplete="off" placeholder="будь-яка"></label></div></div>
     <label class="s-f"><span>Сортування</span><select name="sort">${SORTS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
     <button class="f-reset" type="button">Скинути фільтри</button>`;
 
@@ -34,10 +36,14 @@ export function mountFilters(node, objects, s, onChange) {
   const sum = { pmin: node.querySelector('[name=pmin]'), pmax: node.querySelector('[name=pmax]') };
   const lo = node.querySelector('[name=lo]'), hi = node.querySelector('[name=hi]');
   const qIn = node.querySelector('[name=q]');
+  const area = { amin: node.querySelector('[name=amin]'), amax: node.querySelector('[name=amax]') };
 
   const paint = () => {
     node.querySelectorAll('.f-deal button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.deal === s.deal));
     node.querySelector('.f-rooms').hidden = s.kind === 'land'; // land has no rooms
+    node.querySelector('.f-area').hidden = !s.kind; // m² and sotkas only compare within one type
+    node.querySelector('[data-unit]').textContent = s.kind === 'land' ? 'сот.' : 'м²';
+    for (const k of ['amin', 'amax']) if (document.activeElement !== area[k]) area[k].value = s[k] || '';
     node.querySelector('[name=sort] [value=ppm]').textContent = s.kind === 'land' ? 'Найдешевша сотка' : 'Найдешевший м²';
     node.querySelector('[name=city]').value = s.city;
     node.querySelector('[name=sort]').value = s.sort;
@@ -56,8 +62,8 @@ export function mountFilters(node, objects, s, onChange) {
     const deal = e.target.closest('[data-deal]');
     if (deal) { Object.assign(s, { deal: deal.dataset.deal, pmin: 0, pmax: 0 }); scale(); paint(); onChange(); return; }
     const chip = e.target.closest('[data-g] .chip');
-    if (chip) { const g = chip.parentNode.dataset.g, v = chip.dataset.v; set(g === 'rooms' ? { rooms: +v } : { [g]: v, ...(v === 'land' && { rooms: 0 }) }); return; }
-    if (e.target.closest('.f-reset')) set({ city: '', kind: '', rooms: 0, pmin: 0, pmax: 0, sort: 'new', q: '' });
+    if (chip) { const g = chip.parentNode.dataset.g, v = chip.dataset.v; set(g === 'rooms' ? { rooms: +v } : { [g]: v, amin: 0, amax: 0, ...(v === 'land' && { rooms: 0 }) }); return; }
+    if (e.target.closest('.f-reset')) set({ city: '', kind: '', rooms: 0, pmin: 0, pmax: 0, sort: 'new', q: '', amin: 0, amax: 0 });
   });
   node.querySelector('[name=city]').addEventListener('change', (e) => set({ city: e.target.value }));
   node.querySelector('[name=sort]').addEventListener('change', (e) => set({ sort: e.target.value }));
@@ -78,6 +84,15 @@ export function mountFilters(node, objects, s, onChange) {
   };
   for (const i of Object.values(sum)) {
     i.addEventListener('change', typed);
+    i.addEventListener('keydown', (e) => { if (e.key === 'Enter') i.blur(); });
+  }
+  const typedArea = () => {
+    let a = digits(area.amin.value), b = digits(area.amax.value);
+    if (a && b && a > b) [a, b] = [b, a];
+    set({ amin: a, amax: b });
+  };
+  for (const i of Object.values(area)) {
+    i.addEventListener('change', typedArea);
     i.addEventListener('keydown', (e) => { if (e.key === 'Enter') i.blur(); });
   }
   // the address search filters while typing, after a short pause

@@ -197,7 +197,14 @@ def custom_404_view(request, exception):
         "og_type": "website",
         "og_title": "Сторінку не знайдено - DOMINIUM",
     }
-    response = render(request, "404.html", context, status=404)
+    from dominium_backend.views.site_design import is_carpaty
+
+    if is_carpaty(request):
+        # the new design keeps its own look on a dead link; a removed object gets its own words
+        context["gone_object"] = request.path.startswith("/property/")
+        response = render(request, "carpaty/404.html", context, status=404)
+    else:
+        response = render(request, "404.html", context, status=404)
     response["X-Robots-Tag"] = context["meta_robots"]
     return response
 
