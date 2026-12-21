@@ -19,7 +19,9 @@ def _work(prop) -> ObjectWork:
     work = ObjectWork.objects.filter(property=prop).first()
     if work:
         return work
-    return ObjectWork(property=prop, source="realtsoft" if prop.external_source == "realtsoft" else "")
+    # an object already on the site is not «not ready»: an unsaved card starts from what is true
+    return ObjectWork(property=prop, source="realtsoft" if prop.external_source == "realtsoft" else "",
+                      status="not_ready" if prop.is_archived else "ready")
 
 
 def _people(prop) -> list[dict]:

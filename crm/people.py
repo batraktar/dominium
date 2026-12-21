@@ -1,7 +1,6 @@
 """People of the agency in one table (house.Client): an owner can be a buyer and the other way round.
 Roles are not typed in by hand, they come from what the person is tied to:
 owner — an object names them (Realtsoft owner or a contact we added); client — a lead or deal has their phone."""
-from django.db.models import Q
 
 from house.models import Client
 
@@ -60,23 +59,6 @@ def person_json(person: Client, full: bool = False) -> dict:
         data["deals"] = [{"id": x.id, "stage": x.get_stage_display(), "title": x.title or "Угода",
                           "date": x.created_at.date().isoformat()} for x in deals[:20]]
     return data
-
-
-def search(q: str = "", role: str = "", limit: int = 60) -> list[dict]:
-    rows = Client.objects.prefetch_related("properties", "object_links__property").order_by("-updated_at")
-    q = (q or "").strip()
-    if q:
-        key = phone_key(q)
-        cond = Q(name__icontains=q) | Q(email__icontains=q) | Q(telegram__icontains=q)
-        if len(key) >= 5:
-            cond |= Q(phone__contains=key[-7:])
-        rows = rows.filter(cond)
-    if role == "owner":
-        rows = rows.filter(Q(properties__isnull=False) | Q(object_links__isnull=False)).distinct()
-    out = [person_json(p) for p in rows[: limit * 3 if role == "client" else limit]]
-    if role == "client":
-        out = [p for p in out if p["client"]][:limit]
-    return out
 
 
 def find_by_phone(phone: str):

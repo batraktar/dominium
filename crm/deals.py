@@ -8,7 +8,7 @@ from django.utils.dateparse import parse_date, parse_datetime
 from house.models import Property
 
 from .models import Deal, DealEvent, Lead
-from .services import _normalize_phone, manager_name
+from .services import _normalize_phone, manager_name, remember_person
 
 STAGES = dict(Deal.STAGE_CHOICES)
 
@@ -53,6 +53,16 @@ def deal_json(deal: Deal) -> dict:
     }
 
 
+def _currency(data: dict, prop) -> str:
+    """The currency typed in, else the object's own one when its price is taken (a price in hryvnias is not dollars)."""
+    known = dict(Deal.CURRENCY_CHOICES)
+    if data.get("currency") in known:
+        return data["currency"]
+    if data.get("amount") in (None, "") and prop and prop.price_currency in known:
+        return prop.price_currency
+    return "USD"
+
+
 def create_deal(data: dict, user) -> Deal:
     """From a lead (copies client, object and manager) or from the form fields."""
     lead = Lead.objects.filter(pk=data.get("lead_id")).first() if data.get("lead_id") else None
@@ -67,13 +77,26 @@ def create_deal(data: dict, user) -> Deal:
         lead=lead,
         manager=(lead.manager if lead and lead.manager else user),
         amount=_money(data.get("amount")) if data.get("amount") not in (None, "") else (prop.price if prop else None),
-        currency=data.get("currency") if data.get("currency") in dict(Deal.CURRENCY_CHOICES) else "USD",
+        currency=_currency(data, prop),
     )
     DealEvent.objects.create(deal=deal, author=user, kind="created", text="Угоду створено" + (" із заявки" if lead else ""))
+    remember_person(deal.client_name, deal.client_phone)
     if lead and lead.status != "deal":
         lead.status = "deal"
         lead.save(update_fields=["status", "updated_at"])
     return deal
+
+
+def _attach_object(deal: Deal, property_id, user) -> None:
+    """Tie the deal to an object by its number (or untie with an empty value), with a line in the history."""
+    prop = Property.objects.filter(pk=property_id).first() if str(property_id or "").isdigit() else None
+    if (prop.id if prop else None) == deal.property_id:
+        return
+    deal.property = prop
+    if prop and not deal.title:
+        deal.title = prop.title[:200]
+    DealEvent.objects.create(deal=deal, author=user, kind="note",
+                             text=f"Об'єкт: #{prop.id} {prop.title}" if prop else "Об'єкт відв'язано")
 
 
 def update_deal(deal: Deal, data: dict, user) -> Deal:
@@ -102,5 +125,7 @@ def update_deal(deal: Deal, data: dict, user) -> Deal:
             setattr(deal, field, str(data[field])[:limit])
     if "client_phone" in data:
         deal.client_phone = _normalize_phone(data["client_phone"])
+    if "property_id" in data:
+        _attach_object(deal, data["property_id"], user)
     deal.save()
     return deal

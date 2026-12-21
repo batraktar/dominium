@@ -3,6 +3,25 @@ from django.db.models import Count, Prefetch
 
 from house.models import Property, PropertyImage
 
+from .models_work import ObjectWork
+from .services import manager_name
+
+WORK = dict(ObjectWork.STATUS_CHOICES)
+
+
+def _work(obj):
+    """CRM work status, the agent on it and the owner's contacts, for list chips, «Мої» and search by phone."""
+    work = getattr(obj, "crm_work", None)
+    owner = obj.client
+    return {
+        "work": work.status if work else "",
+        "work_label": WORK.get(work.status, "") if work else "",
+        "manager_id": work.manager_id if work else None,
+        "manager": manager_name(work.manager) if work and work.manager else "",
+        "owner": owner.name if owner else "",
+        "owner_phone": owner.phone if owner else "",
+    }
+
 
 def _main_image(obj):
     images = list(obj.images.all())
@@ -12,7 +31,7 @@ def _main_image(obj):
 
 def objects_payload():
     rows = (
-        Property.objects.select_related("property_type", "deal_type")
+        Property.objects.select_related("property_type", "deal_type", "client", "crm_work__manager")
         .annotate(photos=Count("images", distinct=True))
         .prefetch_related(Prefetch("images", queryset=PropertyImage.objects.order_by("sort_order", "-id")))
         .order_by("-created_at")
@@ -36,6 +55,7 @@ def objects_payload():
             "img": _main_image(o),
             "slug": o.slug,
             "created": o.created_at.date().isoformat() if o.created_at else "",
+            **_work(o),
         }
         for o in rows
     ]

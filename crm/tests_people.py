@@ -47,13 +47,13 @@ class PeopleAndCardTests(TestCase):
 
     def test_work_fields_go_to_feed(self):
         r = self.client.patch(f"/api/admin/crm/objects/{self.prop.id}/card/",
-                              {"status": "ready", "manager_id": self.staff.id, "commission": "3", "tags": ["терміново"]},
+                              {"status": "verified", "manager_id": self.staff.id, "commission": "3", "tags": ["терміново"]},
                               content_type="application/json")
         self.assertEqual(r.status_code, 200)
         work = r.json()["work"]
-        self.assertEqual((work["status"], work["commission"], work["tags"]), ("ready", "3.00", ["терміново"]))
+        self.assertEqual((work["status"], work["commission"], work["tags"]), ("verified", "3.00", ["терміново"]))
         feed = r.json()["feed"]
-        self.assertIn("Готовий до публікації", feed[0]["text"])
+        self.assertIn("Перевірений", feed[0]["text"])
         self.assertEqual(feed[0]["who"], "Оля")
 
     def test_property_change_is_signed(self):

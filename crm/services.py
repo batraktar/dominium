@@ -7,8 +7,11 @@ from .models import Lead
 
 
 def _normalize_phone(phone: str) -> str:
-    digits = "".join(char for char in phone or "" if char.isdigit())
-    return f"+{digits}" if digits else ""
+    """One form for every phone in CRM: 067…, 38067… and +380 67… all become +38067…
+    (before, «067 111 22 33» typed by a manager was stored as «+0671112233», a number nobody can call)."""
+    from .people import normalize_phone
+
+    return normalize_phone(phone)
 
 
 def lead_from_site_form(cleaned: dict, manager_name: str = "") -> Lead:
@@ -20,7 +23,7 @@ def lead_from_site_form(cleaned: dict, manager_name: str = "") -> Lead:
     prop = None
     if cleaned.get("property_id"):
         prop = Property.objects.filter(pk=cleaned["property_id"]).first()
-    return Lead.objects.create(
+    lead = Lead.objects.create(
         name=cleaned.get("name", "")[:150],
         phone=_normalize_phone(cleaned.get("phone", "")),
         email=(cleaned.get("email") or "").casefold(),
@@ -35,6 +38,22 @@ def lead_from_site_form(cleaned: dict, manager_name: str = "") -> Lead:
         utm_campaign=session.utm_campaign if session else "",
         crm_manager_name=manager_name[:150],
     )
+    remember_person(lead.name, lead.phone, lead.email)
+    return lead
+
+
+def remember_person(name: str, phone: str, email: str = ""):
+    """Every client who wrote or called lands in «Люди» once (found by phone), so the people table
+    is the one base of owners and clients. Never breaks saving the lead itself."""
+    from .people import save_person
+
+    if not phone:
+        return None
+    try:
+        person, _ = save_person({"name": name or "", "phone": phone, "email": email or ""})
+    except Exception:  # noqa: BLE001 — a lead must be stored even if the person cannot be
+        return None
+    return person
 
 
 def manager_name(user) -> str:
@@ -54,7 +73,7 @@ def lead_json(lead: Lead) -> dict:
         "channel": lead.channel,
         "channel_label": lead.get_channel_display(),
         "status": lead.status,
-        "source": lead.source_label or ("Сайт" if lead.channel == "site_form" else lead.get_channel_display()),
+        "source": lead.source_label or lead.get_channel_display(),
         "utm_campaign": lead.utm_campaign,
         "property": {"id": prop.id, "title": prop.title, "url": prop.get_absolute_url()} if prop else None,
         "property_url": lead.property_url,

@@ -5,7 +5,7 @@ from django.views.decorators.http import require_http_methods
 
 from house.models import Client, Property
 
-from . import object_card, people
+from . import object_card, people, people_search
 from .models_work import ObjectContact
 from .views import _body, _forbidden
 
@@ -20,7 +20,11 @@ def people_collection(request):
     if denied:
         return denied
     if request.method == "GET":
-        return JsonResponse({"results": people.search(request.GET.get("q", ""), request.GET.get("role", ""))})
+        try:
+            limit = int(request.GET.get("limit") or people_search.PAGE)
+        except ValueError:
+            limit = people_search.PAGE
+        return JsonResponse(people_search.search_page(request.GET.get("q", ""), request.GET.get("role", ""), limit))
     try:
         person, created = people.save_person(_body(request))
     except ValueError as error:

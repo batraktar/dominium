@@ -8,6 +8,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from .deals import STAGES, create_deal, deal_json, update_deal
 from .models import Deal, DealEvent
+from .people import phone_key
 from .services import manager_name
 from .views import _body, _forbidden
 
@@ -42,9 +43,14 @@ def deals_collection(request):
         deals = deals.filter(manager_id=int(who))
     query = request.GET.get("q", "").strip()
     if query:
-        deals = deals.filter(
-            Q(title__icontains=query) | Q(client_name__icontains=query) | Q(client_phone__icontains=query)
-        )
+        cond = (Q(title__icontains=query) | Q(client_name__icontains=query) | Q(client_phone__icontains=query)
+                | Q(property__title__icontains=query) | Q(property__address__icontains=query))
+        key = phone_key(query)
+        if len(key) >= 5:
+            cond |= Q(client_phone__contains=key)
+        if query.lstrip("#").isdigit():
+            cond |= Q(property_id=int(query.lstrip("#")))
+        deals = deals.filter(cond)
     staff = get_user_model().objects.filter(is_staff=True, is_active=True)
     return JsonResponse({
         "summary": _summary(deals),

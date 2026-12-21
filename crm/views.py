@@ -12,7 +12,8 @@ from django.views.decorators.http import require_http_methods, require_POST
 from house.models import JourneyEvent
 
 from .models import Lead, LeadNote
-from .services import _normalize_phone, lead_json, manager_name
+from .people import phone_key
+from .services import _normalize_phone, lead_json, manager_name, remember_person
 
 STATUSES = dict(Lead.STATUS_CHOICES)
 CHANNELS = dict(Lead.CHANNEL_CHOICES)
@@ -49,6 +50,16 @@ def _summary(leads):
     }
 
 
+def _with_repeats(leads):
+    """Each lead with how many times the same phone wrote or called us: a repeat client is a hot one."""
+    seen = Counter(phone_key(p) for p in Lead.objects.exclude(phone="").values_list("phone", flat=True))
+    rows = []
+    for lead in leads:
+        key = phone_key(lead.phone)
+        rows.append(lead_json(lead) | {"times": seen.get(key, 1) if len(key) >= 9 else 1})
+    return rows
+
+
 @require_http_methods(["GET", "POST"])
 def leads_collection(request):
     denied = _forbidden(request)
@@ -64,6 +75,7 @@ def leads_collection(request):
             name=str(data.get("name", ""))[:150], phone=phone, message=str(data.get("message", "")),
             channel=channel, source_label=CHANNELS[channel], manager=request.user,
         )
+        remember_person(lead.name, lead.phone)
         return JsonResponse(lead_json(lead), status=201)
 
     leads = Lead.objects.select_related("property", "manager").prefetch_related("notes__author")
@@ -76,14 +88,19 @@ def leads_collection(request):
         filtered = leads
     query = request.GET.get("q", "").strip()
     if query:
-        filtered = filtered.filter(Q(name__icontains=query) | Q(phone__icontains=query) | Q(message__icontains=query))
+        cond = (Q(name__icontains=query) | Q(phone__icontains=query) | Q(message__icontains=query)
+                | Q(email__icontains=query) | Q(property__title__icontains=query))
+        key = phone_key(query)
+        if len(key) >= 5:  # «067 111 22 33» finds +380671112233
+            cond |= Q(phone__contains=key)
+        filtered = filtered.filter(cond)
     staff = get_user_model().objects.filter(is_staff=True, is_active=True)
     return JsonResponse({
         "summary": _summary(Lead.objects.all()),
         "managers": [{"id": u.id, "name": manager_name(u)} for u in staff],
         "statuses": [{"key": k, "label": v} for k, v in STATUSES.items()],
         "channels": [{"key": k, "label": v} for k, v in CHANNELS.items()],
-        "results": [lead_json(lead) for lead in filtered[:200]],
+        "results": _with_repeats(filtered[:200]),
     })
 
 
@@ -119,7 +136,9 @@ def lead_note(request, lead_id):
         return denied
     lead = Lead.objects.filter(pk=lead_id).first()
     text = str(_body(request).get("text", "")).strip()
-    if lead is None or not text:
+    if lead is None:
+        return JsonResponse({"error": "not_found"}, status=404)
+    if not text:
         return JsonResponse({"error": "Порожня нотатка."}, status=400)
     LeadNote.objects.create(lead=lead, author=request.user, text=text[:2000])
     return JsonResponse(lead_json(lead), status=201)
