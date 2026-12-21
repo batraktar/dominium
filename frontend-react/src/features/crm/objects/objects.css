@@ -98,3 +98,4 @@
   .crm-photos__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .crm-pin__wait { height: 248px; display: grid; place-items: center; border-radius: 14px; background: rgba(19, 62, 68, .08); color: var(--muted); font-size: 13px; }
+.crm-photos__off { margin: 0; padding: 10px 12px; border-radius: 10px; background: #efe6d6; color: #5b4a33; font-size: 13px; }

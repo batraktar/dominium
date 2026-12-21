@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { addressAt, createObject, loadObject, saveObject } from './objectsApi.js'
 import { kindOfType } from './shotScript.js'
 import PhotosPanel from './PhotosPanel.jsx'
+import { PHOTO_EDIT } from './shotScript.js'
 import PinMap from './PinMap.jsx'
 
 const empty = { title: '', address: '', price: '', price_currency: 'USD', area: '', rooms: '', description: '',
@@ -121,7 +122,7 @@ function ObjectEditor({ id: startId, draft, types, deals, onSaved, onClose }) {
       {startId && !meta ? <div className="crm-pin__wait">Завантажую карту…</div> : <PinMap lat={num(form.latitude)} lng={num(form.longitude)} onMove={(lat, lng, address) => set({ latitude: lat, longitude: lng, ...(address && !form.address.trim() ? { address } : {}) })} />}
       <label className="crm-f"><span>Опис</span><textarea rows={5} value={form.description} onChange={(e) => set({ description: e.target.value })} /></label>
 
-      {id ? <PhotosPanel objectId={id} kind={kind} onCount={setPhotos} /> : <p className="crm-muted crm-editor__later">Фото і «Скрипт фото» з’являться, щойно об’єкт збережеться.</p>}
+      {id ? <PhotosPanel objectId={id} kind={kind} onCount={setPhotos} /> : (PHOTO_EDIT ? <p className="crm-muted crm-editor__later">Фото і «Скрипт фото» з’являться, щойно об’єкт збережеться.</p> : null)}
       {id && meta?.slug && !form.is_archived ? <a className="crm-editor__site" href={`/property/${meta.slug}/`} target="_blank" rel="noreferrer">Відкрити на сайті · {photos} фото</a> : null}
     </aside>
   )

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { deletePhoto, loadPhotos, makeMain, reorderPhotos, uploadPhotos } from './objectsApi.js'
 import { preparePhoto } from './photoPrep.js'
-import { scriptFor } from './shotScript.js'
+import { PHOTO_EDIT, scriptFor } from './shotScript.js'
 import PhotoScript from './PhotoScript.jsx'
 
 const memoKey = (id) => `crm-shots-${id}`
@@ -98,34 +98,37 @@ function PhotosPanel({ objectId, kind: initialKind, onCount }) {
     <section className="crm-photos">
       <div className="crm-photos__head">
         <h3>Фото <small>{photos.length}</small></h3>
-        <button type="button" className="admin-button admin-button--primary" onClick={() => setScript(true)}>
-          <i className="ri-camera-lens-line" aria-hidden="true" /> Скрипт фото <small>{doneCount}/{plan.length}</small>
-        </button>
+        {PHOTO_EDIT ? (
+          <button type="button" className="admin-button admin-button--primary" onClick={() => setScript(true)}>
+            <i className="ri-camera-lens-line" aria-hidden="true" /> Скрипт фото <small>{doneCount}/{plan.length}</small>
+          </button>
+        ) : null}
       </div>
-      <label className={`crm-drop ${over ? 'is-over' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={onDrop}>
+      {PHOTO_EDIT ? null : <p className="crm-photos__off">Додавання і зміна фото тут поки вимкнені — фото, як і раніше, у Realtsoft.</p>}
+      {PHOTO_EDIT ? <label className={`crm-drop ${over ? 'is-over' : ''}`} onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={onDrop}>
         <i className="ri-upload-cloud-2-line" aria-hidden="true" />
         <b>Перетягніть фото сюди</b>
         <span>або натисніть, щоб вибрати. Поверну як треба, стисну для швидкого завантаження і висвітлю темні.</span>
         <input type="file" accept="image/*" multiple hidden onChange={(e) => { addFiles(Array.from(e.target.files || [])); e.target.value = '' }} />
-      </label>
+      </label> : null}
       {state ? <p className={`crm-photos__state is-${state.kind}`} role="status">{state.text}</p> : null}
       {photos.length ? (
         <ol className="crm-photos__grid">
           {photos.map((p, i) => (
-            <li key={p.id} draggable onDragStart={() => setDrag(i)} onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => { e.preventDefault(); e.stopPropagation(); if (drag != null) move(drag, i); setDrag(null) }}
+            <li key={p.id} draggable={PHOTO_EDIT} onDragStart={() => setDrag(i)} onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => { e.preventDefault(); e.stopPropagation(); if (PHOTO_EDIT && drag != null) move(drag, i); setDrag(null) }}
               className={p.is_main ? 'is-main' : ''}>
               <img src={p.url} alt="" loading="lazy" />
               <span className="crm-photos__n">{i + 1}</span>
-              <div className="crm-photos__acts">
+              {PHOTO_EDIT ? <div className="crm-photos__acts">
                 <button type="button" onClick={() => star(p.id)} aria-label="Зробити головним" title="Головне"><i className={p.is_main ? 'ri-star-fill' : 'ri-star-line'} /></button>
                 <button type="button" onClick={() => remove(p.id)} aria-label="Видалити фото" title="Видалити"><i className="ri-delete-bin-line" /></button>
-              </div>
+              </div> : null}
             </li>
           ))}
         </ol>
       ) : null}
-      {script ? <PhotoScript kind={kind} done={shots} onKind={setKind} onShot={onShot} onClose={closeScript} /> : null}
+      {PHOTO_EDIT && script ? <PhotoScript kind={kind} done={shots} onKind={setKind} onShot={onShot} onClose={closeScript} /> : null}
     </section>
   )
 }

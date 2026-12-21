@@ -1,3 +1,6 @@
+// Photo editing in the CRM is switched off until the feature is reworked (Maksym 21.12): photos are only shown.
+export const PHOTO_EDIT = false
+
 // «Скрипт фото»: which frames an agent shoots for each kind of object, in the order they go on the site.
 // Every frame has a short title, a hint said in plain words, and an outline drawn over the camera.
 // Outlines: facade (house front with roof), room (two walls meet in a corner), kitchen, bath, window, plot, door, plan.
